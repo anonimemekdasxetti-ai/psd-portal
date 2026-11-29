@@ -27,12 +27,6 @@
             Notification.requestPermission();
         }
 
-        function triggerPushNotification(title, body) {
-            if ("Notification" in window && Notification.permission === "granted") {
-                new Notification(title, { body: body, icon: "https://play-lh.googleusercontent.com/oyaWdsfkGW3zA-4axxYeSsy85HMq138YthvDASUJsIF5Y_OtIZrEMAz8k6MLTpr1ny6CJmkwgzVd-r158SCjYA" });
-            }
-        }
-
         let userEmail = "";
 
         function getFormattedName(email) {
@@ -40,20 +34,27 @@
             return namePart.split('.').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') || "İstifadəçi";
         }
 
-        // MƏRKƏZİ POP-UP MƏLUMAT PƏNCƏRƏSİ FUNKSİYASI
+        // DİNAMİK POP-UP (Xəta olanda Qırmızı, Məlumat olanda Mavi açılır)
         window.showPopup = function(title, message, isError = false) {
             const modal = document.getElementById('info-modal');
             const titleEl = document.getElementById('info-modal-title');
             const textEl = document.getElementById('info-modal-text');
             const iconEl = document.getElementById('info-modal-icon');
+            const cardEl = document.getElementById('info-popup-card');
 
-            titleEl.textContent = title;
+            titleEl.innerHTML = title;
             textEl.innerHTML = message;
             
             if (isError) {
-                iconEl.style.color = "#ff453a";
+                // Xəta rejimi (Qırmızı)
+                iconEl.style.color = "var(--accent-red)";
+                iconEl.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>';
+                cardEl.style.borderTopColor = "var(--accent-red)";
             } else {
-                iconEl.style.color = "var(--accent-be)";
+                // Məlumat / Xoşgəldin rejimi (Mavi)
+                iconEl.style.color = "var(--accent-blue)";
+                iconEl.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>';
+                cardEl.style.borderTopColor = "var(--accent-blue)";
             }
 
             modal.style.display = 'flex';
@@ -187,6 +188,7 @@
             }
         }
 
+        // YENİ QARŞILAMA MƏTNİ VƏ DİZAYNI
         window.enterSystem = function() {
             let de = document.documentElement;
             if (de.requestFullscreen) { de.requestFullscreen().catch(()=>{}); }
@@ -197,7 +199,20 @@
 
             showPopup(
                 "Mərkəzi Kommunikasiya Portalı",
-                "Xoş gəlmisiniz! Bu mərkəzləşdirilmiş idarəetmə lövhəsi vasitəsilə siz <b>Ayın İşçisi, Kampaniyalar, Kommunikasiya Qovşağı</b> və digər rəsmi korporativ modullara daxil ola bilərsiniz. Modulları açmaq üçün müvafiq tətbiqin üzərinə klikləməyiniz kifayətdir."
+                `<p style="margin-bottom: 16px; font-size: 13.5px; line-height: 1.6;">
+                    Bu portal, Pərakəndə Satış Departamenti (PSD) daxilində məlumat mübadiləsini sürətləndirmək və bütün vacib korporativ resursları bir pəncərədə cəmləşdirmək məqsədilə <b>Performansın İdarəolunması</b> şöbəsi tərəfindən yaradılmışdır.
+                </p>
+                <div class="welcome-box">
+                    <div class="welcome-title">Portalın Əhəmiyyəti və Üstünlükləri:</div>
+                    <ul>
+                        <li><b>🏢 Vahid Mərkəz:</b> Ayın işçisi, kampaniyalar, reytinqlər və təlimatlara bir yerdən kəsintisiz çıxış.</li>
+                        <li><b>💬 Sürətli Əlaqə:</b> İdarəçi ilə birbaşa əlaqə quraraq təklif və müraciətlərinizi anında yönləndirin (sağ alt künc).</li>
+                        <li><b>⚡ Operativ Məlumatlanma:</b> Ən son xəbərləri və təcili elanları bildirişlər vasitəsilə dərhal öyrənin.</li>
+                    </ul>
+                </div>
+                <p style="font-size: 12.5px; color: var(--status-success); font-weight: 600; font-style: italic; margin-bottom: 0;">
+                    Sistemdən istifadə etmək üçün müvafiq modulun üzərinə klikləməyiniz kifayətdir.
+                </p>`
             );
         }
 
@@ -621,7 +636,7 @@
         
         #app-iframe { flex-grow: 1; width: 100%; height: 100%; border: none; background: #fff;}
         
-        /* MƏRKƏZİ POP-UP MODAL DİZAYNI */
+        /* DİNAMİK POP-UP MODAL DİZAYNI */
         .modal-overlay { 
             position: fixed; inset: 0; width: 100vw; height: 100vh; 
             background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px); 
@@ -631,19 +646,36 @@
         .popup-card { 
             background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(20px); 
             border: 1px solid rgba(255, 255, 255, 0.15); border-top: 4px solid var(--accent-be); 
-            border-radius: 16px; width: 460px; max-width: 100%; padding: 32px 28px; 
+            border-radius: 16px; width: 520px; max-width: 100%; padding: 32px 28px; 
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75); text-align: center; color: #f8fafc; 
             animation: popupScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
             margin: auto;
         }
         body.light-mode-active .popup-card {
             background: rgba(255, 255, 255, 0.97);
-            color: #0f172a;
-            border-color: rgba(0, 0, 0, 0.1);
+            color: #0f172a; border-color: rgba(0, 0, 0, 0.1);
         }
         @keyframes popupScaleIn { 
             from { opacity: 0; transform: scale(0.9) translateY(10px); } 
             to { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+
+        /* YENİ: Xoşgəldin Siyahı Qutusu */
+        .welcome-box {
+            text-align: left; background: rgba(0,0,0,0.15); 
+            border: 1px solid rgba(255,255,255,0.05); 
+            padding: 16px; border-radius: 12px; margin-bottom: 16px;
+        }
+        body.light-mode-active .welcome-box { 
+            background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.05); 
+        }
+        .welcome-box ul { list-style-type: none; padding-left: 0; margin: 0; }
+        .welcome-box li { margin-bottom: 10px; font-size: 13px; line-height: 1.5; color: var(--text-dim); }
+        .welcome-box li:last-child { margin-bottom: 0; }
+        .welcome-box li b { color: var(--text-main); }
+        .welcome-title { 
+            color: var(--accent-blue); font-weight: 800; margin-bottom: 10px; 
+            font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; 
         }
 
         /* CANLI MESAJ WIDGETİ */
@@ -737,14 +769,12 @@
         </div>
     </div>
 
-    <!-- MƏRKƏZİ POP-UP MƏLUMAT PƏNCƏRƏSİ -->
+    <!-- MƏRKƏZİ POP-UP (Məzmun JS vasitəsilə Dinamik dolur) -->
     <div class="modal-overlay" id="info-modal">
-        <div class="popup-card">
-            <svg id="info-modal-icon" style="width: 56px; height: 56px; color: var(--accent-be); margin-bottom: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            <h2 id="info-modal-title" style="font-size: 17px; font-weight: 800; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.8px;">Mərkəzi Kommunikasiya Portalı</h2>
-            <p id="info-modal-text" style="font-size: 13.5px; color: var(--text-dim); line-height: 1.65; margin-bottom: 24px;">
-                Xoş gəlmisiniz! Bu mərkəzləşdirilmiş idarəetmə lövhəsi vasitəsilə siz <b>Ayın İşçisi, Kampaniyalar, Kommunikasiya Qovşağı</b> və digər rəsmi korporativ modullara daxil ola bilərsiniz. Modulları açmaq üçün müvafiq tətbiqin üzərinə klikləməyiniz kifayətdir.
-            </p>
+        <div class="popup-card" id="info-popup-card">
+            <svg id="info-modal-icon" style="width: 56px; height: 56px; margin-bottom: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+            <h2 id="info-modal-title" style="font-size: 17px; font-weight: 800; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.8px;"></h2>
+            <div id="info-modal-text" style="font-size: 13.5px; color: var(--text-dim); line-height: 1.65; margin-bottom: 24px; text-align: center;"></div>
             <button class="btn-enter" style="width: auto; min-width: 160px; padding: 11px 28px;" onclick="closeModal()">Tamam</button>
         </div>
     </div>
