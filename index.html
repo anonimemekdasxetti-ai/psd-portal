@@ -34,7 +34,7 @@
             return namePart.split('.').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') || "İstifadəçi";
         }
 
-        // DİNAMİK POP-UP (Xəta olanda Qırmızı, Məlumat olanda Mavi açılır)
+        // DİNAMİK POP-UP
         window.showPopup = function(title, message, isError = false) {
             const modal = document.getElementById('info-modal');
             const titleEl = document.getElementById('info-modal-title');
@@ -46,12 +46,10 @@
             textEl.innerHTML = message;
             
             if (isError) {
-                // Xəta rejimi (Qırmızı)
                 iconEl.style.color = "var(--accent-red)";
                 iconEl.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>';
                 cardEl.style.borderTopColor = "var(--accent-red)";
             } else {
-                // Məlumat / Xoşgəldin rejimi (Mavi)
                 iconEl.style.color = "var(--accent-blue)";
                 iconEl.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>';
                 cardEl.style.borderTopColor = "var(--accent-blue)";
@@ -63,6 +61,25 @@
         window.closeModal = function() {
             document.getElementById('info-modal').style.display = 'none';
         }
+
+        // YENİ: ARXA FONU DİNAMİK DİNLƏYƏN FUNKSİYA VƏ LİNK FORMATLAYICI
+        onValue(ref(db, 'settings/background'), (snapshot) => {
+            const data = snapshot.val();
+            if (data && data.url && data.url.trim() !== "") {
+                let finalUrl = data.url.trim();
+                
+                if (finalUrl.includes("drive.google.com/file/d/")) {
+                    const match = finalUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                    if (match && match[1]) {
+                        finalUrl = "https://images.weserv.nl/?url=drive.google.com/uc?id=" + match[1];
+                    }
+                }
+                
+                document.body.style.backgroundImage = `url('` + finalUrl + `')`;
+            } else {
+                document.body.style.backgroundImage = `url('https://images.weserv.nl/?url=drive.google.com/uc?id=1c7oz1Vbrd667EIRx8G2k-FyrGgqMf8U6')`;
+            }
+        });
 
         document.addEventListener("DOMContentLoaded", () => {
             const savedEmail = localStorage.getItem('psd_user_email');
@@ -500,12 +517,15 @@
         }
         
         body { 
-            background: #02040a url('https://images.weserv.nl/?url=drive.google.com/uc?id=1c7oz1Vbrd667EIRx8G2k-FyrGgqMf8U6') no-repeat center center fixed;
+            background-color: #02040a;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-attachment: fixed;
             background-size: cover;
             color: var(--text-main); 
             height: 100vh; width: 100vw;
             overflow: hidden; 
-            transition: background-color 0.3s, color 0.3s;
+            transition: background-image 0.5s ease-in-out, background-color 0.3s, color 0.3s;
         }
 
         #boot-screen {
@@ -660,7 +680,6 @@
             to { opacity: 1; transform: scale(1) translateY(0); } 
         }
 
-        /* YENİ: Xoşgəldin Siyahı Qutusu */
         .welcome-box {
             text-align: left; background: rgba(0,0,0,0.15); 
             border: 1px solid rgba(255,255,255,0.05); 
@@ -829,7 +848,7 @@
                     <h1 class="brand-title">Pərakəndə Satış Departamentinin Mərkəzi Kommunikasiya Portalı</h1>
                     <h2 class="brand-subtitle">Performance Management</h2>
                     <div class="user-info">
-                        <svg><use href="#icon-user"></use></svg> 
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-user"></use></svg> 
                         <span id="display-user-name">İstifadəçi</span>
                     </div>
                 </div>
@@ -927,10 +946,4 @@
         <symbol id="icon-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></symbol>
         <symbol id="icon-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></symbol>
         <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></symbol>
-        <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
-        <symbol id="icon-clear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></symbol>
-        <symbol id="icon-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
-        <symbol id="icon-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></symbol>
-    </svg>
-</body>
-</html>
+   
