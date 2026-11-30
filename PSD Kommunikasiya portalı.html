@@ -30,6 +30,7 @@
         let userEmail = "";
 
         function getFormattedName(email) {
+            if (!email) return "İstifadəçi";
             let namePart = email.split('@')[0];
             return namePart.split('.').map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') || "İstifadəçi";
         }
@@ -76,8 +77,61 @@
             }
         });
 
+        // KİLİD / ŞİFRƏ EKRANINI GÖSTƏR (E-POÇT TƏLƏB ETMƏDƏN)
+        window.showLockScreen = function(email) {
+            userEmail = email;
+            const fullName = getFormattedName(userEmail);
+
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('app-viewer').style.display = 'none';
+            document.getElementById('widget-container').style.display = 'none';
+
+            document.getElementById('login-step-1').style.display = 'none';
+            document.getElementById('login-step-2').style.display = 'none';
+            document.getElementById('login-step-set-password').style.display = 'none';
+            document.getElementById('login-step-3').style.display = 'none';
+
+            document.getElementById('password-user-name').textContent = fullName;
+            const passInput = document.getElementById('login-password');
+            passInput.value = '';
+            const passBtn = document.getElementById('btn-login-pass');
+            passBtn.textContent = "DAXİL OL";
+            passBtn.disabled = false;
+
+            document.getElementById('login-step-password').style.display = 'flex';
+            document.getElementById('boot-screen').style.display = 'flex';
+            setTimeout(() => passInput.focus(), 100);
+        }
+
+        // BAŞQA İSTİFADƏÇİ KİMİ DAXİL OLMAQ
+        window.switchUser = function() {
+            localStorage.removeItem('psd_user_email');
+            localStorage.removeItem('psd_locked');
+            userEmail = "";
+
+            document.getElementById('user-email').value = '';
+            document.getElementById('otp-code').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+
+            const checkBtn = document.getElementById('btn-check-user');
+            checkBtn.textContent = "DAVAM ET";
+            checkBtn.disabled = false;
+
+            document.getElementById('login-step-password').style.display = 'none';
+            document.getElementById('login-step-2').style.display = 'none';
+            document.getElementById('login-step-set-password').style.display = 'none';
+            document.getElementById('login-step-3').style.display = 'none';
+
+            document.getElementById('login-step-1').style.display = 'flex';
+            document.getElementById('boot-screen').style.display = 'flex';
+            setTimeout(() => document.getElementById('user-email').focus(), 100);
+        }
+
         document.addEventListener("DOMContentLoaded", () => {
             const savedEmail = localStorage.getItem('psd_user_email');
+            const isLocked = localStorage.getItem('psd_locked') === 'true';
             const bootScreen = document.getElementById('boot-screen');
             
             if (savedEmail) {
@@ -85,16 +139,14 @@
                 let fullName = getFormattedName(userEmail);
                 document.getElementById('display-user-name').textContent = fullName;
                 
-                document.getElementById('login-step-1').style.display = 'none';
-                
-                bootScreen.innerHTML += `
-                    <div class="auth-container" id="login-step-3">
-                        <p class="auth-label" style="color: var(--status-success); font-weight: 700; font-size: 15px;">Xoş gördük, ${fullName}!</p>
-                        <button class="btn-enter" onclick="enterSystem()">PORTALA KEÇİD ET</button>
-                        <button class="btn-enter" onclick="logout()" style="background: transparent; color: #94a3b8; box-shadow: none; margin-top: 10px; font-size: 11px;">Başqa hesab ilə daxil ol</button>
-                    </div>
-                `;
-                bootScreen.style.display = 'flex';
+                if (isLocked) {
+                    showLockScreen(userEmail);
+                } else {
+                    document.getElementById('login-step-1').style.display = 'none';
+                    document.getElementById('step3-user-name').textContent = fullName;
+                    document.getElementById('login-step-3').style.display = 'flex';
+                    bootScreen.style.display = 'flex';
+                }
             } else {
                 document.getElementById('login-step-1').style.display = 'flex';
                 bootScreen.style.display = 'flex';
@@ -105,7 +157,6 @@
             return email.replace(/\./g, ',');
         }
 
-        // YENİ: İSTİFADƏÇİNİN ŞİFRƏSİ OLUB-OLMADIĞINI YOXLA
         window.checkUser = async function() {
             const emailInput = document.getElementById('user-email').value.trim().toLowerCase();
             const btn = document.getElementById('btn-check-user');
@@ -123,12 +174,9 @@
             try {
                 const snapshot = await get(child(ref(db), `employee_passwords/${safeEmail}`));
                 if (snapshot.exists() && snapshot.val().password) {
-                    // Şifrəsi var -> Parol girmə ekranı
-                    document.getElementById('login-step-1').style.display = 'none';
-                    document.getElementById('password-user-name').textContent = snapshot.val().name;
-                    document.getElementById('login-step-password').style.display = 'flex';
+                    localStorage.setItem('psd_user_email', userEmail);
+                    showLockScreen(userEmail);
                 } else {
-                    // İlk dəfədir -> OTP Göndər
                     sendOTP(btn); 
                 }
             } catch (error) {
@@ -138,7 +186,6 @@
             }
         }
 
-        // ŞİFRƏ İLƏ GİRİŞ FUNKSİYASI
         window.verifyPassword = async function() {
             const passInput = document.getElementById('login-password').value.trim();
             if(!passInput) {
@@ -154,14 +201,26 @@
             
             try {
                 const snapshot = await get(child(ref(db), `employee_passwords/${safeEmail}`));
-                if(snapshot.exists() && snapshot.val().password === passInput) {
-                    localStorage.setItem('psd_user_email', userEmail);
-                    document.getElementById('display-user-name').textContent = getFormattedName(userEmail);
-                    enterSystem();
+                if(snapshot.exists() && snapshot.val().password) {
+                    if (snapshot.val().password === passInput) {
+                        localStorage.setItem('psd_user_email', userEmail);
+                        localStorage.removeItem('psd_locked');
+                        document.getElementById('login-password').value = '';
+                        btn.textContent = "DAXİL OL";
+                        btn.disabled = false;
+                        document.getElementById('display-user-name').textContent = getFormattedName(userEmail);
+                        enterSystem();
+                    } else {
+                        showPopup("Xəta", "Şifrə yanlışdır. Yenidən cəhd edin.", true);
+                        btn.textContent = "DAXİL OL";
+                        btn.disabled = false;
+                    }
                 } else {
-                    showPopup("Xəta", "Şifrə yanlışdır. Yenidən cəhd edin.", true);
+                    // Əgər bu hesab üçün hələ şifrə yaradılmayıbsa, OTP göndər
+                    document.getElementById('login-step-password').style.display = 'none';
                     btn.textContent = "DAXİL OL";
                     btn.disabled = false;
+                    sendOTP(null);
                 }
             } catch(e) {
                 showPopup("Xəta", "Bağlantı xətası.", true);
@@ -234,7 +293,6 @@
                     if (data.code === otpInput) {
                         await set(ref(db, 'otps/' + safeEmail), null); 
                         
-                        // YENİ: OTP TƏSDİQLƏNDİ, ŞİFRƏ TƏYİN ETMƏ EKRANINA KEÇ
                         document.getElementById('login-step-2').style.display = 'none';
                         document.getElementById('set-password-user-name').textContent = getFormattedName(userEmail);
                         document.getElementById('login-step-set-password').style.display = 'flex';
@@ -254,7 +312,6 @@
             }
         }
 
-        // YENİ: ŞİFRƏNİ BAZAYA YAZIB SİSTEMƏ DAXİL OLMAQ
         window.savePassword = async function() {
             const pass1 = document.getElementById('new-password').value.trim();
             const pass2 = document.getElementById('confirm-password').value.trim();
@@ -284,6 +341,7 @@
                 });
                 
                 localStorage.setItem('psd_user_email', userEmail);
+                localStorage.removeItem('psd_locked');
                 document.getElementById('display-user-name').textContent = fullName;
                 enterSystem();
             } catch (e) {
@@ -297,6 +355,7 @@
             let de = document.documentElement;
             if (de.requestFullscreen) { de.requestFullscreen().catch(()=>{}); }
             
+            localStorage.removeItem('psd_locked');
             document.getElementById('boot-screen').style.display = 'none';
             document.getElementById('home-screen').style.display = 'flex';
             document.getElementById('widget-container').style.display = 'flex';
@@ -320,10 +379,18 @@
             );
         }
 
+        // ÇIXIŞ ETDİKDƏ KİLİD EKRANINA KEÇİR (E-POÇT TƏLƏB ETMİR)
         window.logout = function() {
             if(confirm("Hesabdan çıxış etmək istədiyinizə əminsiniz?")) {
-                localStorage.removeItem('psd_user_email');
-                location.reload();
+                localStorage.setItem('psd_locked', 'true');
+                if (document.fullscreenElement) {
+                    document.exitFullscreen().catch(()=>{});
+                }
+                if (userEmail) {
+                    showLockScreen(userEmail);
+                } else {
+                    switchUser();
+                }
             }
         }
 
@@ -617,6 +684,21 @@
         .btn-enter:hover:not(:disabled) { transform: translateY(-2px); background: #c20410; }
         .btn-enter:disabled { opacity: 0.6; cursor: not-allowed; }
 
+        .btn-switch-user {
+            background: transparent; border: none; color: #94a3b8;
+            margin-top: 24px; font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: color 0.2s; letter-spacing: 0.3px;
+        }
+        .btn-switch-user:hover { color: #fff; text-decoration: underline; }
+
+        .lock-user-badge {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 20px; border-radius: 999px; margin-bottom: 12px;
+            color: #fff; font-weight: 700; font-size: 15px;
+        }
+        .lock-user-badge svg { width: 16px; height: 16px; color: var(--status-success); }
+
         #home-screen { display: none; flex-direction: column; height: 100%; width: 100%; }
 
         .ticker-wrap { 
@@ -751,13 +833,13 @@
             font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; 
         }
 
-        /* YENİ: WIDGETLƏRİN YANAŞI YERLƏŞDİRİLMƏSİ ÜÇÜN KONTEYNER */
+        /* WIDGETLƏRİN YANAŞI YERLƏŞDİRİLMƏSİ ÜÇÜN KONTEYNER */
         .widget-container {
             position: fixed;
             bottom: 30px;
             right: 30px;
-            display: none; /* flex olacaq */
-            gap: 15px; /* İki düymə arası məsafə */
+            display: none;
+            gap: 15px;
             z-index: 999;
             align-items: flex-end;
         }
@@ -775,13 +857,11 @@
             transition: transform 0.2s, background 0.2s;
         }
         
-        /* Təklif düyməsi (Qırmızı) Zıplayır */
         #chat-widget .chat-fab {
             animation: bounce 1.5s infinite;
         }
         #chat-widget .chat-fab:hover { background: #c20410; }
         
-        /* FAQ düyməsi (Mavi) Sabit qalır */
         #faq-widget .chat-fab {
             background: var(--accent-blue);
             box-shadow: 0 10px 25px rgba(10, 132, 255, 0.4);
@@ -876,33 +956,47 @@
         <h1 class="boot-title">Pərakəndə Satış Departamentinin Mərkəzi Kommunikasiya Portalı</h1>
         <p class="boot-subtitle">Portal Performansın İdarə olunması şöbəsinin təşəbbüsü ilə yaradıldı &copy; 2026</p>
         
-        <div class="auth-container" id="login-step-1">
+        <!-- ADDIM 1: E-POÇT DAXİL ETMƏ -->
+        <div class="auth-container" id="login-step-1" style="display: none;">
             <p class="auth-label">Daxil olmaq üçün Email adresini qeyd et:</p>
             <input type="email" id="user-email" class="auth-input" placeholder="Outlook-ünvanınız@bakuelectronics.az" onkeypress="if(event.key === 'Enter') checkUser()">
             <button class="btn-enter" id="btn-check-user" onclick="checkUser()">DAVAM ET</button>
         </div>
 
+        <!-- ADDIM 2 (KİLİD EKRANI): İSTİFADƏÇİ ADI + ŞİFRƏ + BAŞQA İSTİFADƏÇİ -->
         <div class="auth-container" id="login-step-password" style="display: none;">
-            <p class="auth-label" style="color: var(--status-success); font-weight: 700; font-size: 15px; margin-bottom: 5px;">Xoş gördük, <span id="password-user-name"></span>!</p>
-            <p class="auth-label" style="font-size: 11px;">Sistemə daxil olmaq üçün şifrənizi yazın:</p>
+            <div class="lock-user-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span id="password-user-name"></span>
+            </div>
+            <p class="auth-label" style="font-size: 12px;">Daxil olmaq üçün şifrənizi yazın:</p>
             <input type="password" id="login-password" class="auth-input" placeholder="Şifrə" onkeypress="if(event.key === 'Enter') verifyPassword()">
             <button class="btn-enter" id="btn-login-pass" onclick="verifyPassword()">DAXİL OL</button>
-            <button class="btn-enter" onclick="location.reload()" style="background: transparent; color: #94a3b8; box-shadow: none; margin-top: 10px; font-size: 11px;">Başqa hesab ilə daxil ol</button>
+            <button type="button" class="btn-switch-user" onclick="switchUser()">Başqa istifadəçi kimi daxil ol</button>
         </div>
 
+        <!-- ADDIM 3: İLK GİRİŞ ÜÇÜN OTP -->
         <div class="auth-container" id="login-step-2" style="display: none;">
             <p class="auth-label">E-poçtunuza göndərilən 4 rəqəmli kodu daxil edin:</p>
             <input type="text" id="otp-code" class="auth-input" placeholder="OTP Kodu" maxlength="4" onkeypress="if(event.key === 'Enter') verifyOTP()">
             <button class="btn-enter" id="btn-verify-otp" onclick="verifyOTP()">OTP TƏSDİQLƏ</button>
-            <button class="btn-enter" onclick="location.reload()" style="background: transparent; color: #94a3b8; box-shadow: none; margin-top: 10px; font-size: 11px;">Geri qayıt</button>
+            <button type="button" class="btn-switch-user" onclick="switchUser()">Geri qayıt</button>
         </div>
         
+        <!-- ADDIM 4: İLK GİRİŞDƏ DAİMİ ŞİFRƏ TƏYİN ETMƏ -->
         <div class="auth-container" id="login-step-set-password" style="display: none;">
             <p class="auth-label" style="color: var(--status-success); font-weight: 700; font-size: 15px; margin-bottom: 5px;">OTP Təsdiqləndi!</p>
             <p class="auth-label" style="font-size: 11px;">Hörmətli <b id="set-password-user-name"></b>, gələcək girişlər üçün daimi şifrə təyin edin:</p>
             <input type="password" id="new-password" class="auth-input" placeholder="Yeni Şifrə (min. 4 simvol)" style="margin-bottom: 10px;">
             <input type="password" id="confirm-password" class="auth-input" placeholder="Şifrəni Təsdiqlə" onkeypress="if(event.key === 'Enter') savePassword()">
             <button class="btn-enter" id="btn-save-pass" onclick="savePassword()">TƏSDİQLƏ VƏ DAXİL OL</button>
+        </div>
+
+        <!-- ADDIM 5: AKTİV SESSİYA İLƏ KEÇİD -->
+        <div class="auth-container" id="login-step-3" style="display: none;">
+            <p class="auth-label" style="color: var(--status-success); font-weight: 700; font-size: 15px;">Xoş gördük, <span id="step3-user-name"></span>!</p>
+            <button class="btn-enter" onclick="enterSystem()">PORTALA KEÇİD ET</button>
+            <button type="button" class="btn-switch-user" onclick="switchUser()">Başqa istifadəçi kimi daxil ol</button>
         </div>
     </div>
 
@@ -916,9 +1010,8 @@
         </div>
     </div>
 
-    <!-- YENİ: YANAŞI YERLƏŞƏN WIDGET KONTEYNERİ -->
+    <!-- YANAŞI YERLƏŞƏN WIDGET KONTEYNERİ -->
     <div class="widget-container" id="widget-container">
-        <!-- FAQ WIDGETİ (Sol tərəfdə, Sabit) -->
         <div class="chat-widget" id="faq-widget" onclick="window.openFaqModal()">
             <div class="chat-fab" title="Təlimatlar və FAQ">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
@@ -926,7 +1019,6 @@
             <div class="chat-text">FAQ / Təlimat</div>
         </div>
 
-        <!-- CANLI MESAJ WIDGETİ (Sağ tərəfdə, Zıplayır) -->
         <div class="chat-widget" id="chat-widget" onclick="toggleChatModal()">
             <div class="chat-fab" title="Canlı Dəstək / Təklif">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
@@ -956,7 +1048,6 @@
                 <button class="modal-close-btn" onclick="window.closeFaqModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
             </div>
             <div class="modal-body-box" style="padding: 24px;">
-                
                 <div class="faq-item">
                     <div class="faq-question" onclick="window.toggleFaq(this)">
                         <span>1. Sistemə giriş (OTP) kodum gəlmədi, nə etməliyəm?</span>
@@ -1013,10 +1104,9 @@
                         <svg class="faq-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </div>
                     <div class="faq-answer">
-                        Cihazı başqa bir əməkdaş istifadə edəcəksə, yuxarı sağ paneldəki <b>Çıxış (🚪)</b> ikonuna klikləyərək hesabınızdan təhlükəsiz şəkildə çıxa bilərsiniz. Növbəti dəfə daxil olmaq üçün emailinizi yazıb təkrar şifrənizi daxil etməyiniz tələb ediləcək.
+                        Cihazı başqa bir əməkdaş istifadə edəcəksə, yuxarı sağ paneldəki <b>Çıxış (🚪)</b> ikonuna klikləyərək hesabınızdan təhlükəsiz şəkildə çıxa bilərsiniz. Növbəti dəfə daxil olmaq üçün şifrənizi yazmağınız və ya "Başqa istifadəçi kimi daxil ol" seçməyiniz tələb ediləcək.
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
@@ -1066,7 +1156,6 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     <div id="worker-msg-badge" class="msg-badge">0</div>
                 </button>
-                <!-- GECƏ GÜNDÜZ DÜYMƏSİ SİLİNDİ -->
                 <button class="icon-btn" onclick="location.reload()" title="Sistemi Yenilə">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                 </button>
