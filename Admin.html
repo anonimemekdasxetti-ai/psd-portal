@@ -41,6 +41,22 @@
         window.moduleData = {};
         let currentEditId = null;
 
+        // MİQYASLAMA (SCALING) MÜHƏRRİKİ (ƏLAVƏ EDİLDİ)
+        const resizeObserver = new ResizeObserver(entries => {
+            for (let entry of entries) {
+                const iframe = document.getElementById('app-iframe');
+                if (!iframe) continue;
+                const cw = entry.contentRect.width;
+                const ch = entry.contentRect.height;
+                const bw = 1440;
+                const bh = 810;
+                const scale = Math.min(cw / bw, ch / bh);
+                const tx = (cw - bw * scale) / 2;
+                const ty = (ch - bh * scale) / 2;
+                iframe.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+            }
+        });
+
         onValue(ref(db, 'settings/background'), (snapshot) => {
             const data = snapshot.val();
             if (data && data.url && data.url.trim() !== "") {
@@ -117,6 +133,10 @@
             document.getElementById('status-indicator').classList.add('online');
             generateIconGrid();
             generateColorGrid();
+
+            // MİQYASLAMA İNTEQRASİYASI
+            const iframeCont = document.getElementById('iframe-container');
+            if(iframeCont) resizeObserver.observe(iframeCont);
         });
 
         function addModule() {
@@ -317,6 +337,7 @@
             if (e.target === document.getElementById('msg-modal')) closeMsgModal();
             if (e.target === document.getElementById('icon-modal')) closeIconModal();
             if (e.target === document.getElementById('color-modal')) closeColorModal();
+            if (e.target === document.getElementById('app-viewer-overlay')) closeApp();
             
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
@@ -829,7 +850,7 @@
             overflow: visible;
         }
         .app-icon-container:hover .app-icon { transform: translateY(-8px) scale(1.05); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
-        .app-icon-container.over .app-icon { border: 2px dashed var(--accent-blue); opacity: 0.8; }
+        .app-icon.over { border: 2px dashed var(--accent-blue); opacity: 0.8; }
         
         .app-svg { width: 34px; height: 34px; color: #fff; z-index: 2; position: relative; pointer-events: none;}
         .app-title { font-size: 12px; font-weight: 600; color: var(--text-main); text-align: center; width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 4px rgba(0,0,0,0.5);}
@@ -886,16 +907,14 @@
         .app-viewer-box {
             background: #fff; width: 1440px; max-width: 100%; height: 810px; max-height: 100%; border-radius: 16px; overflow: hidden;
             display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0,0,0,0.6); position: relative;
-            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: popupScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .app-viewer-header {
-            height: 48px; background: rgba(10, 15, 25, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 20px;
+            height: 48px; background: rgba(10, 15, 25, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0;
         }
         .app-viewer-title { font-size: 14px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
         .app-viewer-close { background: transparent; border: none; color: #86868b; cursor: pointer; display: flex; align-items: center; transition: 0.2s;}
         .app-viewer-close:hover { color: #fff; transform: scale(1.1);}
-        
-        #app-iframe { flex-grow: 1; width: 100%; height: 100%; border: none; background: #fff;}
 
         .otp-table { width: 100%; border-collapse: collapse; text-align: left; }
         .otp-table th { 
@@ -986,7 +1005,6 @@
 
     <header class="top-bar">
         <div class="nav-side">
-            <!-- HAMBURGER MENU (YAN MENYU ÜÇÜN) -->
             <button class="ios-btn" onclick="toggleSidebar()" title="Yan Menyu (Arxivlər)" style="margin-right: 15px; background: rgba(255,255,255,0.05);">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
             </button>
@@ -1034,7 +1052,7 @@
         <!-- MODULLAR BURA YÜKLƏNİR -->
     </div>
     
-    <!-- PƏNCƏRƏ (APP) POP-UP -->
+    <!-- PƏNCƏRƏ (APP) POP-UP (MİQYASLAMA İLƏ BİRLİKDƏ) -->
     <div class="app-viewer-overlay" id="app-viewer-overlay">
         <div class="app-viewer-box">
             <div class="app-viewer-header">
@@ -1043,7 +1061,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="24" height="24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
-            <iframe id="app-iframe"></iframe>
+            <!-- İFRAME VƏ MİQYASLAMA KONTEYNERİ -->
+            <div id="iframe-container" style="flex-grow: 1; position: relative; overflow: hidden; background: #fff;">
+                <iframe id="app-iframe" style="position: absolute; top: 0; left: 0; width: 1440px; height: 810px; border: none; transform-origin: 0 0;"></iframe>
+            </div>
         </div>
     </div>
 
