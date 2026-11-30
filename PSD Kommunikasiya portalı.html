@@ -7,7 +7,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, set, get, child, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, onValue, set, get, child, update, onDisconnect } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
         
         const firebaseConfig = {
             apiKey: "AIzaSyCxTMQmx8d53dhkx3D51mRe7Lq_7YItQCo",
@@ -27,6 +27,50 @@
         let adminBgUrl = "https://images.weserv.nl/?url=drive.google.com/uc?id=1c7oz1Vbrd667EIRx8G2k-FyrGgqMf8U6";
         let autoLockTimer = null;
         let isInitialTickerLoad = true;
+        let currentPresenceState = "offline";
+
+        // CANLI AKTİVLİK (PRESENCE) İZLƏMƏ SİSTEMİ
+        function syncUserPresence(status) {
+            if (!userEmail) return;
+            currentPresenceState = status;
+            const safeEmail = sanitizeEmail(userEmail);
+            const presRef = ref(db, `user_presence/${safeEmail}`);
+            const payload = {
+                name: getFormattedName(userEmail),
+                email: userEmail,
+                branch: getUserSettings().branch,
+                status: status,
+                lastSeen: Date.now()
+            };
+
+            if (status === 'online') {
+                onDisconnect(presRef).update({
+                    status: 'offline',
+                    lastSeen: Date.now()
+                }).catch(() => {});
+            }
+
+            update(presRef, payload).catch(() => {});
+        }
+
+        // Hər 25 saniyədən bir aktivlik siqnalı (Heartbeat) göndər
+        setInterval(() => {
+            if (!userEmail) return;
+            const homeScreen = document.getElementById('home-screen');
+            const appViewer = document.getElementById('app-viewer');
+            const isSystemActive = (homeScreen && homeScreen.style.display === 'flex') || (appViewer && appViewer.style.display === 'flex');
+            const isLocked = localStorage.getItem('psd_locked') === 'true';
+
+            if (isSystemActive && !isLocked && currentPresenceState === 'online') {
+                syncUserPresence('online');
+            }
+        }, 25000);
+
+        window.addEventListener('beforeunload', () => {
+            if (userEmail && currentPresenceState === 'online') {
+                syncUserPresence('offline');
+            }
+        });
 
         // GZIP SIXILMIŞ .JS FAYLLARINI AÇMA VƏ HTML-Ə BİRLƏŞDİRMƏ MÜHƏRRİKİ
         const blobUrlCache = new Map();
@@ -240,6 +284,7 @@
 
         window.showLockScreen = function(email) {
             userEmail = email;
+            syncUserPresence('locked');
             if (autoLockTimer) clearTimeout(autoLockTimer);
             const fullName = getFormattedName(userEmail);
 
@@ -266,6 +311,9 @@
         }
 
         window.switchUser = function() {
+            if (userEmail) {
+                syncUserPresence('offline');
+            }
             localStorage.removeItem('psd_user_email');
             localStorage.removeItem('psd_locked');
             localStorage.removeItem('psd_user_branch');
@@ -311,6 +359,7 @@
                 if (isLocked) {
                     showLockScreen(userEmail);
                 } else {
+                    syncUserPresence('offline');
                     document.getElementById('login-step-1').style.display = 'none';
                     document.getElementById('step3-user-name').textContent = fullName;
                     document.getElementById('login-step-3').style.display = 'flex';
@@ -526,6 +575,7 @@
             document.getElementById('home-screen').style.display = 'flex';
             document.getElementById('widget-container').style.display = 'flex';
             applyVisualSettings();
+            syncUserPresence('online');
             resetAutoLockTimer();
 
             showPopup(
@@ -604,6 +654,7 @@
                 try {
                     await update(ref(db, `employee_passwords/${sanitizeEmail(userEmail)}`), { branch: branch });
                 } catch (e) {}
+                syncUserPresence(currentPresenceState === 'online' ? 'online' : currentPresenceState);
             }
 
             applyVisualSettings();
