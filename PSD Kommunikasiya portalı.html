@@ -53,7 +53,6 @@
                 iconEl.innerHTML = '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line>';
                 cardEl.style.borderTopColor = "var(--accent-blue)";
             }
-
             modal.style.display = 'flex';
         }
 
@@ -65,14 +64,12 @@
             const data = snapshot.val();
             if (data && data.url && data.url.trim() !== "") {
                 let finalUrl = data.url.trim();
-                
                 if (finalUrl.includes("drive.google.com/file/d/")) {
                     const match = finalUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
                     if (match && match[1]) {
                         finalUrl = "https://images.weserv.nl/?url=drive.google.com/uc?id=" + match[1];
                     }
                 }
-                
                 document.body.style.backgroundImage = `url('` + finalUrl + `')`;
             } else {
                 document.body.style.backgroundImage = `url('https://images.weserv.nl/?url=drive.google.com/uc?id=1c7oz1Vbrd667EIRx8G2k-FyrGgqMf8U6')`;
@@ -89,7 +86,6 @@
                 document.getElementById('display-user-name').textContent = fullName;
                 
                 document.getElementById('login-step-1').style.display = 'none';
-                document.getElementById('login-step-2').style.display = 'none';
                 
                 bootScreen.innerHTML += `
                     <div class="auth-container" id="login-step-3">
@@ -109,19 +105,73 @@
             return email.replace(/\./g, ',');
         }
 
-        window.sendOTP = async function() {
+        // YENİ: İSTİFADƏÇİNİN ŞİFRƏSİ OLUB-OLMADIĞINI YOXLA
+        window.checkUser = async function() {
             const emailInput = document.getElementById('user-email').value.trim().toLowerCase();
-            const btn = document.getElementById('btn-send-otp');
+            const btn = document.getElementById('btn-check-user');
             
             if (!emailInput.endsWith('@bakuelectronics.az')) {
                 showPopup("Diqqət", "Zəhmət olmasa korporativ <b>@bakuelectronics.az</b> ünvanınızı daxil edin.", true);
                 return;
             }
 
-            btn.textContent = "GÖNDƏRİLİR...";
+            btn.textContent = "YOXLANILIR...";
             btn.disabled = true;
             userEmail = emailInput;
+            const safeEmail = sanitizeEmail(userEmail);
+
+            try {
+                const snapshot = await get(child(ref(db), `employee_passwords/${safeEmail}`));
+                if (snapshot.exists() && snapshot.val().password) {
+                    // Şifrəsi var -> Parol girmə ekranı
+                    document.getElementById('login-step-1').style.display = 'none';
+                    document.getElementById('password-user-name').textContent = snapshot.val().name;
+                    document.getElementById('login-step-password').style.display = 'flex';
+                } else {
+                    // İlk dəfədir -> OTP Göndər
+                    sendOTP(btn); 
+                }
+            } catch (error) {
+                showPopup("Xəta", "Sistem bağlantısını yoxlayın.", true);
+                btn.textContent = "DAVAM ET";
+                btn.disabled = false;
+            }
+        }
+
+        // ŞİFRƏ İLƏ GİRİŞ FUNKSİYASI
+        window.verifyPassword = async function() {
+            const passInput = document.getElementById('login-password').value.trim();
+            if(!passInput) {
+                showPopup("Diqqət", "Şifrənizi daxil edin.", true);
+                return;
+            }
             
+            const btn = document.getElementById('btn-login-pass');
+            btn.textContent = "YOXLANILIR...";
+            btn.disabled = true;
+            
+            const safeEmail = sanitizeEmail(userEmail);
+            
+            try {
+                const snapshot = await get(child(ref(db), `employee_passwords/${safeEmail}`));
+                if(snapshot.exists() && snapshot.val().password === passInput) {
+                    localStorage.setItem('psd_user_email', userEmail);
+                    document.getElementById('display-user-name').textContent = getFormattedName(userEmail);
+                    enterSystem();
+                } else {
+                    showPopup("Xəta", "Şifrə yanlışdır. Yenidən cəhd edin.", true);
+                    btn.textContent = "DAXİL OL";
+                    btn.disabled = false;
+                }
+            } catch(e) {
+                showPopup("Xəta", "Bağlantı xətası.", true);
+                btn.textContent = "DAXİL OL";
+                btn.disabled = false;
+            }
+        }
+
+        window.sendOTP = async function(btnElement) {
+            if(btnElement) btnElement.textContent = "GÖNDƏRİLİR...";
             const generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
             const safeEmail = sanitizeEmail(userEmail);
             const userFullName = getFormattedName(userEmail);
@@ -156,8 +206,7 @@
 
             } catch (error) {
                 showPopup("Bağlantı Xətası", "Sistem bağlantısını yoxlayın.", true);
-                btn.textContent = "OTP GÖNDƏR";
-                btn.disabled = false;
+                if(btnElement) { btnElement.textContent = "DAVAM ET"; btnElement.disabled = false; }
             }
         }
 
@@ -184,12 +233,14 @@
 
                     if (data.code === otpInput) {
                         await set(ref(db, 'otps/' + safeEmail), null); 
-                        localStorage.setItem('psd_user_email', userEmail);
-                        document.getElementById('display-user-name').textContent = getFormattedName(userEmail);
-                        enterSystem();
+                        
+                        // YENİ: OTP TƏSDİQLƏNDİ, ŞİFRƏ TƏYİN ETMƏ EKRANINA KEÇ
+                        document.getElementById('login-step-2').style.display = 'none';
+                        document.getElementById('set-password-user-name').textContent = getFormattedName(userEmail);
+                        document.getElementById('login-step-set-password').style.display = 'flex';
                     } else {
                         showPopup("Yanlış Kod", "Daxil etdiyiniz OTP kodu yanlışdır.", true);
-                        btn.textContent = "SİSTEMƏ DAXİL OL";
+                        btn.textContent = "OTP TƏSDİQLƏ";
                         btn.disabled = false;
                     }
                 } else {
@@ -198,7 +249,46 @@
                 }
             } catch (error) {
                 showPopup("Xəta", "Yoxlama zamanı xəta baş verdi.", true);
-                btn.textContent = "SİSTEMƏ DAXİL OL";
+                btn.textContent = "OTP TƏSDİQLƏ";
+                btn.disabled = false;
+            }
+        }
+
+        // YENİ: ŞİFRƏNİ BAZAYA YAZIB SİSTEMƏ DAXİL OLMAQ
+        window.savePassword = async function() {
+            const pass1 = document.getElementById('new-password').value.trim();
+            const pass2 = document.getElementById('confirm-password').value.trim();
+            
+            if(pass1.length < 4) {
+                showPopup("Diqqət", "Şifrə ən azı 4 simvol olmalıdır.", true);
+                return;
+            }
+            if(pass1 !== pass2) {
+                showPopup("Xəta", "Şifrələr eyni deyil, zəhmət olmasa yoxlayın.", true);
+                return;
+            }
+            
+            const btn = document.getElementById('btn-save-pass');
+            btn.textContent = "YADDA SAXLANILIR...";
+            btn.disabled = true;
+            
+            const safeEmail = sanitizeEmail(userEmail);
+            const fullName = getFormattedName(userEmail);
+            
+            try {
+                await set(ref(db, `employee_passwords/${safeEmail}`), {
+                    name: fullName,
+                    email: userEmail,
+                    password: pass1,
+                    timestamp: Date.now()
+                });
+                
+                localStorage.setItem('psd_user_email', userEmail);
+                document.getElementById('display-user-name').textContent = fullName;
+                enterSystem();
+            } catch (e) {
+                showPopup("Xəta", "Şifrə yaradılarkən xəta baş verdi.", true);
+                btn.textContent = "TƏSDİQLƏ VƏ DAXİL OL";
                 btn.disabled = false;
             }
         }
@@ -209,10 +299,7 @@
             
             document.getElementById('boot-screen').style.display = 'none';
             document.getElementById('home-screen').style.display = 'flex';
-            
-            // HƏM MESAJ HƏM DƏ FAQ WIDGETİNİ GÖSTƏR
-            document.getElementById('chat-widget').style.display = 'flex';
-            document.getElementById('faq-widget').style.display = 'flex';
+            document.getElementById('widget-container').style.display = 'flex';
 
             showPopup(
                 "Mərkəzi Kommunikasiya Portalı",
@@ -245,25 +332,15 @@
             chatModal.style.display = chatModal.style.display === 'flex' ? 'none' : 'flex';
         }
 
-        // YENİ: FAQ MODALI FUNKSİYALARI
-        window.openFaqModal = function() {
-            document.getElementById('faq-modal').style.display = 'flex';
-        }
-        window.closeFaqModal = function() {
-            document.getElementById('faq-modal').style.display = 'none';
-        }
-        window.toggleFaq = function(element) {
-            element.parentElement.classList.toggle('active');
-        }
+        window.openFaqModal = function() { document.getElementById('faq-modal').style.display = 'flex'; }
+        window.closeFaqModal = function() { document.getElementById('faq-modal').style.display = 'none'; }
+        window.toggleFaq = function(element) { element.parentElement.classList.toggle('active'); }
 
         window.submitChatMessage = async function() {
             const textArea = document.getElementById('chat-textarea');
             const text = textArea.value.trim();
             
-            if (!text) {
-                showPopup("Boş Mesaj", "Zəhmət olmasa mesajınızı yazın.", true);
-                return;
-            }
+            if (!text) { showPopup("Boş Mesaj", "Zəhmət olmasa mesajınızı yazın.", true); return; }
 
             const btn = document.getElementById('chat-submit-btn');
             btn.textContent = "Göndərilir...";
@@ -272,52 +349,33 @@
             const msgId = 'msg_' + Date.now();
             try {
                 await set(ref(db, 'messages/' + msgId), {
-                    id: msgId,
-                    name: getFormattedName(userEmail),
-                    email: userEmail,
-                    text: text,
-                    timestamp: Date.now(),
-                    status: 'unread',
-                    workerRead: true
+                    id: msgId, name: getFormattedName(userEmail), email: userEmail,
+                    text: text, timestamp: Date.now(), status: 'unread', workerRead: true
                 });
-                
-                textArea.value = '';
-                toggleChatModal();
+                textArea.value = ''; toggleChatModal();
                 showPopup("Mesaj Göndərildi", "Təşəkkürlər! Mesajınız İdarəçiyə uğurla göndərildi.");
             } catch (err) {
                 showPopup("Xəta", "Xəta baş verdi. Zəhmət olmasa yenidən cəhd edin.", true);
             } finally {
-                btn.textContent = "Göndər";
-                btn.disabled = false;
+                btn.textContent = "Göndər"; btn.disabled = false;
             }
         }
 
-        window.openWorkerInbox = function() { 
-            document.getElementById('worker-inbox-modal').style.display = 'flex'; 
-        }
-        
-        window.closeWorkerInbox = function() { 
-            document.getElementById('worker-inbox-modal').style.display = 'none'; 
-        }
+        window.openWorkerInbox = function() { document.getElementById('worker-inbox-modal').style.display = 'flex'; }
+        window.closeWorkerInbox = function() { document.getElementById('worker-inbox-modal').style.display = 'none'; }
         
         document.addEventListener('click', function(e) {
             const inboxModal = document.getElementById('worker-inbox-modal');
             if (e.target === inboxModal) closeWorkerInbox();
-            
             const chatModal = document.getElementById('chat-modal');
             if (e.target === chatModal) toggleChatModal();
-
             const infoModal = document.getElementById('info-modal');
             if (e.target === infoModal) closeModal();
-            
-            // YENİ: FAQ overlay-ə klikləyəndə bağlamaq
             const faqModal = document.getElementById('faq-modal');
             if (e.target === faqModal) closeFaqModal();
         });
         
-        window.markReplyAsRead = function(id) {
-            update(ref(db, 'messages/' + id), { workerRead: true });
-        }
+        window.markReplyAsRead = function(id) { update(ref(db, 'messages/' + id), { workerRead: true }); }
 
         let notifiedMsgIds = new Set();
         let appLoadTime = Date.now();
@@ -389,10 +447,6 @@
         });
 
         window.moduleData = {};
-
-        window.toggleTheme = function() {
-            document.body.classList.toggle('light-mode-active');
-        }
 
         onValue(ref(db, 'modules'), (snapshot) => {
             const data = snapshot.val() || {};
@@ -519,16 +573,8 @@
             --text-dim: #cbd5e1; 
             --status-idle: #475569; 
             --status-success: #10b981;
-            
             --accent-blue: #0a84ff;
             --accent-red: #ff453a;
-        }
-
-        body.light-mode-active {
-            --bg-panel: rgba(255, 255, 255, 0.85);
-            --border-dim: rgba(0, 0, 0, 0.1);
-            --text-main: #0f172a;
-            --text-dim: #475569;
         }
         
         body { 
@@ -686,10 +732,6 @@
             animation: popupScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
             margin: auto;
         }
-        body.light-mode-active .popup-card {
-            background: rgba(255, 255, 255, 0.97);
-            color: #0f172a; border-color: rgba(0, 0, 0, 0.1);
-        }
         @keyframes popupScaleIn { 
             from { opacity: 0; transform: scale(0.9) translateY(10px); } 
             to { opacity: 1; transform: scale(1) translateY(0); } 
@@ -700,9 +742,6 @@
             border: 1px solid rgba(255,255,255,0.05); 
             padding: 16px; border-radius: 12px; margin-bottom: 16px;
         }
-        body.light-mode-active .welcome-box { 
-            background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.05); 
-        }
         .welcome-box ul { list-style-type: none; padding-left: 0; margin: 0; }
         .welcome-box li { margin-bottom: 10px; font-size: 13px; line-height: 1.5; color: var(--text-dim); }
         .welcome-box li:last-child { margin-bottom: 0; }
@@ -712,30 +751,41 @@
             font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; 
         }
 
-        /* CANLI MESAJ VƏ FAQ WIDGETLƏRİ */
-        .chat-widget {
-            position: fixed; right: 30px;
-            display: none; flex-direction: column; align-items: center;
-            z-index: 999; cursor: pointer; gap: 8px;
+        /* YENİ: WIDGETLƏRİN YANAŞI YERLƏŞDİRİLMƏSİ ÜÇÜN KONTEYNER */
+        .widget-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: none; /* flex olacaq */
+            gap: 15px; /* İki düymə arası məsafə */
+            z-index: 999;
+            align-items: flex-end;
         }
-        
-        #chat-widget { bottom: 30px; }
-        #faq-widget { bottom: 125px; } /* Chat-in düz üstündə yerləşir */
+
+        .chat-widget {
+            display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; gap: 8px;
+        }
 
         .chat-fab {
             background: var(--accent-be); color: #fff;
             width: 54px; height: 54px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             box-shadow: 0 10px 25px rgba(227, 6, 19, 0.5);
+            transition: transform 0.2s, background 0.2s;
+        }
+        
+        /* Təklif düyməsi (Qırmızı) Zıplayır */
+        #chat-widget .chat-fab {
             animation: bounce 1.5s infinite;
         }
-        .chat-fab:hover { background: #c20410; }
+        #chat-widget .chat-fab:hover { background: #c20410; }
         
+        /* FAQ düyməsi (Mavi) Sabit qalır */
         #faq-widget .chat-fab {
             background: var(--accent-blue);
             box-shadow: 0 10px 25px rgba(10, 132, 255, 0.4);
-            animation: none; /* FAQ düyməsi zıplamır, sakit qalır */
-            transition: transform 0.2s, background 0.2s;
+            animation: none; 
         }
         #faq-widget .chat-fab:hover { background: #007aff; transform: scale(1.05); }
 
@@ -750,7 +800,6 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.3); backdrop-filter: blur(5px);
             white-space: nowrap; text-transform: uppercase; letter-spacing: 0.5px;
         }
-        body.light-mode-active .chat-text { background: rgba(255, 255, 255, 0.9); }
         
         #faq-widget .chat-text { color: var(--accent-blue); }
 
@@ -786,7 +835,6 @@
         .modal-close-btn {
             background: rgba(255,255,255,0.1); border: none; color: var(--text-main); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;
         }
-        body.light-mode-active .modal-close-btn { background: rgba(0,0,0,0.1); }
         .modal-close-btn:hover { background: var(--accent-red); color: #fff; }
         .modal-body-box { flex-grow: 1; overflow-y: auto; padding: 0; }
         .modal-body-box::-webkit-scrollbar { width: 8px; }
@@ -797,7 +845,7 @@
         .otp-table td { padding: 14px 16px; border-bottom: 1px solid var(--border-dim); }
         .empty-state { text-align: center; padding: 40px !important; color: var(--text-dim); font-size: 13px;}
 
-        /* YENİ: FAQ ACCORDION DİZAYNI */
+        /* FAQ ACCORDION DİZAYNI */
         .faq-item {
             background: rgba(255,255,255,0.03);
             border: 1px solid var(--border-dim);
@@ -806,14 +854,12 @@
             overflow: hidden;
             transition: 0.3s;
         }
-        body.light-mode-active .faq-item { background: rgba(0,0,0,0.03); }
         .faq-question {
             padding: 16px 20px; font-size: 13.5px; font-weight: 700; color: var(--text-main);
             cursor: pointer; display: flex; justify-content: space-between; align-items: center;
             transition: background 0.2s;
         }
         .faq-question:hover { background: rgba(255,255,255,0.05); }
-        body.light-mode-active .faq-question:hover { background: rgba(0,0,0,0.05); }
         .faq-answer {
             padding: 0 20px; max-height: 0; overflow: hidden;
             font-size: 13px; color: var(--text-dim); line-height: 1.6;
@@ -830,16 +876,33 @@
         <h1 class="boot-title">Pərakəndə Satış Departamentinin Mərkəzi Kommunikasiya Portalı</h1>
         <p class="boot-subtitle">Portal Performansın İdarə olunması şöbəsinin təşəbbüsü ilə yaradıldı &copy; 2026</p>
         
-        <div class="auth-container" id="login-step-1" style="display: none;">
+        <div class="auth-container" id="login-step-1">
             <p class="auth-label">Daxil olmaq üçün Email adresini qeyd et:</p>
-            <input type="email" id="user-email" class="auth-input" placeholder="Outlook-ünvanınız@bakuelectronics.az">
-            <button class="btn-enter" id="btn-send-otp" onclick="sendOTP()">OTP GÖNDƏR</button>
+            <input type="email" id="user-email" class="auth-input" placeholder="Outlook-ünvanınız@bakuelectronics.az" onkeypress="if(event.key === 'Enter') checkUser()">
+            <button class="btn-enter" id="btn-check-user" onclick="checkUser()">DAVAM ET</button>
+        </div>
+
+        <div class="auth-container" id="login-step-password" style="display: none;">
+            <p class="auth-label" style="color: var(--status-success); font-weight: 700; font-size: 15px; margin-bottom: 5px;">Xoş gördük, <span id="password-user-name"></span>!</p>
+            <p class="auth-label" style="font-size: 11px;">Sistemə daxil olmaq üçün şifrənizi yazın:</p>
+            <input type="password" id="login-password" class="auth-input" placeholder="Şifrə" onkeypress="if(event.key === 'Enter') verifyPassword()">
+            <button class="btn-enter" id="btn-login-pass" onclick="verifyPassword()">DAXİL OL</button>
+            <button class="btn-enter" onclick="location.reload()" style="background: transparent; color: #94a3b8; box-shadow: none; margin-top: 10px; font-size: 11px;">Başqa hesab ilə daxil ol</button>
         </div>
 
         <div class="auth-container" id="login-step-2" style="display: none;">
             <p class="auth-label">E-poçtunuza göndərilən 4 rəqəmli kodu daxil edin:</p>
-            <input type="text" id="otp-code" class="auth-input" placeholder="OTP Kodu" maxlength="4">
-            <button class="btn-enter" id="btn-verify-otp" onclick="verifyOTP()">SİSTEMƏ DAXİL OL</button>
+            <input type="text" id="otp-code" class="auth-input" placeholder="OTP Kodu" maxlength="4" onkeypress="if(event.key === 'Enter') verifyOTP()">
+            <button class="btn-enter" id="btn-verify-otp" onclick="verifyOTP()">OTP TƏSDİQLƏ</button>
+            <button class="btn-enter" onclick="location.reload()" style="background: transparent; color: #94a3b8; box-shadow: none; margin-top: 10px; font-size: 11px;">Geri qayıt</button>
+        </div>
+        
+        <div class="auth-container" id="login-step-set-password" style="display: none;">
+            <p class="auth-label" style="color: var(--status-success); font-weight: 700; font-size: 15px; margin-bottom: 5px;">OTP Təsdiqləndi!</p>
+            <p class="auth-label" style="font-size: 11px;">Hörmətli <b id="set-password-user-name"></b>, gələcək girişlər üçün daimi şifrə təyin edin:</p>
+            <input type="password" id="new-password" class="auth-input" placeholder="Yeni Şifrə (min. 4 simvol)" style="margin-bottom: 10px;">
+            <input type="password" id="confirm-password" class="auth-input" placeholder="Şifrəni Təsdiqlə" onkeypress="if(event.key === 'Enter') savePassword()">
+            <button class="btn-enter" id="btn-save-pass" onclick="savePassword()">TƏSDİQLƏ VƏ DAXİL OL</button>
         </div>
     </div>
 
@@ -853,20 +916,23 @@
         </div>
     </div>
 
-    <!-- FAQ WIDGETİ -->
-    <div class="chat-widget" id="faq-widget" onclick="window.openFaqModal()">
-        <div class="chat-fab" title="Təlimatlar və FAQ">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+    <!-- YENİ: YANAŞI YERLƏŞƏN WIDGET KONTEYNERİ -->
+    <div class="widget-container" id="widget-container">
+        <!-- FAQ WIDGETİ (Sol tərəfdə, Sabit) -->
+        <div class="chat-widget" id="faq-widget" onclick="window.openFaqModal()">
+            <div class="chat-fab" title="Təlimatlar və FAQ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+            <div class="chat-text">FAQ / Təlimat</div>
         </div>
-        <div class="chat-text">FAQ / Təlimat</div>
-    </div>
 
-    <!-- CANLI MESAJ WIDGETİ -->
-    <div class="chat-widget" id="chat-widget" onclick="toggleChatModal()">
-        <div class="chat-fab" title="Canlı Dəstək / Təklif">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+        <!-- CANLI MESAJ WIDGETİ (Sağ tərəfdə, Zıplayır) -->
+        <div class="chat-widget" id="chat-widget" onclick="toggleChatModal()">
+            <div class="chat-fab" title="Canlı Dəstək / Təklif">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            </div>
+            <div class="chat-text">Müraciət / Təklif</div>
         </div>
-        <div class="chat-text">Müraciət və Təklif</div>
     </div>
     
     <!-- İDARƏÇİYƏ MESAJ YAZMA MODALI -->
@@ -947,7 +1013,7 @@
                         <svg class="faq-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </div>
                     <div class="faq-answer">
-                        Cihazı başqa bir əməkdaş istifadə edəcəksə, yuxarı sağ paneldəki <b>Çıxış (🚪)</b> ikonuna klikləyərək hesabınızdan təhlükəsiz şəkildə çıxa bilərsiniz. Növbəti dəfə daxil olmaq üçün yenidən OTP kodu tələb ediləcək.
+                        Cihazı başqa bir əməkdaş istifadə edəcəksə, yuxarı sağ paneldəki <b>Çıxış (🚪)</b> ikonuna klikləyərək hesabınızdan təhlükəsiz şəkildə çıxa bilərsiniz. Növbəti dəfə daxil olmaq üçün emailinizi yazıb təkrar şifrənizi daxil etməyiniz tələb ediləcək.
                     </div>
                 </div>
 
@@ -972,7 +1038,6 @@
     </div>
 
     <div id="home-screen">
-        <!-- QAÇAN SƏTİR (TİCKER) -->
         <div class="ticker-wrap">
             <div class="ticker-badge">ELAN</div>
             <div class="ticker-content"><div class="ticker-move" id="ticker-text">Baku Electronics Mərkəzi Kommunikasiya Portalına xoş gəldiniz. Sistem aktivdir.</div></div>
@@ -1001,9 +1066,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     <div id="worker-msg-badge" class="msg-badge">0</div>
                 </button>
-                <button class="icon-btn" onclick="toggleTheme()" title="Gecə / Gündüz">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </button>
+                <!-- GECƏ GÜNDÜZ DÜYMƏSİ SİLİNDİ -->
                 <button class="icon-btn" onclick="location.reload()" title="Sistemi Yenilə">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                 </button>
