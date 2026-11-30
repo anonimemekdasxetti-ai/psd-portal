@@ -53,7 +53,6 @@
             update(presRef, payload).catch(() => {});
         }
 
-        // Hər 25 saniyədən bir aktivlik siqnalı (Heartbeat) göndər
         setInterval(() => {
             if (!userEmail) return;
             const homeScreen = document.getElementById('home-screen');
@@ -292,6 +291,7 @@
             document.getElementById('app-viewer').style.display = 'none';
             document.getElementById('widget-container').style.display = 'none';
             document.getElementById('settings-modal').style.display = 'none';
+            document.getElementById('calc-modal').style.display = 'none';
 
             document.getElementById('login-step-1').style.display = 'none';
             document.getElementById('login-step-2').style.display = 'none';
@@ -611,6 +611,193 @@
             }
         }
 
+        // KALKULYATOR MODALI VƏ HESABLAMA MƏNTİQİ
+        let calcCurrent = '0';
+        let calcPrev = null;
+        let calcOp = null;
+        let calcResetNext = false;
+
+        function fmtCalcNum(num) {
+            if (!isFinite(num)) return 'Xəta';
+            const rounded = Math.round(num * 100000000) / 100000000;
+            return String(rounded);
+        }
+
+        function fmtAzn(num) {
+            if (!isFinite(num)) return '0.00 AZN';
+            const [intPart, decPart] = num.toFixed(2).split('.');
+            const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+            return `${formattedInt}.${decPart} AZN`;
+        }
+
+        function updateCalcDisplay() {
+            const disp = document.getElementById('calc-display');
+            const expr = document.getElementById('calc-expr');
+            if (!disp || !expr) return;
+            disp.textContent = calcCurrent;
+            const opSym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[calcOp] || '';
+            expr.textContent = (calcPrev !== null && calcOp) ? `${fmtCalcNum(calcPrev)} ${opSym}` : '';
+        }
+
+        window.openCalcModal = function(defaultTab = 'standard') {
+            document.getElementById('calc-modal').style.display = 'flex';
+            switchCalcTab(defaultTab);
+            if (defaultTab === 'installment') {
+                setTimeout(() => document.getElementById('inst-credit-price')?.focus(), 80);
+            }
+        }
+
+        window.closeCalcModal = function() {
+            document.getElementById('calc-modal').style.display = 'none';
+        }
+
+        window.switchCalcTab = function(tab) {
+            const isInst = tab === 'installment';
+            document.getElementById('calc-tab-standard').classList.toggle('on', !isInst);
+            document.getElementById('calc-tab-installment').classList.toggle('on', isInst);
+            document.getElementById('calc-pane-standard').style.display = isInst ? 'none' : 'flex';
+            document.getElementById('calc-pane-installment').style.display = isInst ? 'flex' : 'none';
+            if (isInst) {
+                window.calculateInstallment();
+            }
+        }
+
+        window.calcInputDigit = function(digit) {
+            if (calcResetNext || calcCurrent === '0' || calcCurrent === 'Xəta') {
+                calcCurrent = digit === '.' ? '0.' : digit;
+                calcResetNext = false;
+            } else {
+                if (digit === '.' && calcCurrent.includes('.')) return;
+                if (calcCurrent.replace(/[^0-9]/g, '').length >= 15) return;
+                calcCurrent += digit;
+            }
+            updateCalcDisplay();
+        }
+
+        window.calcClearAll = function() {
+            calcCurrent = '0';
+            calcPrev = null;
+            calcOp = null;
+            calcResetNext = false;
+            updateCalcDisplay();
+        }
+
+        window.calcBackspace = function() {
+            if (calcResetNext || calcCurrent === 'Xəta') {
+                calcClearAll();
+                return;
+            }
+            if (calcCurrent.length <= 1 || (calcCurrent.length === 2 && calcCurrent.startsWith('-'))) {
+                calcCurrent = '0';
+            } else {
+                calcCurrent = calcCurrent.slice(0, -1);
+            }
+            updateCalcDisplay();
+        }
+
+        window.calcToggleSign = function() {
+            if (calcCurrent === '0' || calcCurrent === 'Xəta') return;
+            calcCurrent = calcCurrent.startsWith('-') ? calcCurrent.slice(1) : '-' + calcCurrent;
+            updateCalcDisplay();
+        }
+
+        window.calcPercent = function() {
+            const val = parseFloat(calcCurrent);
+            if (isNaN(val)) return;
+            if (calcPrev !== null && calcOp) {
+                calcCurrent = fmtCalcNum((calcPrev * val) / 100);
+            } else {
+                calcCurrent = fmtCalcNum(val / 100);
+            }
+            calcResetNext = true;
+            updateCalcDisplay();
+        }
+
+        function evalCalcPair(a, op, b) {
+            if (op === '+') return a + b;
+            if (op === '-') return a - b;
+            if (op === '*') return a * b;
+            if (op === '/') return b === 0 ? NaN : a / b;
+            return b;
+        }
+
+        window.calcSetOperator = function(op) {
+            const val = parseFloat(calcCurrent);
+            if (isNaN(val)) return;
+
+            if (calcPrev !== null && calcOp && !calcResetNext) {
+                const res = evalCalcPair(calcPrev, calcOp, val);
+                calcCurrent = fmtCalcNum(res);
+                calcPrev = isFinite(res) ? res : null;
+            } else {
+                calcPrev = val;
+            }
+            calcOp = op;
+            calcResetNext = true;
+            updateCalcDisplay();
+        }
+
+        window.calcEquals = function() {
+            if (calcPrev === null || !calcOp) return;
+            const val = parseFloat(calcCurrent);
+            if (isNaN(val)) return;
+            const res = evalCalcPair(calcPrev, calcOp, val);
+            calcCurrent = fmtCalcNum(res);
+            calcPrev = null;
+            calcOp = null;
+            calcResetNext = true;
+            updateCalcDisplay();
+        }
+
+        window.selectInstallmentMonths = function(months) {
+            const inp = document.getElementById('inst-months');
+            if (inp) {
+                inp.value = String(months);
+                window.calculateInstallment();
+            }
+        }
+
+        window.calculateInstallment = function() {
+            const creditPriceRaw = parseFloat(document.getElementById('inst-credit-price')?.value || '0');
+            const discountRaw = parseFloat(document.getElementById('inst-discount')?.value || '0');
+            const monthsRaw = parseInt(document.getElementById('inst-months')?.value || '0', 10);
+
+            const creditPrice = isNaN(creditPriceRaw) || creditPriceRaw < 0 ? 0 : creditPriceRaw;
+            const discount = isNaN(discountRaw) || discountRaw < 0 ? 0 : discountRaw;
+            const months = isNaN(monthsRaw) || monthsRaw <= 0 ? 0 : monthsRaw;
+
+            // Taksit hesablananda kredit qiymətindən endirim qiyməti çıxılır, qalan məbləğ taksitə bölünür
+            const netAmount = creditPrice - discount;
+            const monthlyPayment = months > 0 ? netAmount / months : 0;
+
+            document.querySelectorAll('.inst-month-btn').forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.m, 10) === months);
+            });
+
+            const netEl = document.getElementById('inst-net-amount');
+            const monthlyEl = document.getElementById('inst-monthly-amount');
+            const formulaEl = document.getElementById('inst-formula-note');
+
+            if (netEl) netEl.textContent = fmtAzn(netAmount);
+            if (monthlyEl) {
+                monthlyEl.textContent = months > 0 ? `${months} ay × ${fmtAzn(monthlyPayment)}` : '0.00 AZN';
+            }
+            if (formulaEl) {
+                if (months > 0) {
+                    formulaEl.textContent = `(${fmtCalcNum(creditPrice)} − ${fmtCalcNum(discount)}) ÷ ${months} ay = ${fmtAzn(monthlyPayment)} / ay`;
+                } else {
+                    formulaEl.textContent = 'Taksit sayını seçin və ya daxil edin';
+                }
+            }
+        }
+
+        window.resetInstallmentCalc = function() {
+            document.getElementById('inst-credit-price').value = '';
+            document.getElementById('inst-discount').value = '';
+            document.getElementById('inst-months').value = '12';
+            window.calculateInstallment();
+        }
+
         window.openSettingsModal = function() {
             const s = getUserSettings();
             document.getElementById('setting-branch').value = s.branch;
@@ -759,6 +946,34 @@
             if (e.target === document.getElementById('info-modal')) closeModal();
             if (e.target === document.getElementById('faq-modal')) closeFaqModal();
             if (e.target === document.getElementById('settings-modal')) closeSettingsModal();
+            if (e.target === document.getElementById('calc-modal')) closeCalcModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            const calcModal = document.getElementById('calc-modal');
+            if (!calcModal || calcModal.style.display !== 'flex') return;
+            const isInstActive = document.getElementById('calc-pane-installment')?.style.display === 'flex';
+            if (e.key === 'Escape') {
+                closeCalcModal();
+                return;
+            }
+            if (isInstActive) return;
+            if (/^[0-9.]$/.test(e.key)) {
+                e.preventDefault();
+                calcInputDigit(e.key);
+            } else if (['+', '-', '*', '/'].includes(e.key)) {
+                e.preventDefault();
+                calcSetOperator(e.key);
+            } else if (e.key === 'Enter' || e.key === '=') {
+                e.preventDefault();
+                calcEquals();
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                calcBackspace();
+            } else if (e.key === '%') {
+                e.preventDefault();
+                calcPercent();
+            }
         });
         
         window.markReplyAsRead = function(id) { update(ref(db, 'messages/' + id), { workerRead: true }); }
@@ -1138,16 +1353,105 @@
 
         #app-viewer { display: none; flex-direction: column; height: 100vh; width: 100vw; background: #000; }
         .viewer-header { height: 48px; background: rgba(10, 15, 25, 0.9); backdrop-filter: blur(15px); border-bottom: 1px solid var(--border-dim); display: flex; justify-content: space-between; align-items: center; padding: 0 15px; flex-shrink: 0; }
+        .viewer-right-actions { display: flex; align-items: center; gap: 8px; }
         .btn-back { background: transparent; border: none; color: var(--accent-be); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
         .btn-back:hover { opacity: 0.8; }
         .btn-back svg { width: 18px; height: 18px;}
         .viewer-title { font-size: 13px; font-weight: 700; color: var(--text-main); text-transform: uppercase; letter-spacing: 1px;}
-        .btn-external { background: transparent; border: none; color: var(--text-dim); cursor: pointer; padding: 5px; }
+        .btn-external { background: transparent; border: none; color: var(--text-dim); cursor: pointer; padding: 5px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: 0.2s; }
         .btn-external svg { width: 18px; height: 18px; }
-        .btn-external:hover { color: #fff; }
+        .btn-external:hover { color: #fff; background: rgba(255,255,255,0.08); }
         
         #app-iframe { flex-grow: 1; width: 100%; height: 100%; border: none; background: #fff;}
         
+        /* KALKULYATOR MODALI DİZAYNI */
+        .calc-card {
+            background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.14); border-top: 4px solid var(--accent-blue);
+            border-radius: 18px; width: 410px; max-width: 100%; padding: 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8); color: #f8fafc;
+            animation: popupScaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            margin: auto;
+        }
+        .calc-top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; gap: 10px;
+        }
+        .calc-mode-switch {
+            display: inline-flex; background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-dim); border-radius: 10px; padding: 3px; flex-grow: 1;
+        }
+        .calc-mode-btn {
+            flex: 1; background: transparent; border: none; color: var(--text-dim);
+            padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: 0.2s; white-space: nowrap;
+        }
+        .calc-mode-btn.on {
+            background: var(--accent-blue); color: #fff;
+            box-shadow: 0 4px 12px rgba(10, 132, 255, 0.35);
+        }
+        #calc-pane-standard {
+            display: flex; flex-direction: column; gap: 12px;
+        }
+        .calc-screen {
+            background: rgba(0, 0, 0, 0.45); border: 1px solid var(--border-dim);
+            border-radius: 12px; padding: 12px 16px; text-align: right;
+            min-height: 76px; display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .calc-expr {
+            font-size: 12px; color: var(--text-dim); min-height: 16px; word-break: break-all;
+        }
+        .calc-val {
+            font-size: 28px; font-weight: 800; color: #fff; word-break: break-all; line-height: 1.2;
+        }
+        .calc-keys {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        }
+        .calc-key {
+            background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff; height: 46px; border-radius: 10px; font-size: 15px; font-weight: 700;
+            cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center;
+        }
+        .calc-key:hover { background: rgba(255, 255, 255, 0.14); }
+        .calc-key:active { transform: scale(0.95); }
+        .calc-key.op { background: rgba(10, 132, 255, 0.18); color: #60a5fa; border-color: rgba(10, 132, 255, 0.3); }
+        .calc-key.fn { background: rgba(255, 255, 255, 0.1); color: #cbd5e1; }
+        .calc-key.eq { background: var(--accent-be); color: #fff; border-color: var(--accent-be); }
+        .calc-key.eq:hover { background: #c20410; }
+
+        #calc-pane-installment {
+            display: none; flex-direction: column; gap: 12px;
+        }
+        .inst-field { display: flex; flex-direction: column; gap: 5px; }
+        .inst-field label { font-size: 12px; font-weight: 700; color: var(--text-dim); }
+        .inst-input {
+            width: 100%; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-dim);
+            color: #fff; padding: 10px 12px; border-radius: 9px; font-size: 14px; font-weight: 700; outline: none;
+        }
+        .inst-input:focus { border-color: var(--accent-blue); }
+        .inst-months-row {
+            display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 2px;
+        }
+        .inst-month-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-dim);
+            color: var(--text-dim); padding: 6px 4px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: 0.15s;
+        }
+        .inst-month-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+        .inst-month-btn.active { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+        .inst-result-box {
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+        }
+        .inst-result-line {
+            display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+        }
+        .inst-result-line span { color: var(--text-dim); }
+        .inst-result-line strong { font-size: 15px; color: #fff; }
+        .inst-result-line.highlight strong { font-size: 18px; color: var(--status-success); }
+        .inst-formula { font-size: 11px; color: var(--text-dim); text-align: right; }
+
+        /* DİNAMİK POP-UP MODAL DİZAYNI */
         .modal-overlay { 
             position: fixed; inset: 0; width: 100vw; height: 100vh; 
             background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px); 
@@ -1377,6 +1681,7 @@
         </div>
     </div>
 
+    <!-- MƏRKƏZİ POP-UP -->
     <div class="modal-overlay" id="info-modal">
         <div class="popup-card" id="info-popup-card">
             <svg id="info-modal-icon" style="width: 56px; height: 56px; margin-bottom: 14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
@@ -1386,6 +1691,96 @@
         </div>
     </div>
 
+    <!-- KALKULYATOR MODALI (STANDART + TAKSİT HESABLAYICI) -->
+    <div class="modal-overlay" id="calc-modal" style="display: none;">
+        <div class="calc-card">
+            <div class="calc-top-bar">
+                <div class="calc-mode-switch">
+                    <button type="button" id="calc-tab-standard" class="calc-mode-btn on" onclick="switchCalcTab('standard')">🧮 Standart</button>
+                    <button type="button" id="calc-tab-installment" class="calc-mode-btn" onclick="switchCalcTab('installment')">💳 Taksit</button>
+                </div>
+                <button type="button" class="modal-close-btn" onclick="closeCalcModal()" title="Bağla">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- STANDART KALKULYATOR -->
+            <div id="calc-pane-standard">
+                <div class="calc-screen">
+                    <div class="calc-expr" id="calc-expr"></div>
+                    <div class="calc-val" id="calc-display">0</div>
+                </div>
+                <div class="calc-keys">
+                    <button type="button" class="calc-key fn" onclick="calcClearAll()">C</button>
+                    <button type="button" class="calc-key fn" onclick="calcBackspace()">⌫</button>
+                    <button type="button" class="calc-key fn" onclick="calcPercent()">%</button>
+                    <button type="button" class="calc-key op" onclick="calcSetOperator('/')">÷</button>
+
+                    <button type="button" class="calc-key" onclick="calcInputDigit('7')">7</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('8')">8</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('9')">9</button>
+                    <button type="button" class="calc-key op" onclick="calcSetOperator('*')">×</button>
+
+                    <button type="button" class="calc-key" onclick="calcInputDigit('4')">4</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('5')">5</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('6')">6</button>
+                    <button type="button" class="calc-key op" onclick="calcSetOperator('-')">−</button>
+
+                    <button type="button" class="calc-key" onclick="calcInputDigit('1')">1</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('2')">2</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('3')">3</button>
+                    <button type="button" class="calc-key op" onclick="calcSetOperator('+')">+</button>
+
+                    <button type="button" class="calc-key fn" onclick="calcToggleSign()">±</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('0')">0</button>
+                    <button type="button" class="calc-key" onclick="calcInputDigit('.')">.</button>
+                    <button type="button" class="calc-key eq" onclick="calcEquals()">=</button>
+                </div>
+            </div>
+
+            <!-- TAKSİT HESABLAYICI ÇUBUĞU -->
+            <div id="calc-pane-installment">
+                <div class="inst-field">
+                    <label for="inst-credit-price">Məhsulun kredit qiyməti (AZN):</label>
+                    <input type="number" id="inst-credit-price" class="inst-input" placeholder="0.00" min="0" step="0.01" oninput="calculateInstallment()">
+                </div>
+
+                <div class="inst-field">
+                    <label for="inst-discount">Məhsulun Endirimi (AZN):</label>
+                    <input type="number" id="inst-discount" class="inst-input" placeholder="0.00" min="0" step="0.01" oninput="calculateInstallment()">
+                </div>
+
+                <div class="inst-field">
+                    <label for="inst-months">Taksit sayı (ay):</label>
+                    <input type="number" id="inst-months" class="inst-input" value="12" min="1" max="120" step="1" oninput="calculateInstallment()">
+                    <div class="inst-months-row">
+                        <button type="button" class="inst-month-btn" data-m="3" onclick="selectInstallmentMonths(3)">3 ay</button>
+                        <button type="button" class="inst-month-btn" data-m="6" onclick="selectInstallmentMonths(6)">6 ay</button>
+                        <button type="button" class="inst-month-btn" data-m="9" onclick="selectInstallmentMonths(9)">9 ay</button>
+                        <button type="button" class="inst-month-btn active" data-m="12" onclick="selectInstallmentMonths(12)">12 ay</button>
+                        <button type="button" class="inst-month-btn" data-m="18" onclick="selectInstallmentMonths(18)">18 ay</button>
+                        <button type="button" class="inst-month-btn" data-m="24" onclick="selectInstallmentMonths(24)">24 ay</button>
+                    </div>
+                </div>
+
+                <div class="inst-result-box">
+                    <div class="inst-result-line">
+                        <span>Endirimdən sonrakı məbləğ:</span>
+                        <strong id="inst-net-amount">0.00 AZN</strong>
+                    </div>
+                    <div class="inst-result-line highlight">
+                        <span>Aylıq taksit ödənişi:</span>
+                        <strong id="inst-monthly-amount">0.00 AZN</strong>
+                    </div>
+                    <div class="inst-formula" id="inst-formula-note"></div>
+                </div>
+
+                <button type="button" class="btn-enter" style="padding: 9px 16px; font-size: 12px; background: rgba(255,255,255,0.08); box-shadow: none;" onclick="resetInstallmentCalc()">Təmizlə</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TƏNZİMLƏMƏLƏR (SETTINGS) MODALI -->
     <div class="modal-overlay" id="settings-modal" style="display: none;">
         <div class="modal-content-box" style="width: 640px; height: auto; max-height: 88vh;">
             <div class="modal-header-box" style="background: rgba(10, 132, 255, 0.1); border-bottom-color: rgba(10,132,255,0.2);">
@@ -1654,6 +2049,9 @@
             </div>
 
             <div class="sys-controls">
+                <button class="icon-btn" onclick="openCalcModal('standard')" title="Kalkulyator və Taksit Hesablayıcı">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8.01" y2="10"></line><line x1="12" y1="10" x2="12.01" y2="10"></line><line x1="16" y1="10" x2="16.01" y2="10"></line><line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="16" y1="14" x2="16.01" y2="14"></line><line x1="8" y1="18" x2="8.01" y2="18"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="16" y1="18" x2="16.01" y2="18"></line></svg>
+                </button>
                 <button class="icon-btn" onclick="openWorkerInbox()" title="Cavablar və Bildirişlər">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     <div id="worker-msg-badge" class="msg-badge">0</div>
@@ -1681,9 +2079,14 @@
                 GERİ
             </button>
             <span class="viewer-title" id="viewer-title">Tətbiq</span>
-            <button class="btn-external" onclick="openExternal()" title="Brauzerdə (Yeni Tabda) Aç">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-            </button>
+            <div class="viewer-right-actions">
+                <button class="btn-external" onclick="openCalcModal('installment')" title="Kalkulyator və Taksit Hesablayıcı">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8.01" y2="10"></line><line x1="12" y1="10" x2="12.01" y2="10"></line><line x1="16" y1="10" x2="16.01" y2="10"></line><line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="16" y1="14" x2="16.01" y2="14"></line><line x1="8" y1="18" x2="8.01" y2="18"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="16" y1="18" x2="16.01" y2="18"></line></svg>
+                </button>
+                <button class="btn-external" onclick="openExternal()" title="Brauzerdə (Yeni Tabda) Aç">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                </button>
+            </div>
         </div>
         <iframe id="app-iframe"></iframe>
     </div>
