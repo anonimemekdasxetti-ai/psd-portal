@@ -41,7 +41,6 @@
         window.moduleData = {};
         let currentEditId = null;
 
-        // DİNAMİK ARXA FON
         onValue(ref(db, 'settings/background'), (snapshot) => {
             const data = snapshot.val();
             if (data && data.url && data.url.trim() !== "") {
@@ -81,7 +80,6 @@
                 }
             });
         }
-
 
         function generateIconGrid() {
             const grid = document.getElementById('icon-picker-grid');
@@ -319,15 +317,12 @@
             if (e.target === document.getElementById('msg-modal')) closeMsgModal();
             if (e.target === document.getElementById('icon-modal')) closeIconModal();
             if (e.target === document.getElementById('color-modal')) closeColorModal();
-            if (e.target === document.getElementById('app-viewer-overlay')) closeApp();
             
-            // YAN MENYU BAĞLAMA LOGİKASI
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
             if (e.target === overlay) { toggleSidebar(); }
         });
 
-        // YAN MENYU KONTROLU
         window.toggleSidebar = function() {
             const sidebar = document.getElementById('sidebar');
             const overlay = document.getElementById('sidebar-overlay');
@@ -371,7 +366,6 @@
         }
         window.sendReply = sendReply;
 
-        // DRAG AND DROP (Modullar üçün)
         let dragSrcEl = null;
         function handleDragStart(e) {
             this.style.opacity = '0.4'; dragSrcEl = this; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/html', this.innerHTML);
@@ -382,7 +376,7 @@
         function handleDrop(e) {
             if (e.stopPropagation) e.stopPropagation(); 
             if (dragSrcEl !== this) {
-                const workspace = document.getElementById('workspace');
+                const workspace = document.getElementById('app-grid');
                 const allCards = Array.from(workspace.querySelectorAll('.app-icon-container'));
                 let srcIndex = allCards.indexOf(dragSrcEl); let tgtIndex = allCards.indexOf(this);
                 if (srcIndex < tgtIndex) this.after(dragSrcEl); else this.before(dragSrcEl);
@@ -399,7 +393,6 @@
             card.addEventListener('drop', handleDrop, false); card.addEventListener('dragend', handleDragEnd, false);
         }
 
-        // PƏNCƏRƏNİ (APP) POP-UP KİMİ AÇAN FUNKSİYA
         window.openApp = function(id) {
             const mod = window.moduleData[id];
             if (!mod) return;
@@ -416,12 +409,10 @@
             } 
             else if (mod.content && mod.content.trim() !== '') {
                 let finalHtml = mod.content;
-
                 if (finalHtml.startsWith('data:')) {
                     iframe.removeAttribute('srcdoc'); 
                     iframe.src = finalHtml;           
-                } 
-                else {
+                } else {
                     let modData = mod.data;
                     if (modData) {
                         let b64 = btoa(unescape(encodeURIComponent(modData)));
@@ -436,19 +427,16 @@
                 iframe.removeAttribute('src');
                 iframe.srcdoc = "<div style='display:flex; height:100%; align-items:center; justify-content:center; color:#86868b; font-family:sans-serif; font-size:18px;'>Pəncərə boşdur, məlumat yükləyin.</div>";
             }
-
             appViewerOverlay.style.display = 'flex';
         }
 
         window.closeApp = function() {
             const appViewerOverlay = document.getElementById('app-viewer-overlay');
             const iframe = document.getElementById('app-iframe');
-
             appViewerOverlay.style.display = 'none';
             iframe.src = '';
             iframe.removeAttribute('srcdoc');
         }
-
 
         onValue(ref(db, 'system_ticker'), (snapshot) => {
             const data = snapshot.val();
@@ -457,14 +445,12 @@
 
         onValue(ref(db, 'otp_logs'), (snapshot) => {
             const logs = snapshot.val() || {};
-            const tbodyCard = document.getElementById('otp-logs-body');
             const tbodyModal = document.getElementById('otp-modal-body');
-            if (tbodyCard) tbodyCard.innerHTML = ''; if (tbodyModal) tbodyModal.innerHTML = '';
+            if (tbodyModal) tbodyModal.innerHTML = '';
             
             const sortedLogs = Object.values(logs).sort((a, b) => b.timestamp - a.timestamp);
             if(sortedLogs.length === 0) {
-                const emptyRow = `<tr><td colspan="4" class="empty-state">Məlumat yoxdur</td></tr>`;
-                if(tbodyCard) tbodyCard.innerHTML = emptyRow; if(tbodyModal) tbodyModal.innerHTML = emptyRow;
+                if(tbodyModal) tbodyModal.innerHTML = `<tr><td colspan="4" class="empty-state">Məlumat yoxdur</td></tr>`;
             } else {
                 sortedLogs.forEach(log => {
                     const d = new Date(log.timestamp);
@@ -475,7 +461,6 @@
                         <td style="color:var(--accent-blue); font-size:12px; font-weight:500;">` + (log.email || '-') + `</td>
                         <td style="font-weight:800; letter-spacing:2px; color:var(--status-success); font-size:15px;">` + (log.otp || '-') + `</td>
                     `;
-                    if(tbodyCard) { const trCard = document.createElement('tr'); trCard.innerHTML = rowHtml; tbodyCard.appendChild(trCard); }
                     if(tbodyModal) { const trModal = document.createElement('tr'); trModal.innerHTML = rowHtml; tbodyModal.appendChild(trModal); }
                 });
             }
@@ -483,25 +468,24 @@
 
         onValue(ref(db, 'employee_passwords'), (snapshot) => {
             const logs = snapshot.val() || {};
-            const tbodyCard = document.getElementById('pass-logs-body');
             const tbodyModal = document.getElementById('pass-modal-body');
-            if (tbodyCard) tbodyCard.innerHTML = ''; if (tbodyModal) tbodyModal.innerHTML = '';
+            if (tbodyModal) tbodyModal.innerHTML = '';
             
             const sortedLogs = Object.values(logs).sort((a, b) => b.timestamp - a.timestamp);
             if(sortedLogs.length === 0) {
-                const emptyRow = `<tr><td colspan="4" class="empty-state">Hələ heç kim şifrə təyin etməyib</td></tr>`;
-                if(tbodyCard) tbodyCard.innerHTML = emptyRow; if(tbodyModal) tbodyModal.innerHTML = emptyRow;
+                if(tbodyModal) tbodyModal.innerHTML = `<tr><td colspan="5" class="empty-state">Hələ heç kim şifrə təyin etməyib</td></tr>`;
             } else {
                 sortedLogs.forEach(log => {
                     const d = new Date(log.timestamp || Date.now());
                     const timeStr = d.toLocaleDateString('az-AZ') + " " + d.toLocaleTimeString('az-AZ', {hour: '2-digit', minute:'2-digit'});
+                    const branchName = log.branch || '<span style="color:var(--text-dim); font-style:italic;">Seçilməyib</span>';
                     const rowHtml = `
                         <td style="color:var(--text-dim); white-space:nowrap; font-size:12px;">` + timeStr + `</td>
                         <td style="font-weight:700; color:var(--text-main); font-size:13px; letter-spacing:0.5px;">` + (log.name || '') + `</td>
+                        <td style="color:#f59e0b; font-size:12px; font-weight:600;">` + branchName + `</td>
                         <td style="color:var(--accent-blue); font-size:12px; font-weight:500;">` + (log.email || '-') + `</td>
                         <td style="font-weight:800; letter-spacing:1px; color:#af52de; font-size:14px;">` + (log.password || '-') + `</td>
                     `;
-                    if(tbodyCard) { const trCard = document.createElement('tr'); trCard.innerHTML = rowHtml; tbodyCard.appendChild(trCard); }
                     if(tbodyModal) { const trModal = document.createElement('tr'); trModal.innerHTML = rowHtml; tbodyModal.appendChild(trModal); }
                 });
             }
@@ -526,7 +510,8 @@
                     if (isUnread) {
                         unreadCount++;
                         if (!notifiedAdminMsgIds.has(msg.id) && msg.timestamp > adminAppLoadTime) {
-                            triggerPushNotification("Yeni Müraciət (" + msg.name + ")", msg.text.substring(0,50) + "...");
+                            const userAndBranch = msg.name + (msg.branch ? ` (${msg.branch})` : '');
+                            triggerPushNotification("Yeni Müraciət - " + userAndBranch, msg.text.substring(0,50) + "...");
                             notifiedAdminMsgIds.add(msg.id);
                         }
                     }
@@ -556,11 +541,14 @@
                     const tr = document.createElement('tr');
                     if (isUnread) tr.style.background = "rgba(255, 69, 58, 0.05)"; 
                     
+                    const branchDisplay = msg.branch ? `<div style="color:#f59e0b; font-size:10px; font-weight:700; margin-top:3px; text-transform:uppercase;">📍 ` + msg.branch + `</div>` : '';
+
                     tr.innerHTML = `
                         <td style="color:var(--text-dim); white-space:nowrap; font-size:12px; vertical-align:top;">` + timeStr + `</td>
                         <td style="vertical-align:top; min-width: 150px;">
                             <div style="font-weight:700; color:var(--text-main); font-size:13px;">` + msg.name + `</div>
                             <div style="color:var(--accent-blue); font-size:11px;">` + msg.email + `</div>
+                            ` + branchDisplay + `
                         </td>
                         <td style="vertical-align:top; width:60%;">
                             <div style="color:var(--text-main); font-size:13px; line-height: 1.4;">` + msg.text + `</div>
@@ -581,15 +569,13 @@
             }
         });
 
-        // MODULLARI İŞÇİ EKRANI KİMİ (KOMPAKT İKON) CƏKMƏK
         onValue(ref(db, 'modules'), (snapshot) => {
             const dbData = snapshot.val() || {};
             window.moduleData = dbData;
             const modulesArr = Object.values(dbData).filter(mod => mod && mod.id && mod.title).sort((a, b) => a.order - b.order);
-            const workspace = document.getElementById('workspace');
+            const appGrid = document.getElementById('app-grid');
             
-            // Köhnə modulları (sistemə aid olmayanları) təmizlə
-            Array.from(workspace.children).forEach(child => {
+            Array.from(appGrid.children).forEach(child => {
                 const id = child.id.replace('icon-cont-', '');
                 if (!dbData[id]) child.remove();
             });
@@ -616,7 +602,6 @@
                             </div>
                             <svg class="app-svg" id="app-svg-` + mod.id + `"><use href="#` + currentIcon + `"></use></svg>
                             
-                            <!-- İdarəçi alətləri -->
                             <div class="admin-controls-overlay">
                                 <button class="admin-icon-btn lock-btn" title="` + (isLocked ? 'Aç' : 'Kilidlə') + `" onclick="event.stopPropagation(); window.toggleLock('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `', ` + isLocked + `)">
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="` + (isLocked ? '#icon-lock' : '#icon-unlock') + `"></use></svg>
@@ -632,7 +617,6 @@
                                 </button>
                             </div>
 
-                            <!-- Edit Menu -->
                             <div class="edit-menu" id="edit-menu-` + mod.id + `">
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.renameModule('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Adı Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openIconModal('` + mod.id + `')">İkonu Dəyiş</div>
@@ -640,7 +624,6 @@
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.clearContent('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="color:var(--accent-red);">İçəriyi Sil</div>
                             </div>
                             
-                            <!-- Add Menu -->
                             <div class="glass-menu" id="menu-` + mod.id + `">
                                 <label class="glass-menu-item">
                                     📄 Sənəd / Media
@@ -658,10 +641,10 @@
                         </div>
                         <div class="app-title" id="app-title-` + mod.id + `">` + mod.title + `</div>
                     `;
-                    workspace.appendChild(iconCont);
+                    appGrid.appendChild(iconCont);
+                    addDragEvents(iconCont);
                 }
 
-                // Yeniləmələr (Məlumatları dinamik yoxlayır)
                 iconCont.style.opacity = opacity;
                 iconCont.onclick = () => window.openApp(mod.id);
                 document.getElementById('app-title-' + mod.id).textContent = mod.title;
@@ -706,7 +689,6 @@
     </script>
 
     <style>
-        /* ŞRİFT VƏ KƏNAR SİLİNMƏSİ */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: Calibri, Candara, "Segoe UI", Arial, sans-serif !important; }
         
         :root { 
@@ -806,7 +788,6 @@
         .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--status-idle); }
         .status-dot.online { background: var(--status-success); box-shadow: 0 0 10px rgba(50, 215, 75, 0.4); }
 
-        /* YENİ: YAN MENYU (SIDEBAR) DİZAYNI */
         .sidebar-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px);
             z-index: 9999; display: none; opacity: 0; transition: opacity 0.3s;
@@ -830,7 +811,6 @@
         }
         .sidebar-item:hover { background: rgba(255,255,255,0.08); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
 
-        /* YENİ: İŞÇİ EKRANI KİMİ QABARİQ, DAHA KOMPAKT İKONLAR */
         .workspace {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); 
             gap: 35px 20px; padding: 40px; align-content: start; flex-grow: 1; 
@@ -849,7 +829,7 @@
             overflow: visible;
         }
         .app-icon-container:hover .app-icon { transform: translateY(-8px) scale(1.05); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
-        .app-icon.over { border: 2px dashed var(--accent-blue); opacity: 0.8; }
+        .app-icon-container.over .app-icon { border: 2px dashed var(--accent-blue); opacity: 0.8; }
         
         .app-svg { width: 34px; height: 34px; color: #fff; z-index: 2; position: relative; pointer-events: none;}
         .app-title { font-size: 12px; font-weight: 600; color: var(--text-main); text-align: center; width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 4px rgba(0,0,0,0.5);}
@@ -861,7 +841,6 @@
         }
         .lock-overlay svg { width: 24px; height: 24px; }
         
-        /* ADMİN ALƏTLƏRİ (YALNIZ HOVER ZAMANI ÇIXIR) */
         .admin-controls-overlay {
             position: absolute; inset: 0; background: rgba(0,0,0,0.75); border-radius: inherit;
             display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
@@ -881,7 +860,6 @@
         .del-btn { border-bottom-right-radius: 20px; }
         .del-btn:hover { background: var(--accent-red); border-bottom-right-radius: 20px;}
 
-        /* GİZLİ MENYULAR */
         .glass-menu {
             position: absolute; top: 110%; left: 50%; transform: translateX(-50%) scale(0.8); background: rgba(30, 30, 35, 0.95);
             backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.15);
@@ -901,7 +879,6 @@
         .edit-menu-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--text-main); font-size: 11px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
         .edit-menu-item:hover { background: rgba(255,255,255,0.1); }
         
-        /* APP VİEWER POP-UP MODALI KİMİ DİZAYNI */
         .app-viewer-overlay {
             position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
             display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
@@ -931,7 +908,6 @@
         .otp-table tr:hover { background: rgba(255, 255, 255, 0.03); }
         .empty-state { text-align: center; padding: 40px !important; color: var(--text-dim); font-size: 13px;}
         
-        /* BÖYÜK MODAL PƏNCƏRƏLƏR */
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
             display: none; align-items: center; justify-content: center; z-index: 9999;
@@ -960,7 +936,6 @@
         .modal-body-box::-webkit-scrollbar { width: 8px; }
         .modal-body-box::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 10px; }
 
-        /* İKON VƏ RƏNG SEÇİM MODAL DİZAYNI */
         .icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 15px; padding: 20px; }
         .icon-picker-btn { background: transparent; border: 1px solid var(--border-dim); color: var(--text-main); border-radius: 12px; padding: 15px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center;}
         .icon-picker-btn:hover { background: var(--accent-blue); color: #fff; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(10, 132, 255, 0.4);}
@@ -1055,11 +1030,11 @@
         </div>
     </header>
 
-    <div class="workspace" id="workspace">
-        <!-- İŞÇİ PORTALINDAKI KİMİ KOMPAKT İKONLAR (JS İLƏ YÜKLƏNƏCƏK) -->
+    <div class="workspace" id="app-grid">
+        <!-- MODULLAR BURA YÜKLƏNİR -->
     </div>
     
-    <!-- YENİ: PƏNCƏRƏ (APP) POP-UP MODALI KİMİ -->
+    <!-- PƏNCƏRƏ (APP) POP-UP -->
     <div class="app-viewer-overlay" id="app-viewer-overlay">
         <div class="app-viewer-box">
             <div class="app-viewer-header">
@@ -1099,6 +1074,7 @@
                     <thead style="background: rgba(175, 82, 222, 0.1);">
                         <tr><th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Tarix</th>
                         <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Əməkdaşın Adı Soyadı</th>
+                        <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Filial (Mağaza)</th>
                         <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">E-mail Ünvanı</th>
                         <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Təyin Etdiyi Şifrə</th></tr>
                     </thead>
