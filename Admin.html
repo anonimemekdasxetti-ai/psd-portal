@@ -27,6 +27,15 @@
             Notification.requestPermission();
         }
 
+        function showToast(msg, duration = 3500) {
+            const el = document.getElementById('toast-notification');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), duration);
+        }
+
         function triggerPushNotification(title, body) {
             if ("Notification" in window && Notification.permission === "granted") {
                 new Notification(title, { body: body, icon: "https://play-lh.googleusercontent.com/oyaWdsfkGW3zA-4axxYeSsy85HMq138YthvDASUJsIF5Y_OtIZrEMAz8k6MLTpr1ny6CJmkwgzVd-r158SCjYA" });
@@ -38,24 +47,83 @@
             set(ref(db, 'system_ticker'), { text: msg, timestamp: Date.now() });
         }
 
+        // GZIP SIXILMA VƏ AÇILMA MÜHƏRRİKİ (BÖYÜK .JS FAYLLAR ÜÇÜN)
+        const blobUrlCache = new Map();
+
+        async function compressFileToGzipBase64(file) {
+            const stream = file.stream().pipeThrough(new CompressionStream('gzip'));
+            const buf = await new Response(stream).arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let binary = '';
+            const chunk = 0x4000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            return btoa(binary);
+        }
+
+        async function decompressGzipBase64ToBlobUrl(cacheKey, b64) {
+            if (blobUrlCache.has(cacheKey)) return blobUrlCache.get(cacheKey);
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+            const rawBlob = await new Response(stream).blob();
+            const jsBlob = new Blob([rawBlob], { type: 'text/javascript;charset=utf-8' });
+            const url = URL.createObjectURL(jsBlob);
+            blobUrlCache.set(cacheKey, url);
+            return url;
+        }
+
+        async function buildHtmlWithJsFiles(rawHtml, mod) {
+            const jsMap = {};
+
+            if (mod.dataFiles && typeof mod.dataFiles === 'object') {
+                for (const [key, entry] of Object.entries(mod.dataFiles)) {
+                    if (entry && entry.name && entry.gz) {
+                        const cKey = `${mod.id}_${key}_${entry.updatedAt || 0}`;
+                        const blobUrl = await decompressGzipBase64ToBlobUrl(cKey, entry.gz);
+                        jsMap[entry.name.toLowerCase()] = blobUrl;
+                    }
+                }
+            }
+
+            if (mod.data && typeof mod.data === 'string' && mod.data.trim() !== '') {
+                const legacyKey = `${mod.id}_legacy_${mod.data.length}`;
+                let url = blobUrlCache.get(legacyKey);
+                if (!url) {
+                    url = URL.createObjectURL(new Blob([mod.data], { type: 'text/javascript;charset=utf-8' }));
+                    blobUrlCache.set(legacyKey, url);
+                }
+                if (!jsMap['data.js']) jsMap['data.js'] = url;
+            }
+
+            const names = Object.keys(jsMap);
+            if (names.length === 0) return rawHtml;
+
+            let finalHtml = rawHtml.replace(/<script\b([^>]*?)\bsrc\s*=\s*["']([^"']+)["']([^>]*)>/gi, (match, pre, srcVal, post) => {
+                const clean = srcVal.split('?')[0].split('#')[0];
+                const base = clean.substring(clean.lastIndexOf('/') + 1).substring(clean.lastIndexOf('\\') + 1).toLowerCase();
+                if (jsMap[base]) {
+                    return `<script${pre}src="${jsMap[base]}"${post}>`;
+                }
+                return match;
+            });
+
+            const interceptor = `<script>(function(){var m=${JSON.stringify(jsMap)};function r(u){if(!u||typeof u!=='string')return u;var c=u.split('?')[0].split('#')[0];var n=c.substring(c.lastIndexOf('/')+1).substring(c.lastIndexOf('\\\\')+1).toLowerCase();return m[n]||u;}var d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src');if(d&&d.set){Object.defineProperty(HTMLScriptElement.prototype,'src',{get:d.get,set:function(v){d.set.call(this,r(v));},configurable:true});}var o=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(this.tagName==='SCRIPT'&&k&&k.toLowerCase()==='src')v=r(v);return o.call(this,k,v);};})();<\/script>`;
+
+            if (/<head[^>]*>/i.test(finalHtml)) {
+                finalHtml = finalHtml.replace(/<head[^>]*>/i, m => m + '\n' + interceptor);
+            } else {
+                finalHtml = interceptor + '\n' + finalHtml;
+            }
+            return finalHtml;
+        }
+
         window.moduleData = {};
         let currentEditId = null;
-
-        // MİQYASLAMA (SCALING) MÜHƏRRİKİ (ƏLAVƏ EDİLDİ)
-        const resizeObserver = new ResizeObserver(entries => {
-            for (let entry of entries) {
-                const iframe = document.getElementById('app-iframe');
-                if (!iframe) continue;
-                const cw = entry.contentRect.width;
-                const ch = entry.contentRect.height;
-                const bw = 1440;
-                const bh = 810;
-                const scale = Math.min(cw / bw, ch / bh);
-                const tx = (cw - bw * scale) / 2;
-                const ty = (ch - bh * scale) / 2;
-                iframe.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-            }
-        });
 
         onValue(ref(db, 'settings/background'), (snapshot) => {
             const data = snapshot.val();
@@ -133,15 +201,11 @@
             document.getElementById('status-indicator').classList.add('online');
             generateIconGrid();
             generateColorGrid();
-
-            // MİQYASLAMA İNTEQRASİYASI
-            const iframeCont = document.getElementById('iframe-container');
-            if(iframeCont) resizeObserver.observe(iframeCont);
         });
 
         function addModule() {
             const id = 'mod_' + Date.now();
-            set(ref(db, 'modules/' + id), { id: id, title: "Yeni Pəncərə", content: "", data: "", externalLink: "", icon: "icon-box", color: "", locked: false, order: Date.now() });
+            set(ref(db, 'modules/' + id), { id: id, title: "Yeni Pəncərə", content: "", data: "", dataFiles: null, externalLink: "", icon: "icon-box", color: "", locked: false, order: Date.now() });
             updateTicker("Sistemə yeni pəncərə əlavə edildi");
         }
         window.addModule = addModule;
@@ -193,9 +257,14 @@
             
             const isText = file.name.match(/\.(html|htm|txt|json|js)$/i);
             
-            reader.onload = function(e) { 
-                update(ref(db, 'modules/' + id), { content: e.target.result }); 
-                updateTicker(`'` + title + `' moduluna sənəd yükləndi`);
+            reader.onload = async function(e) { 
+                try {
+                    await update(ref(db, 'modules/' + id), { content: e.target.result }); 
+                    updateTicker(`'` + title + `' moduluna sənəd yükləndi`);
+                    showToast(`✅ '${file.name}' uğurla yükləndi!`);
+                } catch (err) {
+                    alert("Fayl yüklənərkən xəta baş verdi: " + err.message);
+                }
             };
             
             if (isText) reader.readAsText(file); else reader.readAsDataURL(file); 
@@ -203,23 +272,52 @@
         }
         window.loadScreen = loadScreen;
 
-        function loadDataFile(event, id, title) {
-             const files = event.target.files;
-             if (!files || files.length === 0) return;
-             let combinedData = ""; let filesRead = 0;
-             for (let i = 0; i < files.length; i++) {
-                 const reader = new FileReader();
-                 reader.onload = function(e) {
-                     combinedData += e.target.result + "\n";
-                     filesRead++;
-                     if(filesRead === files.length) {
-                         update(ref(db, 'modules/' + id), { data: combinedData });
-                         updateTicker(`'` + title + `' modulunun arxa plan məlumatları yeniləndi`);
-                     }
-                 };
-                 reader.readAsText(files[i]);
-             }
-             event.target.value = ''; document.getElementById('menu-' + id)?.classList.remove('active');
+        // İSTƏNİLƏN .JS FAYLLARINI GZIP İLƏ SIXIB YÜKLƏMƏK
+        async function loadDataFile(event, id, title) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = '';
+            document.getElementById('menu-' + id)?.classList.remove('active');
+            if (files.length === 0) return;
+
+            let uploaded = [];
+            let failed = [];
+
+            for (const file of files) {
+                if (file.name.endsWith('.crswap')) {
+                    failed.push(`${file.name} (müvəqqəti sistem faylıdır)`);
+                    continue;
+                }
+                showToast(`⏳ Sıxılır və yüklənir: ${file.name}...`, 15000);
+                try {
+                    const gzBase64 = await compressFileToGzipBase64(file);
+                    const mbSize = (gzBase64.length / (1024 * 1024)).toFixed(2);
+
+                    if (gzBase64.length > 15.5 * 1024 * 1024) {
+                        failed.push(`${file.name} (sıxılmış həcmi ${mbSize} MB — 15 MB limitini aşır)`);
+                        continue;
+                    }
+
+                    const safeKey = file.name.replace(/[.#$\[\]\/\\]/g, '_');
+                    await set(ref(db, `modules/${id}/dataFiles/${safeKey}`), {
+                        name: file.name,
+                        gz: gzBase64,
+                        size: file.size,
+                        updatedAt: Date.now()
+                    });
+                    uploaded.push(`${file.name} (${mbSize} MB)`);
+                } catch (err) {
+                    failed.push(`${file.name} (${err.message || 'yükləmə xətası'})`);
+                }
+            }
+
+            if (uploaded.length > 0) {
+                await update(ref(db, 'modules/' + id), { data: "" });
+                updateTicker(`'` + title + `' modulunun .js məlumatları yeniləndi`);
+                showToast(`✅ Yükləndi: ${uploaded.join(', ')}`, 5000);
+            }
+            if (failed.length > 0) {
+                alert("Bəzi fayllar yüklənmədi:\n• " + failed.join("\n• "));
+            }
         }
         window.loadDataFile = loadDataFile;
 
@@ -228,7 +326,7 @@
             let newLink = prompt("Şəbəkə, Qovluq və ya Veb linkini daxil edin:", currentLink);
             if (newLink !== null) {
                 newLink = newLink.trim();
-                if (newLink.startsWith("\\\\")) newLink = "file://" + newLink.substring(2).replace(/\\\\/g, "/");
+                if (newLink.startsWith("\\\\")) newLink = "file://" + newLink.substring(2).replace(/\\/g, "/");
                 update(ref(db, 'modules/' + id), { externalLink: newLink });
                 updateTicker(`'` + title + `' moduluna xarici link bağlandı`);
             }
@@ -237,9 +335,10 @@
         window.setLink = setLink;
 
         function clearContent(id, title) {
-            if (confirm("Pəncərənin içindəki məlumatı təmizləmək istəyirsiniz?")) {
-                update(ref(db, 'modules/' + id), { content: "", data: "", externalLink: "" });
+            if (confirm("Pəncərənin içindəki məlumatı və bütün .js data fayllarını təmizləmək istəyirsiniz?")) {
+                update(ref(db, 'modules/' + id), { content: "", data: "", dataFiles: null, externalLink: "" });
                 updateTicker(`'` + title + `' modulunun içi təmizləndi`);
+                showToast("🗑️ Modul təmizləndi");
             }
         }
         window.clearContent = clearContent;
@@ -414,7 +513,7 @@
             card.addEventListener('drop', handleDrop, false); card.addEventListener('dragend', handleDragEnd, false);
         }
 
-        window.openApp = function(id) {
+        window.openApp = async function(id) {
             const mod = window.moduleData[id];
             if (!mod) return;
 
@@ -423,6 +522,7 @@
             const viewerTitle = document.getElementById('viewer-title');
 
             viewerTitle.textContent = mod.title;
+            appViewerOverlay.style.display = 'flex';
 
             if (mod.externalLink && mod.externalLink.trim() !== '') {
                 iframe.removeAttribute('srcdoc');
@@ -434,21 +534,19 @@
                     iframe.removeAttribute('srcdoc'); 
                     iframe.src = finalHtml;           
                 } else {
-                    let modData = mod.data;
-                    if (modData) {
-                        let b64 = btoa(unescape(encodeURIComponent(modData)));
-                        let dataUri = "data:text/javascript;charset=utf-8;base64," + b64;
-                        finalHtml = finalHtml.replace(/['"]data\.js\?v=['"]\s*\+\s*Date\.now\(\)/g, "'" + dataUri + "'");
-                        finalHtml = finalHtml.replace(/['"]data\.js['"]/g, "'" + dataUri + "'");
-                    }
                     iframe.removeAttribute('src');
+                    iframe.srcdoc = "<div style='display:flex; height:100%; align-items:center; justify-content:center; color:#0f172a; font-family:sans-serif; font-size:16px; font-weight:600;'>⏳ Məlumatlar hazırlanır...</div>";
+                    try {
+                        finalHtml = await buildHtmlWithJsFiles(finalHtml, mod);
+                    } catch (e) {
+                        console.error("JS açılma xətası:", e);
+                    }
                     iframe.srcdoc = finalHtml;
                 }
             } else {
                 iframe.removeAttribute('src');
                 iframe.srcdoc = "<div style='display:flex; height:100%; align-items:center; justify-content:center; color:#86868b; font-family:sans-serif; font-size:18px;'>Pəncərə boşdur, məlumat yükləyin.</div>";
             }
-            appViewerOverlay.style.display = 'flex';
         }
 
         window.closeApp = function() {
@@ -611,6 +709,7 @@
                 const currentIcon = mod.icon || "icon-box";
                 const bg = mod.color || "rgba(128, 128, 128, 0.05)"; 
                 const opacity = isActive ? '1' : '0.4';
+                const jsCount = mod.dataFiles ? Object.keys(mod.dataFiles).length : (mod.data ? 1 : 0);
 
                 if (!iconCont) {
                     iconCont = document.createElement('div');
@@ -621,6 +720,7 @@
                             <div class="lock-overlay" id="lock-overlay-` + mod.id + `" style="display: ` + (isLocked ? 'flex' : 'none') + `;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-lock"></use></svg>
                             </div>
+                            <div class="js-badge" id="js-badge-` + mod.id + `" style="display: ` + (jsCount ? 'block' : 'none') + `;">` + jsCount + ` JS</div>
                             <svg class="app-svg" id="app-svg-` + mod.id + `"><use href="#` + currentIcon + `"></use></svg>
                             
                             <div class="admin-controls-overlay">
@@ -648,10 +748,10 @@
                             <div class="glass-menu" id="menu-` + mod.id + `">
                                 <label class="glass-menu-item">
                                     📄 Sənəd / Media
-                                    <input type="file" accept=".html,.pdf,.pptx,.xlsx,.jpeg,.jpg,.png,.mp4" onchange="window.loadScreen(event, '` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="display:none;" multiple>
+                                    <input type="file" accept=".html,.pdf,.pptx,.xlsx,.jpeg,.jpg,.png,.mp4" onchange="window.loadScreen(event, '` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="display:none;">
                                 </label>
                                 <label class="glass-menu-item">
-                                    💾 Data Yüklə
+                                    💾 Data Yüklə (.js)
                                     <input type="file" accept=".js,.json,.txt" onchange="window.loadDataFile(event, '` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="display:none;" multiple>
                                 </label>
                                 <div class="glass-menu-item" onclick="event.stopPropagation(); window.setLink('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">
@@ -672,6 +772,12 @@
                 document.getElementById('app-icon-bg-' + mod.id).style.background = bg;
                 document.getElementById('app-svg-' + mod.id).innerHTML = `<use href="#` + currentIcon + `"></use>`;
                 document.getElementById('lock-overlay-' + mod.id).style.display = isLocked ? 'flex' : 'none';
+                
+                const jsBadgeEl = document.getElementById('js-badge-' + mod.id);
+                if (jsBadgeEl) {
+                    jsBadgeEl.style.display = jsCount ? 'block' : 'none';
+                    jsBadgeEl.textContent = jsCount + ' JS';
+                }
                 
                 const lockBtn = iconCont.querySelector('.lock-btn');
                 if(lockBtn) {
@@ -742,9 +848,9 @@
         }
         
         #toast-notification { 
-            position: fixed; top: 20px; right: -300px; 
+            position: fixed; top: 20px; right: -420px; 
             background: var(--accent-blue); color: #fff; padding: 12px 20px; 
-            border-radius: 8px; font-weight: 600; font-size: 13px; 
+            border-radius: 8px; font-weight: 600; font-size: 13px; max-width: 380px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: 0.3s; z-index: 10000; 
         }
         #toast-notification.show { right: 20px; }
@@ -855,6 +961,14 @@
         .app-svg { width: 34px; height: 34px; color: #fff; z-index: 2; position: relative; pointer-events: none;}
         .app-title { font-size: 12px; font-weight: 600; color: var(--text-main); text-align: center; width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 4px rgba(0,0,0,0.5);}
 
+        .js-badge {
+            position: absolute; bottom: -6px; right: -6px;
+            background: var(--status-success); color: #020617;
+            font-size: 9px; font-weight: 800; padding: 2px 6px;
+            border-radius: 8px; z-index: 4; pointer-events: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+
         .lock-overlay {
             position: absolute; inset: 0; background: rgba(0,0,0,0.6); 
             border-radius: inherit; display: flex; align-items: center; justify-content: center; color: #fff; z-index: 3;
@@ -885,7 +999,7 @@
             position: absolute; top: 110%; left: 50%; transform: translateX(-50%) scale(0.8); background: rgba(30, 30, 35, 0.95);
             backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
-            opacity: 0; pointer-events: none; transition: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 50; min-width: 140px;
+            opacity: 0; pointer-events: none; transition: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 40px rgba(0,0,0,0.5); z-index: 50; min-width: 145px;
         }
         .glass-menu.active { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1); }
         .glass-menu-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; color: var(--text-main); font-size: 11px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
@@ -905,9 +1019,9 @@
             display: none; align-items: center; justify-content: center; z-index: 9999; padding: 20px;
         }
         .app-viewer-box {
-            background: #fff; width: 1440px; max-width: 100%; height: 810px; max-height: 100%; border-radius: 16px; overflow: hidden;
+            background: #fff; width: 100%; max-width: 1680px; height: 92vh; border-radius: 16px; overflow: hidden;
             display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0,0,0,0.6); position: relative;
-            animation: popupScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .app-viewer-header {
             height: 48px; background: rgba(10, 15, 25, 0.95); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-shrink: 0;
@@ -915,6 +1029,8 @@
         .app-viewer-title { font-size: 14px; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: 1px; }
         .app-viewer-close { background: transparent; border: none; color: #86868b; cursor: pointer; display: flex; align-items: center; transition: 0.2s;}
         .app-viewer-close:hover { color: #fff; transform: scale(1.1);}
+
+        #app-iframe { flex-grow: 1; width: 100%; height: 100%; border: none; background: #fff; }
 
         .otp-table { width: 100%; border-collapse: collapse; text-align: left; }
         .otp-table th { 
@@ -973,7 +1089,6 @@
         <div class="ticker-content"><div class="ticker-move" id="ticker-text">Baku Electronics Mərkəzi Kommunikasiya Portalına xoş gəldiniz. Sistem aktivdir.</div></div>
     </div>
 
-    <!-- YAN MENYU (SIDEBAR) -->
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -1048,11 +1163,8 @@
         </div>
     </header>
 
-    <div class="workspace" id="app-grid">
-        <!-- MODULLAR BURA YÜKLƏNİR -->
-    </div>
+    <div class="workspace" id="app-grid"></div>
     
-    <!-- PƏNCƏRƏ (APP) POP-UP (MİQYASLAMA İLƏ BİRLİKDƏ) -->
     <div class="app-viewer-overlay" id="app-viewer-overlay">
         <div class="app-viewer-box">
             <div class="app-viewer-header">
@@ -1061,14 +1173,10 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="24" height="24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                 </button>
             </div>
-            <!-- İFRAME VƏ MİQYASLAMA KONTEYNERİ -->
-            <div id="iframe-container" style="flex-grow: 1; position: relative; overflow: hidden; background: #fff;">
-                <iframe id="app-iframe" style="position: absolute; top: 0; left: 0; width: 1440px; height: 810px; border: none; transform-origin: 0 0;"></iframe>
-            </div>
+            <iframe id="app-iframe"></iframe>
         </div>
     </div>
 
-    <!-- MÖVCUD MODALLAR -->
     <div class="modal-overlay" id="otp-modal" style="display:none;">
         <div class="modal-content-box">
             <div class="modal-header-box" style="background: rgba(10, 132, 255, 0.1); border-bottom-color: rgba(10,132,255,0.2);">
