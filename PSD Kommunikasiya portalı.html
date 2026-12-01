@@ -28,6 +28,9 @@
         let autoLockTimer = null;
         let isInitialTickerLoad = true;
         let currentPresenceState = "offline";
+        let isFirstTimeRegistration = false;
+        let introLoadTimeout = null;
+        let introVideoLoaded = false;
 
         // CANLI AKTİVLİK (PRESENCE) İZLƏMƏ SİSTEMİ
         function syncUserPresence(status) {
@@ -253,6 +256,174 @@
             document.getElementById('info-modal').style.display = 'none';
         }
 
+        // İLK DƏFƏ QEYDİYYATDAN KEÇƏNLƏR ÜÇÜN VİDEO (GITHUB REPOZİTORİYASINDAN BİRBAŞA MP4)
+        const GITHUB_INTRO_VIDEO_URL = "./assets/intro.mp4";
+        let introFallbackTimer = null;
+
+        function tryPlayVideoElement(video) {
+            if (!video) return Promise.reject();
+            video.controls = false;
+            video.removeAttribute('controls');
+            video.muted = false;
+            return video.play().catch(() => {
+                video.muted = true;
+                return video.play();
+            });
+        }
+
+        function showWelcomeIntro() {
+            const overlay = document.getElementById('intro-video-overlay');
+            const video = document.getElementById('intro-video-player');
+            const fallbackFrame = document.getElementById('intro-video-fallback');
+
+            if (!overlay) {
+                showWelcomeInfoPopup();
+                return;
+            }
+
+            if (introFallbackTimer) clearTimeout(introFallbackTimer);
+            overlay.style.display = 'flex';
+            if (fallbackFrame) {
+                fallbackFrame.style.display = 'none';
+                fallbackFrame.src = '';
+            }
+
+            if (video) {
+                video.style.display = 'block';
+                if (!video.getAttribute('src')) {
+                    video.setAttribute('src', GITHUB_INTRO_VIDEO_URL);
+                }
+                try { video.currentTime = 0; } catch (e) {}
+
+                tryPlayVideoElement(video).then(() => {
+                    if (introFallbackTimer) clearTimeout(introFallbackTimer);
+                }).catch(() => {
+                    const onReady = () => {
+                        video.removeEventListener('canplay', onReady);
+                        tryPlayVideoElement(video).then(() => {
+                            if (introFallbackTimer) clearTimeout(introFallbackTimer);
+                        }).catch(() => {});
+                    };
+                    video.addEventListener('canplay', onReady);
+
+                    introFallbackTimer = setTimeout(() => {
+                        video.removeEventListener('canplay', onReady);
+                        if (video.paused && overlay.style.display === 'flex') {
+                            activateIntroIframeFallback();
+                        }
+                    }, 2200);
+                });
+            } else {
+                activateIntroIframeFallback();
+            }
+        }
+
+        function activateIntroIframeFallback() {
+            if (introFallbackTimer) clearTimeout(introFallbackTimer);
+            const video = document.getElementById('intro-video-player');
+            const fallbackFrame = document.getElementById('intro-video-fallback');
+            if (video) {
+                try { video.pause(); } catch (e) {}
+                video.style.display = 'none';
+            }
+            if (fallbackFrame) {
+                fallbackFrame.src = "https://drive.google.com/file/d/1UPgtAi1rNqA_WxBBJUUcUjcH3MRUxAvw/preview?autoplay=1&mute=1";
+                fallbackFrame.style.display = 'block';
+                fallbackFrame.onload = () => {
+                    try { fallbackFrame.focus(); } catch (e) {}
+                };
+            }
+        }
+        window.activateIntroIframeFallback = activateIntroIframeFallback;
+
+        window.finishWelcomeVideo = function() {
+            if (introFallbackTimer) clearTimeout(introFallbackTimer);
+            const overlay = document.getElementById('intro-video-overlay');
+            const video = document.getElementById('intro-video-player');
+            const fallbackFrame = document.getElementById('intro-video-fallback');
+
+            if (video) {
+                try { video.pause(); } catch (e) {}
+                video.currentTime = 0;
+            }
+            if (fallbackFrame) {
+                fallbackFrame.src = '';
+            }
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+            if (userEmail) {
+                localStorage.setItem('psd_intro_seen_' + sanitizeEmail(userEmail), 'true');
+            }
+            isFirstTimeRegistration = false;
+            showWelcomeInfoPopup();
+        }
+
+        function showWelcomeInfoPopup() {
+            showPopup(
+                "Mərkəzi Kommunikasiya Portalı",
+                `<p style="margin-bottom: 16px; font-size: 13.5px; line-height: 1.6;">
+                    Bu portal, Pərakəndə Satış Departamenti (PSD) daxilində məlumat mübadiləsini sürətləndirmək və bütün vacib korporativ resursları bir pəncərədə cəmləşdirmək məqsədilə <b>Performansın İdarəolunması</b> şöbəsi tərəfindən yaradılmışdır.
+                </p>
+                <div class="welcome-box">
+                    <div class="welcome-title">Portalın Əhəmiyyəti və Üstünlükləri:</div>
+                    <ul>
+                        <li><b>🏢 Vahid Mərkəz:</b> Ayın işçisi, kampaniyalar, reytinqlər və təlimatlara bir yerdən kəsintisiz çıxış.</li>
+                        <li><b>💬 Sürətli Əlaqə:</b> İdarəçi ilə birbaşa əlaqə quraraq təklif və müraciətlərinizi anında yönləndirin (sağ alt künc).</li>
+                        <li><b>⚙️ Fərdi Tənzimləmələr:</b> Yuxarı sağdakı çarx ikonundan mağaza adını, şifrəni və avtomatik kilidi idarə edin.</li>
+                    </ul>
+                </div>
+                <p style="font-size: 12.5px; color: var(--status-success); font-weight: 600; font-style: italic; margin-bottom: 0;">
+                    Sistemdən istifadə etmək üçün müvafiq modulun üzərinə klikləməyiniz kifayətdir.
+                </p>`
+            );
+        }
+
+        // ADMİN AKKAUNTU SİLƏRSƏ DƏRHAL ÇIXIŞ VƏ YENİDƏN OTP TƏLƏBİ
+        let watchedAccountKey = null;
+        let watchedAccountUnsub = null;
+        function watchCurrentUserAccount(email) {
+            if (!email) return;
+            const safeKey = sanitizeEmail(email);
+            if (watchedAccountKey === safeKey && watchedAccountUnsub) return;
+            if (watchedAccountUnsub) { watchedAccountUnsub(); watchedAccountUnsub = null; }
+            watchedAccountKey = safeKey;
+            watchedAccountUnsub = onValue(ref(db, `employee_passwords/${safeKey}`), (snap) => {
+                if (!userEmail || sanitizeEmail(userEmail) !== safeKey) return;
+                if (!snap.exists() || !snap.val().password) {
+                    const prevEmail = userEmail;
+                    localStorage.removeItem('psd_user_email');
+                    localStorage.removeItem('psd_locked');
+                    localStorage.removeItem('psd_user_branch');
+                    localStorage.removeItem('psd_intro_seen_' + safeKey);
+                    currentPresenceState = 'offline';
+                    userEmail = "";
+                    isFirstTimeRegistration = false;
+                    if (autoLockTimer) clearTimeout(autoLockTimer);
+                    if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+
+                    document.getElementById('home-screen').style.display = 'none';
+                    document.getElementById('app-viewer').style.display = 'none';
+                    document.getElementById('widget-container').style.display = 'none';
+                    document.getElementById('settings-modal').style.display = 'none';
+                    document.getElementById('calc-modal').style.display = 'none';
+                    document.getElementById('login-step-password').style.display = 'none';
+                    document.getElementById('login-step-2').style.display = 'none';
+                    document.getElementById('login-step-set-password').style.display = 'none';
+                    document.getElementById('login-step-3').style.display = 'none';
+
+                    const emailField = document.getElementById('user-email');
+                    if (emailField) emailField.value = prevEmail;
+                    const checkBtn = document.getElementById('btn-check-user');
+                    if (checkBtn) { checkBtn.textContent = "DAVAM ET"; checkBtn.disabled = false; }
+
+                    document.getElementById('login-step-1').style.display = 'flex';
+                    document.getElementById('boot-screen').style.display = 'flex';
+                    showPopup("Sessiya Ləğv Edildi", "Hesabınız İdarəçi tərəfindən silinib. Yenidən daxil olmaq üçün e-poçtunuza OTP kodu tələb edin.", true);
+                }
+            });
+        }
+
         onValue(ref(db, 'settings/background'), (snapshot) => {
             const data = snapshot.val();
             if (data && data.url && data.url.trim() !== "") {
@@ -318,6 +489,7 @@
             localStorage.removeItem('psd_locked');
             localStorage.removeItem('psd_user_branch');
             userEmail = "";
+            isFirstTimeRegistration = false;
 
             document.getElementById('user-email').value = '';
             document.getElementById('otp-code').value = '';
@@ -355,6 +527,7 @@
                 let fullName = getFormattedName(userEmail);
                 document.getElementById('display-user-name').textContent = fullName;
                 syncUserBranchFromDb(userEmail);
+                watchCurrentUserAccount(userEmail);
                 
                 if (isLocked) {
                     showLockScreen(userEmail);
@@ -390,6 +563,7 @@
                 if (snapshot.exists() && snapshot.val().password) {
                     localStorage.setItem('psd_user_email', userEmail);
                     if (snapshot.val().branch) localStorage.setItem('psd_user_branch', snapshot.val().branch);
+                    watchCurrentUserAccount(userEmail);
                     showLockScreen(userEmail);
                 } else {
                     sendOTP(btn); 
@@ -557,6 +731,7 @@
                 
                 localStorage.setItem('psd_user_email', userEmail);
                 localStorage.removeItem('psd_locked');
+                isFirstTimeRegistration = true;
                 document.getElementById('display-user-name').textContent = fullName;
                 enterSystem();
             } catch (e) {
@@ -576,25 +751,14 @@
             document.getElementById('widget-container').style.display = 'flex';
             applyVisualSettings();
             syncUserPresence('online');
+            watchCurrentUserAccount(userEmail);
             resetAutoLockTimer();
 
-            showPopup(
-                "Mərkəzi Kommunikasiya Portalı",
-                `<p style="margin-bottom: 16px; font-size: 13.5px; line-height: 1.6;">
-                    Bu portal, Pərakəndə Satış Departamenti (PSD) daxilində məlumat mübadiləsini sürətləndirmək və bütün vacib korporativ resursları bir pəncərədə cəmləşdirmək məqsədilə <b>Performansın İdarəolunması</b> şöbəsi tərəfindən yaradılmışdır.
-                </p>
-                <div class="welcome-box">
-                    <div class="welcome-title">Portalın Əhəmiyyəti və Üstünlükləri:</div>
-                    <ul>
-                        <li><b>🏢 Vahid Mərkəz:</b> Ayın işçisi, kampaniyalar, reytinqlər və təlimatlara bir yerdən kəsintisiz çıxış.</li>
-                        <li><b>💬 Sürətli Əlaqə:</b> İdarəçi ilə birbaşa əlaqə quraraq təklif və müraciətlərinizi anında yönləndirin (sağ alt künc).</li>
-                        <li><b>⚙️ Fərdi Tənzimləmələr:</b> Yuxarı sağdakı çarx ikonundan mağaza adını, şifrəni və avtomatik kilidi idarə edin.</li>
-                    </ul>
-                </div>
-                <p style="font-size: 12.5px; color: var(--status-success); font-weight: 600; font-style: italic; margin-bottom: 0;">
-                    Sistemdən istifadə etmək üçün müvafiq modulun üzərinə klikləməyiniz kifayətdir.
-                </p>`
-            );
+            if (isFirstTimeRegistration) {
+                showWelcomeIntro();
+            } else {
+                showWelcomeInfoPopup();
+            }
         }
 
         window.logout = function() {
@@ -766,7 +930,6 @@
             const discount = isNaN(discountRaw) || discountRaw < 0 ? 0 : discountRaw;
             const months = isNaN(monthsRaw) || monthsRaw <= 0 ? 0 : monthsRaw;
 
-            // Taksit hesablananda kredit qiymətindən endirim qiyməti çıxılır, qalan məbləğ taksitə bölünür
             const netAmount = creditPrice - discount;
             const monthlyPayment = months > 0 ? netAmount / months : 0;
 
@@ -1216,6 +1379,44 @@
             transition: background-image 0.5s ease-in-out, background-color 0.3s, color 0.3s;
         }
 
+        /* İLK DƏFƏ QEYDİYYATDAN KEÇƏNLƏR ÜÇÜN VİDEO EKRANI */
+        #intro-video-overlay {
+            position: fixed; inset: 0; width: 100vw; height: 100vh;
+            background: #02040a; z-index: 12000; display: none;
+            align-items: center; justify-content: center; overflow: hidden;
+        }
+        .intro-video-stage {
+            position: relative; width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            background: #02040a; overflow: hidden;
+        }
+        #intro-video-player {
+            width: 100%; height: 100%; object-fit: cover;
+            pointer-events: none; user-select: none;
+        }
+        #intro-video-player::-webkit-media-controls,
+        #intro-video-player::-webkit-media-controls-enclosure,
+        #intro-video-player::-webkit-media-controls-panel {
+            display: none !important;
+            -webkit-appearance: none;
+        }
+        #intro-video-fallback {
+            display: none; position: absolute; top: -68px; left: -68px;
+            width: calc(100vw + 136px); height: calc(100vh + 136px);
+            border: none; pointer-events: none; background: #02040a;
+        }
+        .intro-skip-btn {
+            position: fixed; bottom: 28px; right: 28px; z-index: 12005;
+            background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25); color: #fff;
+            padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 700;
+            letter-spacing: 0.6px; text-transform: uppercase; cursor: pointer;
+            transition: 0.2s; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        .intro-skip-btn:hover {
+            background: var(--accent-be); border-color: var(--accent-be); transform: translateY(-2px);
+        }
+
         #boot-screen {
             position: fixed; inset: 0; z-index: 9000;
             background: #020305;
@@ -1637,6 +1838,15 @@
     </style>
 </head>
 <body>
+    <!-- İLK DƏFƏ QEYDİYYATDAN KEÇƏNLƏR ÜÇÜN GİRİŞ VİDEOSU -->
+    <div id="intro-video-overlay">
+        <div class="intro-video-stage">
+            <video id="intro-video-player" playsinline preload="auto" disablePictureInPicture onplaying="if(introFallbackTimer)clearTimeout(introFallbackTimer);" onended="finishWelcomeVideo()" onerror="activateIntroIframeFallback()"></video>
+            <iframe id="intro-video-fallback" allow="autoplay; fullscreen"></iframe>
+        </div>
+        <button type="button" class="intro-skip-btn" onclick="finishWelcomeVideo()">Portala Keç ➔</button>
+    </div>
+
     <div id="boot-screen">
         <img src="https://play-lh.googleusercontent.com/oyaWdsfkGW3zA-4axxYeSsy85HMq138YthvDASUJsIF5Y_OtIZrEMAz8k6MLTpr1ny6CJmkwgzVd-r158SCjYA" alt="Logo" class="boot-logo">
         <h1 class="boot-title">Pərakəndə Satış Departamentinin Mərkəzi Kommunikasiya Portalı</h1>
