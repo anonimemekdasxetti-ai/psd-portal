@@ -595,6 +595,25 @@
             }
         });
 
+        // İSTİFADƏÇİ AKKAUNTUNU SİLMƏK (YENİDƏN OTP TƏLƏB EDƏCƏK)
+        window.deleteUserAccount = async function(safeKey, userName, userEmail) {
+            if (!safeKey) return;
+            const displayLabel = userName ? `${userName} (${userEmail})` : userEmail;
+            if (!confirm(`"${displayLabel}" istifadəçisinin akkauntunu silmək istədiyinizə əminsiniz?\n\nAkkaunt silindikdə onun təyin etdiyi şifrə və sessiyası ləğv olunacaq, portala daxil olmaq üçün yenidən OTP kod almalı olacaq.`)) {
+                return;
+            }
+            try {
+                await Promise.all([
+                    remove(ref(db, `employee_passwords/${safeKey}`)),
+                    remove(ref(db, `user_presence/${safeKey}`)),
+                    remove(ref(db, `otps/${safeKey}`))
+                ]);
+                showToast(`🗑️ ${displayLabel} akkauntu silindi. Yenidən giriş üçün OTP almalıdır.`, 4500);
+            } catch (err) {
+                alert("Akkaunt silinərkən xəta baş verdi: " + (err.message || err));
+            }
+        }
+
         // İSTİFADƏÇİ STATUSLARI VƏ QEYDİYYATDA OLANLARIN CANLI İZLƏNMƏSİ
         let registeredUsersCache = {};
         let userPresenceCache = {};
@@ -629,6 +648,7 @@
                 const isLocked = (pres.status === 'locked');
 
                 usersList.push({
+                    key,
                     name,
                     email,
                     branch,
@@ -665,7 +685,7 @@
             );
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Qeydiyyatda olan istifadəçi tapılmadı</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Qeydiyyatda olan istifadəçi tapılmadı</td></tr>`;
                 return;
             }
 
@@ -686,6 +706,10 @@
                     lastSeenStr = d.toLocaleDateString('az-AZ') + ' ' + d.toLocaleTimeString('az-AZ', { hour: '2-digit', minute: '2-digit' });
                 }
 
+                const safeKeyEsc = u.key.replace(/'/g, "\\'");
+                const safeNameEsc = u.name.replace(/'/g, "\\'");
+                const safeEmailEsc = u.email.replace(/'/g, "\\'");
+
                 const tr = document.createElement('tr');
                 if (u.isOnline) tr.style.background = 'rgba(50, 215, 75, 0.06)';
                 tr.innerHTML = `
@@ -701,6 +725,12 @@
                     <td style="color:#f59e0b; font-size:12px; font-weight:600;">${u.branch || '<span style="color:var(--text-dim); font-style:italic;">Seçilməyib</span>'}</td>
                     <td>${statusBadge}</td>
                     <td style="color:var(--text-dim); font-size:12px; white-space:nowrap;">${u.isOnline ? 'İndi onlayn' : lastSeenStr}</td>
+                    <td style="text-align:right; white-space:nowrap;">
+                        <button onclick="window.deleteUserAccount('${safeKeyEsc}', '${safeNameEsc}', '${safeEmailEsc}')" title="Akkauntu sil (yenidən OTP tələb edəcək)" style="background:rgba(255,69,58,0.14); border:1px solid rgba(255,69,58,0.35); color:#ff453a; padding:5px 10px; border-radius:7px; font-size:11px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px; transition:0.2s;" onmouseover="this.style.background='#ff453a';this.style.color='#fff';" onmouseout="this.style.background='rgba(255,69,58,0.14)';this.style.color='#ff453a';">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                            Akkauntu Sil
+                        </button>
+                    </td>
                 `;
                 tbody.appendChild(tr);
             });
@@ -722,20 +752,26 @@
             const tbodyModal = document.getElementById('pass-modal-body');
             if (tbodyModal) tbodyModal.innerHTML = '';
             
-            const sortedLogs = Object.values(logs).sort((a, b) => b.timestamp - a.timestamp);
-            if(sortedLogs.length === 0) {
-                if(tbodyModal) tbodyModal.innerHTML = `<tr><td colspan="5" class="empty-state">Hələ heç kim şifrə təyin etməyib</td></tr>`;
+            const sortedEntries = Object.entries(logs).sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
+            if(sortedEntries.length === 0) {
+                if(tbodyModal) tbodyModal.innerHTML = `<tr><td colspan="6" class="empty-state">Hələ heç kim şifrə təyin etməyib</td></tr>`;
             } else {
-                sortedLogs.forEach(log => {
+                sortedEntries.forEach(([safeKey, log]) => {
                     const d = new Date(log.timestamp || Date.now());
                     const timeStr = d.toLocaleDateString('az-AZ') + " " + d.toLocaleTimeString('az-AZ', {hour: '2-digit', minute:'2-digit'});
                     const branchName = log.branch || '<span style="color:var(--text-dim); font-style:italic;">Seçilməyib</span>';
+                    const safeKeyEsc = safeKey.replace(/'/g, "\\'");
+                    const safeNameEsc = (log.name || '').replace(/'/g, "\\'");
+                    const safeEmailEsc = (log.email || '').replace(/'/g, "\\'");
                     const rowHtml = `
                         <td style="color:var(--text-dim); white-space:nowrap; font-size:12px;">` + timeStr + `</td>
                         <td style="font-weight:700; color:var(--text-main); font-size:13px; letter-spacing:0.5px;">` + (log.name || '') + `</td>
                         <td style="color:#f59e0b; font-size:12px; font-weight:600;">` + branchName + `</td>
                         <td style="color:var(--accent-blue); font-size:12px; font-weight:500;">` + (log.email || '-') + `</td>
                         <td style="font-weight:800; letter-spacing:1px; color:#af52de; font-size:14px;">` + (log.password || '-') + `</td>
+                        <td style="text-align:right; white-space:nowrap;">
+                            <button onclick="window.deleteUserAccount('${safeKeyEsc}', '${safeNameEsc}', '${safeEmailEsc}')" title="Akkauntu sil" style="background:rgba(255,69,58,0.14); border:1px solid rgba(255,69,58,0.35); color:#ff453a; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:700; cursor:pointer;">Sil</button>
+                        </td>
                     `;
                     if(tbodyModal) { const trModal = document.createElement('tr'); trModal.innerHTML = rowHtml; tbodyModal.appendChild(trModal); }
                 });
@@ -1262,7 +1298,7 @@
                         <span style="color:#32d74b; font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">İstifadəçi Statusları</span>
                         <span id="sidebar-online-count" style="background:rgba(50,215,75,0.18); color:#32d74b; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800;">0 aktiv</span>
                     </div>
-                    <span style="color:var(--text-dim); font-size:11px; margin-top:2px;">Qeydiyyatda olanlar və canlı aktivlik</span>
+                    <span style="color:var(--text-dim); font-size:11px; margin-top:2px;">Qeydiyyatda olanlar və akkaunt idarəsi</span>
                 </div>
             </div>
             <div class="sidebar-item" onclick="window.openOtpModal(); toggleSidebar();">
@@ -1341,7 +1377,7 @@
         </div>
     </div>
 
-    <!-- YENİ: İSTİFADƏÇİ STATUSLARI MODALI -->
+    <!-- İSTİFADƏÇİ STATUSLARI VƏ AKKAUNT İDARƏSİ MODALI -->
     <div class="modal-overlay" id="users-status-modal" style="display:none;">
         <div class="modal-content-box">
             <div class="modal-header-box" style="background: rgba(50, 215, 75, 0.1); border-bottom-color: rgba(50, 215, 75, 0.2);">
@@ -1362,6 +1398,7 @@
                             <th style="color:#32d74b; border-bottom-color: rgba(50, 215, 75, 0.2);">Filial (Mağaza)</th>
                             <th style="color:#32d74b; border-bottom-color: rgba(50, 215, 75, 0.2);">Vəziyyət</th>
                             <th style="color:#32d74b; border-bottom-color: rgba(50, 215, 75, 0.2);">Son Aktivlik</th>
+                            <th style="color:#32d74b; border-bottom-color: rgba(50, 215, 75, 0.2); text-align:right;">Əməliyyat</th>
                         </tr>
                     </thead>
                     <tbody id="users-status-body"></tbody>
@@ -1398,7 +1435,8 @@
                         <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Əməkdaşın Adı Soyadı</th>
                         <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Filial (Mağaza)</th>
                         <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">E-mail Ünvanı</th>
-                        <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Təyin Etdiyi Şifrə</th></tr>
+                        <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2);">Təyin Etdiyi Şifrə</th>
+                        <th style="color:#af52de; border-bottom-color: rgba(175, 82, 222, 0.2); text-align:right;">Əməliyyat</th></tr>
                     </thead>
                     <tbody id="pass-modal-body"></tbody>
                 </table>
