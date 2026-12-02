@@ -332,6 +332,28 @@
         }
         window.setLink = setLink;
 
+        function setStamp(id, title) {
+            const currentStamp = (window.moduleData[id]?.stampText || "");
+            const input = prompt(
+                `"${title}" pəncərəsi üçün kənar damğa (peçat) mətnini yazın:\n(Məs: Kampaniya bitib, Yarışma bitib)\n\nDamğanı silmək üçün boş saxlayıb OK basın:`,
+                currentStamp
+            );
+            if (input !== null) {
+                const cleanStamp = input.trim();
+                update(ref(db, 'modules/' + id), { stampText: cleanStamp });
+                if (cleanStamp) {
+                    updateTicker(`'` + title + `' moduluna '` + cleanStamp + `' damğası əlavə edildi`);
+                    showToast(`🏷️ Damğa aktivləşdi: "${cleanStamp}"`);
+                } else {
+                    updateTicker(`'` + title + `' modulunun damğası silindi`);
+                    showToast(`🧹 Damğa silindi`);
+                }
+            }
+            closeEditMenu(id);
+        }
+        window.setStamp = setStamp;
+
+
         function clearContent(id, title) {
             if (confirm("Pəncərənin içindəki məlumatı və bütün .js data fayllarını təmizləmək istəyirsiniz?")) {
                 update(ref(db, 'modules/' + id), { content: "", data: "", dataFiles: null, externalLink: "" });
@@ -888,6 +910,7 @@
                             <div class="lock-overlay" id="lock-overlay-` + mod.id + `" style="display: ` + (isLocked ? 'flex' : 'none') + `;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-lock"></use></svg>
                             </div>
+                            <div class="admin-stamp-badge" id="stamp-badge-` + mod.id + `" style="display: ` + (mod.stampText && mod.stampText.trim() ? 'flex' : 'none') + `;">` + (mod.stampText || '') + `</div>
                             <div class="js-badge" id="js-badge-` + mod.id + `" style="display: ` + (jsCount ? 'block' : 'none') + `;">` + jsCount + ` JS</div>
                             <svg class="app-svg" id="app-svg-` + mod.id + `"><use href="#` + currentIcon + `"></use></svg>
                             
@@ -910,6 +933,7 @@
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.renameModule('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Adı Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openIconModal('` + mod.id + `')">İkonu Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openColorModal('` + mod.id + `')">Rəngi Dəyiş</div>
+                                <div class="edit-menu-item" onclick="event.stopPropagation(); window.setStamp('` + mod.id + `', '` + mod.title.replace(/'/g,"\'") + `')" style="color:#ff453a;">🏷️ Damğa / Peçat Yaz</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.clearContent('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="color:var(--accent-red);">İçəriyi Sil</div>
                             </div>
                             
@@ -940,6 +964,12 @@
                 document.getElementById('app-icon-bg-' + mod.id).style.background = bg;
                 document.getElementById('app-svg-' + mod.id).innerHTML = `<use href="#` + currentIcon + `"></use>`;
                 document.getElementById('lock-overlay-' + mod.id).style.display = isLocked ? 'flex' : 'none';
+                const stampEl = document.getElementById('stamp-badge-' + mod.id);
+                if (stampEl) {
+                    const stText = (mod.stampText || '').trim();
+                    stampEl.textContent = stText;
+                    stampEl.style.display = stText ? 'flex' : 'none';
+                }
                 
                 const jsBadgeEl = document.getElementById('js-badge-' + mod.id);
                 if (jsBadgeEl) {
@@ -1268,7 +1298,42 @@
         
         .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 20px; }
         .color-picker-btn { width: 100%; height: 60px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-        .color-picker-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.5); }
+
+        @keyframes stampBlinkPulse {
+            0%, 100% {
+                opacity: 1;
+                transform: translateX(-50%) rotate(-4deg) scale(1);
+                box-shadow: 0 4px 14px rgba(227, 6, 19, 0.75), 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+            }
+            50% {
+                opacity: 0.35;
+                transform: translateX(-50%) rotate(-4deg) scale(0.96);
+                box-shadow: 0 2px 6px rgba(227, 6, 19, 0.3), 0 0 0 1.5px rgba(255, 255, 255, 0.5);
+            }
+        }
+        .admin-stamp-badge,
+        .portal-stamp-seal {
+            position: absolute;
+            top: -9px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-4deg);
+            z-index: 6;
+            max-width: 96px;
+            background: linear-gradient(135deg, #ff1e2d, #99000c);
+            color: #ffffff;
+            border: 1.5px solid #ffffff;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
+            animation: stampBlinkPulse 1.15s infinite ease-in-out;
+        }
     </style>
 </head>
 <body>
