@@ -1237,7 +1237,12 @@
 
             modulesArr.forEach(mod => {
                 if (searchQuery && !mod.title.toLowerCase().includes(searchQuery)) return;
-                const isActive = (mod.content && mod.content.trim() !== '') || (mod.externalLink && mod.externalLink.trim() !== '');
+                const hasContent = (mod.content && mod.content.trim() !== '');
+                const hasLink = (mod.externalLink && mod.externalLink.trim() !== '');
+                const hasData = (mod.dataFiles && Object.keys(mod.dataFiles).length > 0) || (mod.data && mod.data.trim() !== '');
+                const hasStamp = (mod.stampText && mod.stampText.trim() !== '');
+                
+                const isActive = hasContent || hasLink || hasData || hasStamp;
                 if(isActive) hasActiveApp = true;
 
                 const bg = mod.color || "rgba(255, 255, 255, 0.05)"; 
@@ -1249,9 +1254,10 @@
                 const safeStamp = cleanStamp.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
                 const stampSeal = cleanStamp ? `<div class="portal-stamp-seal">${safeStamp}</div>` : ``;
                 const iconName = mod.icon || "icon-box";
-                const safeTitle = mod.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeTitle = mod.title.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
-                const clickAction = isActive ? `openApp('${mod.id}', '${safeTitle}', ${isLocked})` : `showPopup('Məlumat', 'Bu tətbiq hələ aktiv deyil.')`;
+                // Klikləmə HƏMİŞƏ işləsin (kilidli deyilsə açılacaq, boşdursa "boşdur" yazacaq)
+                const clickAction = `openApp('${mod.id}', '${safeTitle}', ${isLocked})`;
 
                 appGrid.innerHTML += `
                     <div class="app-icon-container" onclick="${clickAction}" style="opacity: ${opacity}">
@@ -1327,6 +1333,9 @@
                     iframe.srcdoc = finalHtml;
                     return;
                 }
+            } else {
+                iframe.removeAttribute('src');
+                iframe.srcdoc = "<div style='display:flex; height:100%; align-items:center; justify-content:center; color:#86868b; font-family:sans-serif; font-size:18px;'>Pəncərə boşdur, məlumat yükləyin.</div>";
             }
 
             homeScreen.style.display = 'none';
