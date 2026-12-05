@@ -282,13 +282,13 @@
         
         function setStamp(id, title) {
             let currentStamp = window.moduleData[id]?.stampText || "";
-            let newStamp = prompt("Pəncərə üzərinə vurulacaq damğanı (statusu) yazın:\n(Silmək üçün boş saxlayıb OK basın)", currentStamp);
+            let newStamp = prompt("Pəncərə üzərinə yazılacaq qeydi (statusu) daxil edin:\n(Silmək üçün boş saxlayıb OK basın)", currentStamp);
             if (newStamp !== null) {
                 update(ref(db, 'modules/' + id), { stampText: newStamp.trim() });
                 if (newStamp.trim() !== "") {
-                    updateTicker(`'` + title + `' moduluna damğa vuruldu: ` + newStamp.trim());
+                    updateTicker(`'` + title + `' moduluna qeyd əlavə edildi: ` + newStamp.trim());
                 } else {
-                    updateTicker(`'` + title + `' modulundan damğa silindi`);
+                    updateTicker(`'` + title + `' modulundan qeyd silindi`);
                 }
             }
             closeEditMenu(id);
@@ -982,7 +982,7 @@
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.renameModule('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Adı Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openIconModal('` + mod.id + `')">İkonu Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openColorModal('` + mod.id + `')">Rəngi Dəyiş</div>
-                                <div class="edit-menu-item" onclick="event.stopPropagation(); window.setStamp('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Damğa Vur (Status)</div>
+                                <div class="edit-menu-item" onclick="event.stopPropagation(); window.setStamp('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Qeyd Əlavə Et</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.clearContent('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="color:var(--accent-red);">İçəriyi Sil</div>
                             </div>
                             
