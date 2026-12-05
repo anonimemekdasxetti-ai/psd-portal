@@ -133,6 +133,61 @@
             }
         });
 
+        
+        function openScreensaverModal() {
+            document.getElementById('screensaver-modal').style.display = 'flex';
+        }
+        window.openScreensaverModal = openScreensaverModal;
+
+        function addScreensaverImage() {
+            let url = document.getElementById('new-ss-url').value.trim();
+            if(!url) return;
+            if (url.includes("drive.google.com/file/d/")) {
+                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    url = "https://images.weserv.nl/?url=drive.google.com/uc?id=" + match[1];
+                }
+            }
+            const id = 'ss_' + Date.now();
+            set(ref(db, `settings/screensaver/images/${id}`), url);
+            document.getElementById('new-ss-url').value = '';
+            showToast("Banner əlavə edildi");
+            updateTicker("Yeni ekran qoruyucusu banneri əlavə edildi");
+        }
+        window.addScreensaverImage = addScreensaverImage;
+
+        function deleteScreensaverImage(id) {
+            remove(ref(db, `settings/screensaver/images/${id}`));
+            showToast("Banner silindi");
+        }
+        window.deleteScreensaverImage = deleteScreensaverImage;
+
+        onValue(ref(db, 'settings/screensaver/images'), (snapshot) => {
+            const list = document.getElementById('ss-images-list');
+            if(!list) return;
+            list.innerHTML = '';
+            const data = snapshot.val() || {};
+            const keys = Object.keys(data);
+            if(keys.length === 0) {
+                list.innerHTML = `<div class="empty-state">Hələ heç bir banner əlavə edilməyib</div>`;
+                return;
+            }
+            keys.forEach(k => {
+                const url = data[k];
+                const isSite = url.includes('bakuelectronics.az') || (url.includes('http') && !url.match(/\.(jpeg|jpg|gif|png|webp|svg)$/i));
+                const previewHtml = isSite 
+                    ? `<div style="width:120px; height:60px; background:rgba(0,0,0,0.5); border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:bold; color:var(--accent-blue);">🌐 CANLI SAYT</div>`
+                    : `<img src="${url}" style="width:120px; height:60px; object-fit:cover; border-radius:6px; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">`;
+                list.innerHTML += `
+                    <div style="display:flex; align-items:center; gap:15px; background:rgba(255,255,255,0.05); padding:10px; border-radius:10px; border:1px solid var(--border-dim);">
+                        ${previewHtml}
+                        <div style="flex-grow:1; font-size:11px; word-break:break-all; color:var(--text-dim);">${url}</div>
+                        <button onclick="window.deleteScreensaverImage('${k}')" style="background:var(--accent-red); color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:bold;">Sil</button>
+                    </div>
+                `;
+            });
+        });
+
         window.changeBackground = function() {
             get(ref(db, 'settings/background')).then((snapshot) => {
                 let currentBg = "";
@@ -224,6 +279,21 @@
         }
         window.toggleEditMenu = toggleEditMenu;
 
+        
+        function setStamp(id, title) {
+            let currentStamp = window.moduleData[id]?.stampText || "";
+            let newStamp = prompt("Pəncərə üzərinə vurulacaq damğanı (statusu) yazın:\n(Silmək üçün boş saxlayıb OK basın)", currentStamp);
+            if (newStamp !== null) {
+                update(ref(db, 'modules/' + id), { stampText: newStamp.trim() });
+                if (newStamp.trim() !== "") {
+                    updateTicker(`'` + title + `' moduluna damğa vuruldu: ` + newStamp.trim());
+                } else {
+                    updateTicker(`'` + title + `' modulundan damğa silindi`);
+                }
+            }
+            closeEditMenu(id);
+        }
+        window.setStamp = setStamp;
         function renameModule(id, oldTitle) {
             const newTitle = prompt("Pəncərənin adını daxil edin:", oldTitle);
             if (newTitle && newTitle.trim() !== "") {
@@ -331,28 +401,6 @@
             document.getElementById('menu-' + id)?.classList.remove('active');
         }
         window.setLink = setLink;
-
-        function setStamp(id, title) {
-            const currentStamp = (window.moduleData[id]?.stampText || "");
-            const input = prompt(
-                `"${title}" pəncərəsi üçün kənar damğa (peçat) mətnini yazın:\n(Məs: Kampaniya bitib, Yarışma bitib)\n\nDamğanı silmək üçün boş saxlayıb OK basın:`,
-                currentStamp
-            );
-            if (input !== null) {
-                const cleanStamp = input.trim();
-                update(ref(db, 'modules/' + id), { stampText: cleanStamp });
-                if (cleanStamp) {
-                    updateTicker(`'` + title + `' moduluna '` + cleanStamp + `' damğası əlavə edildi`);
-                    showToast(`🏷️ Damğa aktivləşdi: "${cleanStamp}"`);
-                } else {
-                    updateTicker(`'` + title + `' modulunun damğası silindi`);
-                    showToast(`🧹 Damğa silindi`);
-                }
-            }
-            closeEditMenu(id);
-        }
-        window.setStamp = setStamp;
-
 
         function clearContent(id, title) {
             if (confirm("Pəncərənin içindəki məlumatı və bütün .js data fayllarını təmizləmək istəyirsiniz?")) {
@@ -893,7 +941,9 @@
                 let iconCont = document.getElementById('icon-cont-' + mod.id);
                 const hasHtml = mod.content && mod.content.trim() !== '';
                 const hasLink = mod.externalLink && mod.externalLink.trim() !== '';
-                const isActive = hasHtml || hasLink;
+                const hasData = (mod.dataFiles && Object.keys(mod.dataFiles).length > 0) || (mod.data && mod.data.trim() !== '');
+                const hasStamp = (mod.stampText && mod.stampText.trim() !== '');
+                const isActive = hasHtml || hasLink || hasData || hasStamp;
                 
                 const isLocked = mod.locked === true;
                 const currentIcon = mod.icon || "icon-box";
@@ -910,7 +960,6 @@
                             <div class="lock-overlay" id="lock-overlay-` + mod.id + `" style="display: ` + (isLocked ? 'flex' : 'none') + `;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><use href="#icon-lock"></use></svg>
                             </div>
-                            <div class="admin-stamp-badge" id="stamp-badge-` + mod.id + `" style="display: ` + (mod.stampText && mod.stampText.trim() ? 'flex' : 'none') + `;">` + (mod.stampText || '') + `</div>
                             <div class="js-badge" id="js-badge-` + mod.id + `" style="display: ` + (jsCount ? 'block' : 'none') + `;">` + jsCount + ` JS</div>
                             <svg class="app-svg" id="app-svg-` + mod.id + `"><use href="#` + currentIcon + `"></use></svg>
                             
@@ -933,7 +982,7 @@
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.renameModule('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Adı Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openIconModal('` + mod.id + `')">İkonu Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openColorModal('` + mod.id + `')">Rəngi Dəyiş</div>
-                                <div class="edit-menu-item" onclick="event.stopPropagation(); window.setStamp('` + mod.id + `', '` + mod.title.replace(/'/g,"\'") + `')" style="color:#ff453a;">🏷️ Damğa / Peçat Yaz</div>
+                                <div class="edit-menu-item" onclick="event.stopPropagation(); window.setStamp('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Damğa Vur (Status)</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.clearContent('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="color:var(--accent-red);">İçəriyi Sil</div>
                             </div>
                             
@@ -964,12 +1013,6 @@
                 document.getElementById('app-icon-bg-' + mod.id).style.background = bg;
                 document.getElementById('app-svg-' + mod.id).innerHTML = `<use href="#` + currentIcon + `"></use>`;
                 document.getElementById('lock-overlay-' + mod.id).style.display = isLocked ? 'flex' : 'none';
-                const stampEl = document.getElementById('stamp-badge-' + mod.id);
-                if (stampEl) {
-                    const stText = (mod.stampText || '').trim();
-                    stampEl.textContent = stText;
-                    stampEl.style.display = stText ? 'flex' : 'none';
-                }
                 
                 const jsBadgeEl = document.getElementById('js-badge-' + mod.id);
                 if (jsBadgeEl) {
@@ -1298,42 +1341,7 @@
         
         .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 20px; }
         .color-picker-btn { width: 100%; height: 60px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-
-        @keyframes stampBlinkPulse {
-            0%, 100% {
-                opacity: 1;
-                transform: translateX(-50%) rotate(-4deg) scale(1);
-                box-shadow: 0 4px 14px rgba(227, 6, 19, 0.75), 0 0 0 1.5px rgba(255, 255, 255, 0.9);
-            }
-            50% {
-                opacity: 0.35;
-                transform: translateX(-50%) rotate(-4deg) scale(0.96);
-                box-shadow: 0 2px 6px rgba(227, 6, 19, 0.3), 0 0 0 1.5px rgba(255, 255, 255, 0.5);
-            }
-        }
-        .admin-stamp-badge,
-        .portal-stamp-seal {
-            position: absolute;
-            top: -9px;
-            left: 50%;
-            transform: translateX(-50%) rotate(-4deg);
-            z-index: 6;
-            max-width: 96px;
-            background: linear-gradient(135deg, #ff1e2d, #99000c);
-            color: #ffffff;
-            border: 1.5px solid #ffffff;
-            padding: 2px 7px;
-            border-radius: 5px;
-            font-size: 9px;
-            font-weight: 900;
-            letter-spacing: 0.4px;
-            text-transform: uppercase;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            pointer-events: none;
-            animation: stampBlinkPulse 1.15s infinite ease-in-out;
-        }
+        .color-picker-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.5); }
     </style>
 </head>
 <body>
@@ -1407,6 +1415,10 @@
         </div>
 
         <div class="nav-side nav-right">
+            <button class="ios-btn" onclick="window.openScreensaverModal()" title="Ekran Qoruyucusu (Kampaniya Bannerləri)" style="margin-right: 10px; width:auto; padding:0 12px; border-radius:16px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                <span style="font-size:12px; font-weight:bold;">Reklam Ekranı</span>
+            </button>
             <button class="ios-btn" onclick="window.changeBackground()" title="Arxa Fon Şəklini Dəyiş" style="margin-right: 10px; width:auto; padding:0 12px; border-radius:16px;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
                 <span style="font-size:12px; font-weight:bold;">Fonu Dəyiş</span>
@@ -1553,6 +1565,23 @@
         </div>
     </div>
 
+    
+    <div class="modal-overlay" id="screensaver-modal" style="display:none;">
+        <div class="modal-content-box" style="width: 750px; height: auto; max-height: 85vh;">
+            <div class="modal-header-box" style="background: rgba(10, 132, 255, 0.1); border-bottom-color: rgba(10,132,255,0.2);">
+                <div class="modal-title-box" style="color: var(--accent-blue);">📺 EKRAN QORUYUCUSU (KAMPANİYA BANNERLƏRİ)</div>
+                <button class="modal-close-btn" onclick="document.getElementById('screensaver-modal').style.display='none'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            </div>
+            <div class="modal-body-box" style="padding: 24px;">
+                <p style="font-size:13px; color:var(--text-dim); margin-bottom:20px; line-height:1.5;">İşçilərin portalı kilidləndikdə ekranda fırlanacaq kampaniya şəkillərini və ya <b>birbaşa rəsmi saytın linkini (Canlı İframe)</b> buraya əlavə edin. Müştərilərin görməsi üçün ideal reklam vasitəsidir.</p>
+                <div style="display:flex; gap:12px; margin-bottom: 25px;">
+                    <input type="text" id="new-ss-url" placeholder="Sayt linkini (məs: bakuelectronics.az) və ya şəkil linkini yapışdırın" style="flex-grow:1; background:rgba(0,0,0,0.3); border:1px solid var(--border-dim); color:#fff; padding:12px; border-radius:8px; font-size:13px; outline:none;">
+                    <button class="ios-btn primary" style="width:auto; padding:0 25px; border-radius:8px; font-weight:800; text-transform:uppercase; font-size:12px; letter-spacing:0.5px;" onclick="addScreensaverImage()">Əlavə Et</button>
+                </div>
+                <div id="ss-images-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+            </div>
+        </div>
+    </div>
     <svg style="display: none;">
         <symbol id="icon-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></symbol>
         <symbol id="icon-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
