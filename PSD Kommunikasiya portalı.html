@@ -31,6 +31,54 @@
         let isFirstTimeRegistration = false;
         let introLoadTimeout = null;
         let introVideoLoaded = false;
+        let screensaverImages = [];
+        let screensaverInterval = null;
+        let currentSsIndex = 0;
+        
+        
+        onValue(ref(db, 'settings/screensaver/images'), (snapshot) => {
+            const data = snapshot.val() || {};
+            screensaverImages = Object.values(data);
+            if (document.getElementById('boot-screen').style.display !== 'none') {
+                startScreensaverLoop();
+            }
+        });
+
+        function startScreensaverLoop() {
+            if (screensaverImages.length === 0) return;
+            const bgEl = document.getElementById('screensaver-bg');
+            bgEl.style.display = 'block';
+            
+            function renderScreensaver(url) {
+                const isSite = url.includes('bakuelectronics.az') || (url.includes('http') && !url.match(/\.(jpeg|jpg|gif|png|webp|svg)$/i));
+                if (isSite) {
+                    bgEl.style.backgroundImage = 'none';
+                    bgEl.innerHTML = `<iframe src="${url}" scrolling="no" style="width:100%; height:100%; border:none; pointer-events:none; overflow:hidden;"></iframe><div style="position:absolute; inset:0; z-index:10; cursor:default;"></div>`;
+                } else {
+                    bgEl.innerHTML = '';
+                    bgEl.style.backgroundImage = `url('${url}')`;
+                }
+            }
+
+            renderScreensaver(screensaverImages[0]);
+
+            if (screensaverInterval) clearInterval(screensaverInterval);
+            if (screensaverImages.length > 1) {
+                screensaverInterval = setInterval(() => {
+                    currentSsIndex = (currentSsIndex + 1) % screensaverImages.length;
+                    renderScreensaver(screensaverImages[currentSsIndex]);
+                }, 10000); 
+            }
+        }
+
+        function stopScreensaverLoop() {
+            if (screensaverInterval) clearInterval(screensaverInterval);
+            const bgEl = document.getElementById('screensaver-bg');
+            if(bgEl) bgEl.style.display = 'none';
+        }
+
+        
+
 
         // CANLI AKTİVLİK (PRESENCE) İZLƏMƏ SİSTEMİ
         function syncUserPresence(status) {
@@ -217,7 +265,10 @@
         }
 
         ['mousemove', 'keydown', 'click', 'touchstart'].forEach(evt => {
-            document.addEventListener(evt, resetAutoLockTimer, { passive: true });
+            document.addEventListener(evt, () => {
+                resetAutoLockTimer();
+                
+            }, { passive: true });
         });
 
         function getFormattedName(email) {
@@ -419,6 +470,9 @@
 
                     document.getElementById('login-step-1').style.display = 'flex';
                     document.getElementById('boot-screen').style.display = 'flex';
+            document.getElementById('boot-screen').style.background = 'rgba(0,0,0,0.2)';
+            startScreensaverLoop();
+            
                     showPopup("Sessiya Ləğv Edildi", "Hesabınız İdarəçi tərəfindən silinib. Yenidən daxil olmaq üçün e-poçtunuza OTP kodu tələb edin.", true);
                 }
             });
@@ -478,6 +532,9 @@
 
             document.getElementById('login-step-password').style.display = 'flex';
             document.getElementById('boot-screen').style.display = 'flex';
+            document.getElementById('boot-screen').style.background = 'rgba(0,0,0,0.2)';
+            startScreensaverLoop();
+            
             setTimeout(() => passInput.focus(), 100);
         }
 
@@ -508,6 +565,9 @@
 
             document.getElementById('login-step-1').style.display = 'flex';
             document.getElementById('boot-screen').style.display = 'flex';
+            document.getElementById('boot-screen').style.background = 'rgba(0,0,0,0.2)';
+            startScreensaverLoop();
+            
             setTimeout(() => document.getElementById('user-email').focus(), 100);
         }
 
@@ -524,6 +584,11 @@
             
             if (savedEmail) {
                 userEmail = savedEmail;
+                if(localStorage.getItem('psd_locked') === 'true') {
+                    document.getElementById('boot-screen').style.background = 'rgba(0,0,0,0.2)';
+                    startScreensaverLoop();
+                    
+                }
                 let fullName = getFormattedName(userEmail);
                 document.getElementById('display-user-name').textContent = fullName;
                 syncUserBranchFromDb(userEmail);
@@ -541,6 +606,8 @@
             } else {
                 document.getElementById('login-step-1').style.display = 'flex';
                 bootScreen.style.display = 'flex';
+                bootScreen.style.background = 'rgba(0,0,0,0.2)';
+                startScreensaverLoop();
             }
         });
 
@@ -747,6 +814,9 @@
             
             localStorage.removeItem('psd_locked');
             document.getElementById('boot-screen').style.display = 'none';
+            document.getElementById('boot-screen').style.background = '#020305';
+            stopScreensaverLoop();
+            
             document.getElementById('home-screen').style.display = 'flex';
             document.getElementById('widget-container').style.display = 'flex';
             applyVisualSettings();
@@ -1385,7 +1455,7 @@
             background-repeat: no-repeat;
             background-position: center center;
             background-attachment: fixed;
-            background-size: cover;
+            background-size: 100% 100%;
             color: var(--text-main); 
             height: 100vh; width: 100vw;
             overflow: hidden; 
@@ -1435,11 +1505,11 @@
             background: #020305;
             display: none; flex-direction: column; align-items: center; justify-content: center;
         }
-        .boot-logo { width: 90px; height: 90px; border-radius: 50%; box-shadow: 0 0 35px rgba(227, 6, 19, 0.5); margin-bottom: 25px;}
-        .boot-title { font-size: 19px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; text-align: center; color: #fff;}
-        .boot-subtitle { font-size: 12px; color: #64748b; margin-bottom: 40px; text-align: center; max-width: 450px; line-height: 1.5;}
+        .boot-logo { width: 90px; height: 90px; border-radius: 50%; box-shadow: 0 0 35px rgba(227, 6, 19, 0.5); margin-bottom: 25px; transition: opacity 0.5s ease; z-index: 9005; position: relative;}
+        .boot-title { font-size: 19px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; text-align: center; color: #fff; transition: opacity 0.5s ease; text-shadow: 0 4px 15px rgba(0,0,0,0.9); z-index: 9005; position: relative;}
+        .boot-subtitle { font-size: 12px; color: #64748b; margin-bottom: 40px; text-align: center; max-width: 450px; line-height: 1.5; transition: opacity 0.5s ease; text-shadow: 0 2px 10px rgba(0,0,0,0.9); color: #cbd5e1; z-index: 9005; position: relative;}
         
-        .auth-container { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 350px; }
+        .auth-container { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 380px; transition: opacity 0.5s ease; background: rgba(10, 15, 25, 0.65); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 35px 30px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.15); box-shadow: 0 25px 50px rgba(0,0,0,0.6); margin-top: 10px; z-index: 9005; position: relative; }
         .auth-label { font-size: 13px; color: #94a3b8; margin-bottom: 12px; text-align: center; }
         .auth-input {
             width: 100%; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.1);
@@ -1883,6 +1953,13 @@
             pointer-events: none;
             animation: stampBlinkPulse 1.15s infinite ease-in-out;
         }
+    
+        .screensaver-bg {
+            position: fixed; inset: 0; z-index: 8500; display: none;
+            background-size: cover; background-position: center;
+            transition: background-image 1.5s ease-in-out, filter 0.8s ease;
+            filter: brightness(0.55);
+        }
     </style>
 </head>
 <body>
@@ -1895,6 +1972,7 @@
         <button type="button" class="intro-skip-btn" onclick="finishWelcomeVideo()">Portala Keç ➔</button>
     </div>
 
+    <div id="screensaver-bg" class="screensaver-bg"></div>
     <div id="boot-screen">
         <img src="https://play-lh.googleusercontent.com/oyaWdsfkGW3zA-4axxYeSsy85HMq138YthvDASUJsIF5Y_OtIZrEMAz8k6MLTpr1ny6CJmkwgzVd-r158SCjYA" alt="Logo" class="boot-logo">
         <h1 class="boot-title">Pərakəndə Satış Departamentinin Mərkəzi Kommunikasiya Portalı</h1>
