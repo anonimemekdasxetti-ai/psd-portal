@@ -272,10 +272,22 @@
 
         function toggleEditMenu(id, event) {
             if(event) event.stopPropagation();
+            
+            // Bütün z-indexləri sıfırlayırıq
+            document.querySelectorAll('.app-icon-container').forEach(cont => cont.style.zIndex = '1');
+            
+            document.querySelectorAll('.glass-menu.active').forEach(menu => menu.classList.remove('active'));
             document.querySelectorAll('.edit-menu.active').forEach(menu => {
                 if(menu.id !== 'edit-menu-' + id) menu.classList.remove('active');
             });
-            document.getElementById('edit-menu-' + id).classList.toggle('active');
+            
+            const menu = document.getElementById('edit-menu-' + id);
+            menu.classList.toggle('active');
+            
+            // Aktiv olan menyunun pəncərəsini ən önə çıxarırıq (z-index)
+            if(menu.classList.contains('active')) {
+                document.getElementById('icon-cont-' + id).style.zIndex = '100';
+            }
         }
         window.toggleEditMenu = toggleEditMenu;
 
@@ -484,20 +496,36 @@
 
         function toggleGlassMenu(id, event) {
             if(event) event.stopPropagation();
+            
+            // Bütün z-indexləri sıfırlayırıq
+            document.querySelectorAll('.app-icon-container').forEach(cont => cont.style.zIndex = '1');
+
+            document.querySelectorAll('.edit-menu.active').forEach(menu => menu.classList.remove('active'));
             document.querySelectorAll('.glass-menu.active').forEach(menu => {
                 if(menu.id !== 'menu-' + id) menu.classList.remove('active');
             });
-            document.getElementById('menu-' + id).classList.toggle('active');
+            
+            const menu = document.getElementById('menu-' + id);
+            menu.classList.toggle('active');
+            
+            // Aktiv olan menyunun pəncərəsini ən önə çıxarırıq (z-index)
+            if(menu.classList.contains('active')) {
+                document.getElementById('icon-cont-' + id).style.zIndex = '100';
+            }
         }
         window.toggleGlassMenu = toggleGlassMenu;
 
         document.addEventListener('click', function(e) {
+            let menuClosed = false;
             document.querySelectorAll('.glass-menu.active').forEach(menu => {
-                if (!menu.contains(e.target) && !e.target.closest('.glass-add-btn')) { menu.classList.remove('active'); }
+                if (!menu.contains(e.target) && !e.target.closest('.data-btn')) { menu.classList.remove('active'); menuClosed = true; }
             });
             document.querySelectorAll('.edit-menu.active').forEach(menu => {
-                if (!menu.contains(e.target) && !e.target.closest('.ctrl-btn')) { menu.classList.remove('active'); }
+                if (!menu.contains(e.target) && !e.target.closest('.edit-btn')) { menu.classList.remove('active'); menuClosed = true; }
             });
+            if(menuClosed) {
+                document.querySelectorAll('.app-icon-container').forEach(cont => cont.style.zIndex = '1');
+            }
             
             if (e.target === document.getElementById('otp-modal')) closeOtpModal();
             if (e.target === document.getElementById('pass-modal')) closePassModal();
@@ -932,10 +960,7 @@
             const modulesArr = Object.values(dbData).filter(mod => mod && mod.id && mod.title).sort((a, b) => a.order - b.order);
             const appGrid = document.getElementById('app-grid');
             
-            Array.from(appGrid.children).forEach(child => {
-                const id = child.id.replace('icon-cont-', '');
-                if (!dbData[id]) child.remove();
-            });
+
 
             modulesArr.forEach(mod => {
                 let iconCont = document.getElementById('icon-cont-' + mod.id);
@@ -1208,7 +1233,7 @@
         }
         .workspace::-webkit-scrollbar { width: 0; }
 
-        .app-icon-container { display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 100%; }
+        .app-icon-container { display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 100%; position: relative; z-index: 1; }
         .app-icon-container:active .app-icon { transform: scale(0.95); }
         
         .app-icon { 
