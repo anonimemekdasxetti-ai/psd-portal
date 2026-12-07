@@ -1008,6 +1008,7 @@
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openIconModal('` + mod.id + `')">İkonu Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.openColorModal('` + mod.id + `')">Rəngi Dəyiş</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.setStamp('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')">Qeyd Əlavə Et</div>
+                                <div class="edit-menu-item" onclick="event.stopPropagation(); navigator.clipboard.writeText('` + mod.id + `').then(() => showToast('ID Kopyalandı: ' + '` + mod.id + `')); window.toggleEditMenu('` + mod.id + `', null);">ID-ni Kopyala</div>
                                 <div class="edit-menu-item" onclick="event.stopPropagation(); window.clearContent('` + mod.id + `', '` + mod.title.replace(/'/g,"\\'") + `')" style="color:var(--accent-red);">İçəriyi Sil</div>
                             </div>
                             
