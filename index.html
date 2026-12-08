@@ -626,23 +626,23 @@
         <td><textarea class="cell-textarea t-name" disabled>${row.name||''}</textarea></td>
         <td><textarea class="cell-textarea t-role" disabled>${row.role||''}</textarea></td>
         <td><input type="text" class="t-store" disabled value="${row.store||''}"></td>
-        <td><input type="text" class="t-rule" list="ruleList" placeholder="Bənd" value="${row.rule||''}" ${dis} oninput="smartFillRule(this); saveTaqdimat('${row.fbKey}', this)"></td>
-        <td><textarea class="cell-textarea t-desc" ${dis} onchange="saveTaqdimat('${row.fbKey}', this)">${row.desc||''}</textarea></td>
+        <td><input type="text" class="t-rule" list="ruleList" placeholder="Bənd" value="${row.ruleId||''}" ${dis} oninput="smartFillRule(this); saveTaqdimat('${row.fbKey}', this)"></td>
+        <td><textarea class="cell-textarea t-desc" ${dis} onchange="saveTaqdimat('${row.fbKey}', this)">${row.ruleDesc||''}</textarea></td>
         <td>
           <select class="t-pen" ${dis} onchange="saveTaqdimat('${row.fbKey}', this)">
             <option value="">Seçin</option>
-            <option value="Yazılı xəbərdarlıq" ${row.pen==='Yazılı xəbərdarlıq'?'selected':''}>Yazılı xəbərdarlıq</option>
-            <option value="Töhmət" ${row.pen==='Töhmət'?'selected':''}>Töhmət</option>
-            <option value="Şiddətli töhmət" ${row.pen==='Şiddətli töhmət'?'selected':''}>Şiddətli töhmət</option>
-            <option value="Xitam" ${row.pen==='Xitam'?'selected':''}>Xitam</option>
+            <option value="Yazılı xəbərdarlıq" ${row.penalty==='Yazılı xəbərdarlıq'?'selected':''}>Yazılı xəbərdarlıq</option>
+            <option value="Töhmət" ${row.penalty==='Töhmət'?'selected':''}>Töhmət</option>
+            <option value="Şiddətli töhmət" ${row.penalty==='Şiddətli töhmət'?'selected':''}>Şiddətli töhmət</option>
+            <option value="Xitam" ${row.penalty==='Xitam'?'selected':''}>Xitam</option>
           </select>
         </td>
         <td style="display:flex; gap:4px; border:none; padding-top:16px;">
           <select class="t-dtype" style="width:45px;" ${dis} onchange="saveTaqdimat('${row.fbKey}', this)">
-            <option value="%" ${row.dtype==='%'?'selected':''}>%</option>
-            <option value="₼" ${row.dtype==='₼'?'selected':''}>₼</option>
+            <option value="%" ${row.deductionType==='%'?'selected':''}>%</option>
+            <option value="₼" ${row.deductionType==='₼'?'selected':''}>₼</option>
           </select>
-          <input type="number" class="t-dval" placeholder="0" value="${row.dval||''}" ${dis} onchange="saveTaqdimat('${row.fbKey}', this)">
+          <input type="number" class="t-dval" placeholder="0" value="${row.deductionVal||''}" ${dis} onchange="saveTaqdimat('${row.fbKey}', this)">
         </td>
         <td style="text-align:center;">
           <button class="btn-sm btn-print" onclick="printDoc('${row.fbKey}', 't')" title="Çap Et">🖨️</button>
@@ -652,30 +652,30 @@
         </td>
       `;
       // Set dropdown exact value
-      if(row.mgr) tr.querySelector('.t-mgr').value = row.mgr;
+      if(row.manager) tr.querySelector('.t-mgr').value = row.manager;
       tbody.appendChild(tr);
     });
   }
 
   function addTaqdimatRow() {
     const newRef = db.ref('taqdimat_rows').push();
-    newRef.set({ date: new Date().toISOString().split('T')[0], isLocked: false });
+    newRef.set({ date: new Date().toISOString().split('T')[0], isLocked: false, deductionType: '%' });
   }
 
   function saveTaqdimat(key, el) {
     const tr = el.closest('tr');
     const data = {
       date: tr.querySelector('.t-date').value,
-      mgr: tr.querySelector('.t-mgr').value,
+      manager: tr.querySelector('.t-mgr').value,
       code: tr.querySelector('.t-code').value,
       name: tr.querySelector('.t-name').value,
       role: tr.querySelector('.t-role').value,
       store: tr.querySelector('.t-store').value,
-      rule: tr.querySelector('.t-rule').value,
-      desc: tr.querySelector('.t-desc').value,
-      pen: tr.querySelector('.t-pen').value,
-      dtype: tr.querySelector('.t-dtype').value,
-      dval: tr.querySelector('.t-dval').value,
+      ruleId: tr.querySelector('.t-rule').value,
+      ruleDesc: tr.querySelector('.t-desc').value,
+      penalty: tr.querySelector('.t-pen').value,
+      deductionType: tr.querySelector('.t-dtype').value,
+      deductionVal: tr.querySelector('.t-dval').value,
     };
     db.ref(`taqdimat_rows/${key}`).update(data);
   }
@@ -693,7 +693,7 @@
       const tr = document.createElement('tr');
       if(isLocked) tr.classList.add('row-locked');
       
-      const textPrev = row.text ? 'Mətn daxil edilib...' : 'Yazmaq üçün klikləyin...';
+      const textPrev = row.aktText ? 'Mətn daxil edilib...' : 'Yazmaq üçün klikləyin...';
 
       tr.innerHTML = `
         <td>${i+1}</td>
@@ -703,23 +703,23 @@
         <td><textarea class="cell-textarea a-role" disabled>${row.role||''}</textarea></td>
         <td><input type="text" class="a-store" disabled value="${row.store||''}"></td>
         
-        <td style="cursor:pointer;" onclick="openAktModal('${row.fbKey}', \`${row.text||''}\`)">
+        <td style="cursor:pointer;" onclick="openAktModal('${row.fbKey}', \`${row.aktText||''}\`)">
           <div style="padding:10px; background:#f1f5f9; border-radius:6px; font-size:11px; color:var(--be-red); text-align:center;">
             ✍️ ${textPrev}
           </div>
         </td>
 
         <td>
-          <input type="text" class="a-w1c" list="empList" placeholder="İ-kod" value="${row.w1c||''}" ${dis} oninput="smartFillWitness(this, 1); saveAkt('${row.fbKey}', this)">
-          <input type="text" class="a-w1n" disabled value="${row.w1n||''}" style="margin-top:2px;">
+          <input type="text" class="a-w1c" list="empList" placeholder="İ-kod" value="${row.c1||''}" ${dis} oninput="smartFillWitness(this, 1); saveAkt('${row.fbKey}', this)">
+          <input type="text" class="a-w1n" disabled value="${row.n1||''}" data-role="${row.r1||''}" style="margin-top:2px;">
         </td>
         <td>
-          <input type="text" class="a-w2c" list="empList" placeholder="İ-kod" value="${row.w2c||''}" ${dis} oninput="smartFillWitness(this, 2); saveAkt('${row.fbKey}', this)">
-          <input type="text" class="a-w2n" disabled value="${row.w2n||''}" style="margin-top:2px;">
+          <input type="text" class="a-w2c" list="empList" placeholder="İ-kod" value="${row.c2||''}" ${dis} oninput="smartFillWitness(this, 2); saveAkt('${row.fbKey}', this)">
+          <input type="text" class="a-w2n" disabled value="${row.n2||''}" data-role="${row.r2||''}" style="margin-top:2px;">
         </td>
         <td>
-          <input type="text" class="a-w3c" list="empList" placeholder="İ-kod" value="${row.w3c||''}" ${dis} oninput="smartFillWitness(this, 3); saveAkt('${row.fbKey}', this)">
-          <input type="text" class="a-w3n" disabled value="${row.w3n||''}" style="margin-top:2px;">
+          <input type="text" class="a-w3c" list="empList" placeholder="İ-kod" value="${row.c3||''}" ${dis} oninput="smartFillWitness(this, 3); saveAkt('${row.fbKey}', this)">
+          <input type="text" class="a-w3n" disabled value="${row.n3||''}" data-role="${row.r3||''}" style="margin-top:2px;">
         </td>
 
         <td style="text-align:center;">
@@ -746,9 +746,9 @@
       name: tr.querySelector('.a-name').value,
       role: tr.querySelector('.a-role').value,
       store: tr.querySelector('.a-store').value,
-      w1c: tr.querySelector('.a-w1c').value, w1n: tr.querySelector('.a-w1n').value, w1r: tr.querySelector('.a-w1n').dataset.role||'',
-      w2c: tr.querySelector('.a-w2c').value, w2n: tr.querySelector('.a-w2n').value, w2r: tr.querySelector('.a-w2n').dataset.role||'',
-      w3c: tr.querySelector('.a-w3c').value, w3n: tr.querySelector('.a-w3n').value, w3r: tr.querySelector('.a-w3n').dataset.role||'',
+      c1: tr.querySelector('.a-w1c').value, n1: tr.querySelector('.a-w1n').value, r1: tr.querySelector('.a-w1n').dataset.role||'',
+      c2: tr.querySelector('.a-w2c').value, n2: tr.querySelector('.a-w2n').value, r2: tr.querySelector('.a-w2n').dataset.role||'',
+      c3: tr.querySelector('.a-w3c').value, n3: tr.querySelector('.a-w3n').value, r3: tr.querySelector('.a-w3n').dataset.role||'',
     };
     db.ref(`akt_rows/${key}`).update(data);
   }
@@ -759,10 +759,10 @@
     document.getElementById('aktModalInput').value = text;
     document.getElementById('aktModal').classList.add('active');
   }
-  function closeAktModal() { document.getElementById('aktModal').classList.remove('active'); }
+  function closeAktModal() { document.getElementById('aktModal').classList.remove('active'); activeAktRow = null;}
   function saveAktModal() {
     if(activeAktRow) {
-      db.ref(`akt_rows/${activeAktRow}`).update({ text: document.getElementById('aktModalInput').value });
+      db.ref(`akt_rows/${activeAktRow}`).update({ aktText: document.getElementById('aktModalInput').value });
       closeAktModal();
     }
   }
@@ -770,6 +770,19 @@
   // =========================================================================
   // SMART AUTO-FILL HELPERS
   // =========================================================================
+  function filterTable() {
+    const textVal = document.getElementById('filterText').value.toLowerCase().trim();
+    const selector = activeTab === 'akt' ? '#aktBody tr' : '#taqdimatBody tr';
+    
+    document.querySelectorAll(selector).forEach(row => {
+      const c = row.querySelector(activeTab==='akt'?'.a-code':'.t-code')?.value.toLowerCase() || '';
+      const n = row.querySelector(activeTab==='akt'?'.a-name':'.t-name')?.value.toLowerCase() || '';
+      const s = row.querySelector(activeTab==='akt'?'.a-store':'.t-store')?.value.toLowerCase() || '';
+      const match = !textVal || c.includes(textVal) || n.includes(textVal) || s.includes(textVal);
+      row.style.display = match ? '' : 'none';
+    });
+  }
+
   function smartFillEmp(input, type) {
     let val = String(input.value).trim().toLowerCase();
     const emp = normData.find(x => {
@@ -815,10 +828,12 @@
   function toggleLock(key, type) {
     const path = type==='t' ? 'taqdimat_rows' : 'akt_rows';
     const row = (type==='t' ? currentRows : currentAktRows).find(r => r.fbKey===key);
+    if(row.isLocked && prompt("Təhlükəsizlik Kodu (1905):")!=="1905") return alert("Xətalı kod!");
     db.ref(`${path}/${key}`).update({ isLocked: !row.isLocked });
   }
 
   function delRow(key, type) {
+    if(prompt("Təhlükəsizlik Kodu (1905):")!=="1905") return alert("Xətalı kod!");
     if(confirm("Sətri silmək istədiyinizə əminsiniz?")) {
       const path = type==='t' ? 'taqdimat_rows' : 'akt_rows';
       db.ref(`${path}/${key}`).remove();
@@ -833,7 +848,7 @@
   // PRINT & WORD (DOCX) GENERATION
   // =========================================================================
   function getTaqdimatHTML(row, isPrint=false) {
-    const rawMgr = row.mgr||'';
+    const rawMgr = row.manager||'';
     const m = regionsData.find(x => x.name===rawMgr) || {role:'Bölgə müdiri'};
     const dateStr = row.date ? row.date.split('-').reverse().join('.') : '';
     
@@ -845,7 +860,7 @@
         </div>
         <div style="text-align:center; font-size:14pt; font-weight:bold; margin-bottom:20px;">TƏQDİMAT</div>
         <div style="text-align:justify; text-indent:1.25cm; margin-bottom:30px;">
-          Cəmiyyətin Pərakəndə Satış şöbəsinin ${row.store} mağazasında, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}), davranış qaydalarının ${row.rule} bəndinə əsasən (${row.desc}) ${row.pen} verilsin.
+          Cəmiyyətin Pərakəndə Satış şöbəsinin ${row.store} mağazasında, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}), davranış qaydalarının ${row.ruleId||''} bəndinə əsasən (${row.ruleDesc||''}) ${row.penalty||''} verilsin.
         </div>
         <div style="margin-bottom:60px;">Tarix: ${dateStr}-cı il</div>
         <table style="width:100%; border-collapse:collapse;">
@@ -865,26 +880,26 @@
       <div style="font-family:'Times New Roman',serif; font-size:12pt; line-height:1.5;">
         <div style="text-align:center; font-size:14pt; font-weight:bold; margin-bottom:20px;">Akt</div>
         <div style="text-align:justify; text-indent:1.25cm; margin-bottom:20px;">
-          “Baku Electronics” MMC – nin əməkdaşı, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}) ${row.text||'......'}
+          “Baku Electronics” MMC – nin əməkdaşı, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}) ${row.aktText||'......'}
         </div>
         <div style="margin-bottom:40px;">Biz aşağıda imza çəkənlər aktın doğruluğunu təsdiq edirik.</div>
         <table style="width:100%; text-align:center; border-collapse:collapse;">
           <tr>
-            <td style="width:40%; padding-bottom:5px;"><b>${row.w1r||''}</b></td>
+            <td style="width:40%; padding-bottom:5px;"><b>${row.r1||''}</b></td>
             <td style="width:20%; border-bottom:1px solid #000;"></td>
-            <td style="width:40%;"><b>${row.w1n||''}</b></td>
+            <td style="width:40%;"><b>${row.n1||''}</b></td>
           </tr>
           <tr><td style="font-size:10pt;">Vəzifəsi</td><td style="font-size:10pt;">İmza</td><td style="font-size:10pt; padding-bottom:30px;">A.S.A</td></tr>
           <tr>
-            <td style="padding-bottom:5px;"><b>${row.w2r||''}</b></td>
+            <td style="padding-bottom:5px;"><b>${row.r2||''}</b></td>
             <td style="border-bottom:1px solid #000;"></td>
-            <td><b>${row.w2n||''}</b></td>
+            <td><b>${row.n2||''}</b></td>
           </tr>
           <tr><td style="font-size:10pt;">Vəzifəsi</td><td style="font-size:10pt;">İmza</td><td style="font-size:10pt; padding-bottom:30px;">A.S.A</td></tr>
           <tr>
-            <td style="padding-bottom:5px;"><b>${row.w3r||''}</b></td>
+            <td style="padding-bottom:5px;"><b>${row.r3||''}</b></td>
             <td style="border-bottom:1px solid #000;"></td>
-            <td><b>${row.w3n||''}</b></td>
+            <td><b>${row.n3||''}</b></td>
           </tr>
           <tr><td style="font-size:10pt;">Vəzifəsi</td><td style="font-size:10pt;">İmza</td><td style="font-size:10pt;">A.S.A</td></tr>
         </table>
@@ -918,10 +933,10 @@
     currentRows.forEach(r => {
       if(r.code) {
         tCount++;
-        if(r.dtype==='₼' && r.dval) tAzn += parseFloat(r.dval);
+        if(r.deductionType==='₼' && r.deductionVal) tAzn += parseFloat(r.deductionVal);
         const s = (r.store||'Məlum deyil').replace(/mağazası/gi,'').trim();
         stores[s] = (stores[s]||0)+1;
-        const p = r.pen||'Seçilməyib';
+        const p = r.penalty||'Seçilməyib';
         pens[p] = (pens[p]||0)+1;
       }
     });
@@ -968,13 +983,13 @@
         {header:'Vəzifə',key:'r',width:20},{header:'Mağaza',key:'s',width:20},{header:'Tarix',key:'d',width:15},
         {header:'Bənd',key:'rl',width:10},{header:'Tənbeh',key:'p',width:15},{header:'Cərimə',key:'v',width:10}
       ];
-      currentRows.forEach((r,i) => ws.addRow({n:i+1,c:r.code,nm:r.name,r:r.role,s:r.store,d:r.date,rl:r.rule,p:r.pen,v:r.dval?r.dval+r.dtype:''}));
+      currentRows.forEach((r,i) => ws.addRow({n:i+1,c:r.code,nm:r.name,r:r.role,s:r.store,d:r.date,rl:r.ruleId,p:r.penalty,v:r.deductionVal?r.deductionVal+r.deductionType:''}));
     } else {
       ws.columns = [
         {header:'№',key:'n',width:5},{header:'İ-kod',key:'c',width:10},{header:'Ad Soyad',key:'nm',width:25},
         {header:'Mağaza',key:'s',width:20},{header:'Tarix',key:'d',width:15},{header:'Mətn',key:'tx',width:50}
       ];
-      currentAktRows.forEach((r,i) => ws.addRow({n:i+1,c:r.code,nm:r.name,s:r.store,d:r.date,tx:r.text}));
+      currentAktRows.forEach((r,i) => ws.addRow({n:i+1,c:r.code,nm:r.name,s:r.store,d:r.date,tx:r.aktText}));
     }
 
     const buf = await wb.xlsx.writeBuffer();
