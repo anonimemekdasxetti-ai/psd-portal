@@ -100,7 +100,7 @@
     .btn-excel { background: #10b981; color: #fff; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2); }
     .btn-excel:hover { background: #059669; }
 
-    /* MODERN TABLE UX (WIDER SPACING) */
+    /* MODERN TABLE UX */
     .table-container { background: #fff; border-radius: 16px; overflow-x: auto; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
     table { width: 100%; border-collapse: collapse; min-width: 2600px; }
     th { background: #f8fafc; color: var(--text-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; padding: 18px 16px; text-align: left; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
@@ -147,7 +147,7 @@
        ======================================================== */
     @media print {
       body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      @page { size: A4 portrait; margin: 2.5cm 1.5cm 2.5cm 3cm; } /* Sol 3cm rəsmi standartdır */
+      @page { size: A4 portrait; margin: 2.5cm 1.5cm 2.5cm 3cm; } /* Sol 3cm, Sağ 1.5cm rəsmi standartı */
       .no-print { display: none !important; }
       
       #printableArea {
@@ -171,14 +171,6 @@
         font-size: 12pt !important;
         line-height: 1.5 !important;
       }
-      
-      #printableArea .print-title { font-size: 14pt !important; font-weight: bold !important; text-align: center; margin-bottom: 15pt; }
-      #printableArea .print-header-right { margin-left: 50%; width: 50%; text-align: left; margin-bottom: 25pt; }
-      #printableArea .print-paragraph { text-align: justify; text-indent: 1.25cm; margin-bottom: 25pt; }
-      #printableArea .print-date { text-align: left; margin-bottom: 35pt; }
-      
-      #printableArea .sig-table { width: 100%; border-collapse: collapse; border: none; }
-      #printableArea .sig-table td { padding-bottom: 20pt; vertical-align: bottom; }
     }
   </style>
 </head>
@@ -333,7 +325,6 @@
   // INITIALIZATION
   // =========================================================================
   window.onload = () => {
-    // Logo
     db.ref('databases/appLogo').on('value', snap => {
       document.getElementById('appLogoImg').src = snap.val() || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='40'><rect width='180' height='40' fill='%23e11d48' rx='5'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-size='12'>Baku Electronics</text></svg>";
     });
@@ -412,7 +403,6 @@
     reader.readAsArrayBuffer(file);
   }
 
-  // Bütün excel səhifələrini (sheets) oxuyan ağıllı yükləmə
   function uploadNorm(input) {
     const file = input.files[0]; if(!file) return;
     const reader = new FileReader();
@@ -738,86 +728,100 @@
     const dateStr = row.date ? row.date.split('-').reverse().join('.') : '';
     
     return `
-      <div class="print-header-right">
-        “Baku Electronics” MMC-nin<br>
-        Direktoru SAEID NAKHJAVANI-yə<br>
-        Pərakəndə Satış Departamenti<br>
-        ${m.managerTitle}<br>
-        ${rawMgr} tərəfindən
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 25pt;">
+        <div style="width: 50%; text-align: left;">
+          “Baku Electronics” MMC-nin<br>
+          Direktoru SAEID NAKHJAVANI-yə<br>
+          Pərakəndə Satış Departamenti<br>
+          ${m.managerTitle}<br>
+          ${rawMgr} tərəfindən
+        </div>
       </div>
       
-      <div class="print-title">TƏQDİMAT</div>
+      <div style="text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 15pt;">
+        TƏQDİMAT
+      </div>
       
-      <div class="print-paragraph">
+      <div style="text-align: justify; text-indent: 1.25cm; margin-bottom: 25pt;">
         Cəmiyyətin Pərakəndə Satış şöbəsinin ${row.store} mağazasında, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}), davranış qaydalarının ${row.ruleId||''} bəndinə əsasən (${row.ruleDesc||''}) ${row.penalty||''} verilsin.
       </div>
       
-      <div class="print-date">Tarix: ${dateStr}-cı il</div>
+      <div style="text-align: left; margin-bottom: 35pt;">
+        Tarix: ${dateStr}-cı il
+      </div>
       
-      <table class="sig-table">
-        <tr>
-          <td style="width:45%;">${m.managerSigLabel}</td>
-          <td style="width:10%;"></td>
-          <td style="width:45%; border-bottom:1pt solid black;"></td>
-        </tr>
-        <tr>
-          <td style="width:45%; padding-top:20pt;">Departament Direktorunun imzası:</td>
-          <td style="width:10%;"></td>
-          <td style="width:45%; border-bottom:1pt solid black; padding-top:20pt;"></td>
-        </tr>
-        <tr>
-          <td style="width:45%; padding-top:20pt; line-height:1.2;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td>
-          <td style="width:10%;"></td>
-          <td style="width:45%; border-bottom:1pt solid black; padding-top:20pt;"></td>
-        </tr>
-      </table>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 20pt; align-items: flex-end;">
+        <div style="width: 45%;">${m.managerSigLabel}</div>
+        <div style="width: 45%; border-bottom: 1pt solid black; height: 15pt;"></div>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; margin-bottom: 20pt; align-items: flex-end;">
+        <div style="width: 45%;">Departament Direktorunun imzası:</div>
+        <div style="width: 45%; border-bottom: 1pt solid black; height: 15pt;"></div>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div style="width: 45%;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</div>
+        <div style="width: 45%; border-bottom: 1pt solid black; height: 15pt;"></div>
+      </div>
     `;
   }
 
   function getAktHTML(row) {
     return `
-      <div class="print-title" style="margin-bottom:20pt;">AKT</div>
+      <div style="text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 20pt;">
+        AKT
+      </div>
       
-      <div class="print-paragraph">
+      <div style="text-align: justify; text-indent: 1.25cm; margin-bottom: 20pt;">
         “Baku Electronics” MMC – nin əməkdaşı, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}) ${row.aktText||'......'}
       </div>
       
-      <div class="print-paragraph" style="margin-bottom:30pt;">
+      <div style="text-align: justify; text-indent: 1.25cm; margin-bottom: 30pt;">
         Biz aşağıda imza çəkənlər aktın doğruluğunu təsdiq edirik.
       </div>
       
-      <table style="width:100%; text-align:center; border-collapse:collapse; font-size:12pt; font-family:'Times New Roman', Times, serif; color:#000;">
-        <tr>
-          <td style="width:40%; padding-bottom:5pt;"><b>${row.r1||''}</b></td>
-          <td style="width:20%; border-bottom:1pt solid black;"></td>
-          <td style="width:40%; padding-bottom:5pt;"><b>${row.n1||''}</b></td>
-        </tr>
-        <tr>
-          <td style="font-size:10pt; padding-bottom:30pt;">Vəzifəsi</td>
-          <td style="font-size:10pt; padding-bottom:30pt;">İmza</td>
-          <td style="font-size:10pt; padding-bottom:30pt;">A.S.A</td>
-        </tr>
-        <tr>
-          <td style="padding-bottom:5pt;"><b>${row.r2||''}</b></td>
-          <td style="border-bottom:1pt solid black;"></td>
-          <td style="padding-bottom:5pt;"><b>${row.n2||''}</b></td>
-        </tr>
-        <tr>
-          <td style="font-size:10pt; padding-bottom:30pt;">Vəzifəsi</td>
-          <td style="font-size:10pt; padding-bottom:30pt;">İmza</td>
-          <td style="font-size:10pt; padding-bottom:30pt;">A.S.A</td>
-        </tr>
-        <tr>
-          <td style="padding-bottom:5pt;"><b>${row.r3||''}</b></td>
-          <td style="border-bottom:1pt solid black;"></td>
-          <td style="padding-bottom:5pt;"><b>${row.n3||''}</b></td>
-        </tr>
-        <tr>
-          <td style="font-size:10pt;">Vəzifəsi</td>
-          <td style="font-size:10pt;">İmza</td>
-          <td style="font-size:10pt;">A.S.A</td>
-        </tr>
-      </table>
+      <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 30pt;">
+        <div style="width: 40%;">
+          <b>${row.r1||''}</b><br>
+          <span style="font-size: 10pt;">Vəzifəsi</span>
+        </div>
+        <div style="width: 20%; border-bottom: 1pt solid black; height: 15pt; position: relative;">
+          <span style="font-size: 10pt; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);">İmza</span>
+        </div>
+        <div style="width: 40%;">
+          <b>${row.n1||''}</b><br>
+          <span style="font-size: 10pt;">A.S.A</span>
+        </div>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 30pt;">
+        <div style="width: 40%;">
+          <b>${row.r2||''}</b><br>
+          <span style="font-size: 10pt;">Vəzifəsi</span>
+        </div>
+        <div style="width: 20%; border-bottom: 1pt solid black; height: 15pt; position: relative;">
+          <span style="font-size: 10pt; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);">İmza</span>
+        </div>
+        <div style="width: 40%;">
+          <b>${row.n2||''}</b><br>
+          <span style="font-size: 10pt;">A.S.A</span>
+        </div>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; text-align: center;">
+        <div style="width: 40%;">
+          <b>${row.r3||''}</b><br>
+          <span style="font-size: 10pt;">Vəzifəsi</span>
+        </div>
+        <div style="width: 20%; border-bottom: 1pt solid black; height: 15pt; position: relative;">
+          <span style="font-size: 10pt; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);">İmza</span>
+        </div>
+        <div style="width: 40%;">
+          <b>${row.n3||''}</b><br>
+          <span style="font-size: 10pt;">A.S.A</span>
+        </div>
+      </div>
     `;
   }
 
@@ -847,13 +851,6 @@
           }
           div.WordSection1 { page: WordSection1; }
           body, p, td, div { font-family: "Times New Roman", Times, serif; font-size: 12pt; color: #000; line-height: 1.5; margin: 0; padding: 0; }
-          
-          .print-title { font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 15pt; }
-          .print-header-right { margin-left: 50%; width: 50%; text-align: left; margin-bottom: 25pt; }
-          .print-paragraph { text-align: justify; text-indent: 1.25cm; margin-bottom: 25pt; }
-          .print-date { text-align: left; margin-bottom: 35pt; }
-          .sig-table { width: 100%; border-collapse: collapse; border: none; }
-          .sig-table td { padding-bottom: 20pt; vertical-align: bottom; }
         </style>
       </head>
       <body>
