@@ -46,6 +46,7 @@
       margin-bottom: 12px;
     }
 
+    /* BAKU ELECTRONICS KORPORATİV DARK & RED HEADER BANNER */
     .sticky-top-container {
       position: sticky;
       top: 0;
@@ -83,22 +84,37 @@
       margin-left: 8px;
     }
 
+    /* NAVİQASİYA TABLARI */
     .main-tab-navigation { display: flex; gap: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--be-dark-border); padding-bottom: 10px; }
     .main-tab-btn {
-      padding: 8px 18px; font-size: 12px; font-weight: 700; border-radius: 6px;
-      border: 1px solid var(--be-dark-border); background: var(--be-dark-surface); color: #cbd5e1;
-      cursor: pointer; transition: all 0.2s ease;
+      padding: 8px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--be-dark-border);
+      background: var(--be-dark-surface);
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
     .main-tab-btn:hover { background: #2c3140; color: #fff; }
     .main-tab-btn.active {
       background: linear-gradient(90deg, var(--be-red) 0%, var(--be-red-bright) 100%);
-      color: #fff; border-color: var(--be-red-bright); box-shadow: 0 0 12px rgba(255, 30, 66, 0.45);
+      color: #fff;
+      border-color: var(--be-red-bright);
+      box-shadow: 0 0 12px rgba(255, 30, 66, 0.45);
     }
 
+    /* BAZA YÜKLƏMƏ KARTLARI */
     .upload-grid-compact { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 10px; }
     .upload-box-sm {
-      border: 1px solid var(--be-dark-border); padding: 7px 12px; border-radius: 6px;
-      background: var(--be-dark-card); display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid var(--be-dark-border);
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: var(--be-dark-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
     .upload-box-sm label { font-weight: 700; font-size: 11px; color: #e2e8f0; display: block; margin-bottom: 2px; }
     .upload-box-sm input[type="file"] { font-size: 10px; border: none; background: transparent; max-width: 170px; color: #94a3b8; padding: 0; }
@@ -107,17 +123,46 @@
     .badge-ready { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
     .badge-wait { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
 
-    .filter-grid-compact { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; align-items: end; padding-top: 8px; border-top: 1px dashed var(--be-dark-border); margin-bottom: 10px; }
+    /* FİLTR BÖLMƏSİ */
+    .filter-grid-compact {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding-top: 8px;
+      border-top: 1px dashed var(--be-dark-border);
+      margin-bottom: 10px;
+    }
     .filter-grid-compact label { font-weight: 700; font-size: 10px; color: #94a3b8; display: block; margin-bottom: 3px; }
-    .filter-grid-compact input { background: var(--be-dark-card); border: 1px solid var(--be-dark-border); color: #ffffff; padding: 6px 10px; border-radius: 5px; font-size: 11px; }
-    .filter-grid-compact input:focus { border-color: var(--be-red-bright); outline: none; }
+    .filter-grid-compact input {
+      background: var(--be-dark-card);
+      border: 1px solid var(--be-dark-border);
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+    .filter-grid-compact input:focus { border-color: var(--be-red-bright); }
 
+    /* ƏSAS ƏMƏLİYYAT DÜYMƏLƏRİ */
     .banner-actions-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 8px; border-top: 1px solid var(--be-dark-border); }
-    .banner-btn-main { padding: 9px 14px; font-size: 12px; font-weight: 700; border-radius: 6px; cursor: pointer; border: none; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s ease; }
+    .banner-btn-main {
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
     .banner-btn-main:hover { transform: translateY(-1px); }
 
     .btn { padding: 6px 12px; border: none; border-radius: 5px; cursor: pointer; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-be-red { background: linear-gradient(90deg, var(--be-red) 0%, var(--be-red-bright) 100%); color: #fff; }
+    .btn-be-red { background: linear-gradient(90deg, var(--be-red) 0%, var(--be-red-bright) 100%); color: #fff; box-shadow: 0 2px 10px rgba(225, 29, 72, 0.35); }
     .btn-success { background: #10b981; color: #fff; }
     .btn-word { background: #2563eb; color: #fff; }
     .btn-excel { background: #272c38; color: #fff; border: 1px solid #3f4659; }
@@ -126,16 +171,45 @@
     .btn-warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
     .btn-secondary { background: #334155; color: #fff; padding: 6px 12px; }
 
+    /* CƏDVƏL INPUTLARI */
     table select, table input, table textarea { width: 100%; padding: 5px 7px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px; outline: none; background: #fff; color: #0f172a; }
     table input:focus, table select:focus, table textarea:focus { border-color: var(--be-red); }
     input[disabled], select[disabled], textarea[disabled] { background-color: #f1f5f9 !important; color: #0f172a !important; cursor: not-allowed; }
 
-    .section-header-bar { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px; color: var(--be-dark); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; }
-    .section-header-bar span.accent-dot { display: inline-block; width: 10px; height: 10px; background: var(--be-red); border-radius: 50%; margin-right: 8px; box-shadow: 0 0 8px var(--be-red); }
+    .section-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--be-dark);
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .section-header-bar span.accent-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background: var(--be-red);
+      border-radius: 50%;
+      margin-right: 8px;
+      box-shadow: 0 0 8px var(--be-red);
+    }
 
     .table-wrapper { overflow-x: auto; margin-top: 6px; border-radius: 6px; border: 1px solid var(--border-color); }
     table.custom-table { width: 100%; border-collapse: collapse; min-width: 2150px; }
-    table.custom-table th { background: #181b22; color: #f8fafc; padding: 8px 6px; font-size: 10px; border: 1px solid #2e3342; text-align: center; text-transform: uppercase; font-weight: 700; letter-spacing: 0.3px; }
+    table.custom-table th {
+      background: #181b22;
+      color: #f8fafc;
+      padding: 8px 6px;
+      font-size: 10px;
+      border: 1px solid #2e3342;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
     table.custom-table td { padding: 5px; border: 1px solid #e2e8f0; vertical-align: middle; background: #fff; }
     table.custom-table tbody tr:hover td { background: #fff1f2; }
     td.row-index { font-size: 11px !important; font-weight: 700 !important; color: #475569 !important; text-align: center !important; background: #f8fafc !important; }
@@ -143,53 +217,144 @@
     .cell-textarea { resize: vertical; min-height: 38px; height: 38px; font-size: 10px; }
     .clickable-text-cell { cursor: pointer; background: #fff1f2; border: 1px dashed var(--be-red); padding: 6px; border-radius: 4px; min-height: 38px; font-size: 11px; color: #1e293b; line-height: 1.3; }
     .clickable-text-cell:hover { background: #ffe4e6; }
+
     .deduction-box { display: flex; gap: 4px; }
     .deduction-type { width: 48px !important; font-weight: 700; }
+
     .witness-stack-box { display: flex; flex-direction: column; gap: 3px; }
     .witness-stack-box input { font-size: 10px; padding: 3px 5px; }
 
-    /* Modal / Dashboard styles ommitted here to keep logic identical to previous version except core bug fixes */
+    /* POPUP MODAL STİLİ (BE DARK & RED) */
     .modal-backdrop { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(11, 13, 18, 0.75); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; z-index: 2000; }
     .modal-box { background: #181b22; border: 1px solid #2e3342; border-top: 4px solid var(--be-red-bright); color: #f8fafc; width: 620px; max-width: 92%; border-radius: 10px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.45); }
     .modal-header { font-size: 14px; font-weight: 800; color: #ffffff; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .modal-box textarea { background: #111318; color: #f8fafc; border: 1px solid #2e3342; border-radius: 6px; width: 100%; height: 180px; padding: 10px; }
+    .modal-box textarea { background: #111318; color: #f8fafc; border: 1px solid #2e3342; border-radius: 6px; }
     .modal-box textarea:focus { border-color: var(--be-red-bright); outline: none; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
+    /* ========================================================= */
+    /* 📊 BAKU ELECTRONICS KORPORATİV ANALİTİKA DASHBOARD         */
+    /* ========================================================= */
     .dashboard-container { display: flex; flex-direction: column; gap: 14px; }
+    
     .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    .kpi-card { background: linear-gradient(145deg, #14171f 0%, #1c202b 100%); border: 1px solid #2b3040; border-left: 4px solid var(--be-red-bright); border-radius: 10px; padding: 14px 16px; position: relative; overflow: hidden; }
-    .kpi-title { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px; }
+    .kpi-card {
+      background: linear-gradient(145deg, #14171f 0%, #1c202b 100%);
+      border: 1px solid #2b3040;
+      border-left: 4px solid var(--be-red-bright);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 70px;
+      height: 70px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.18) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .kpi-title { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
     .kpi-value { font-size: 20px; font-weight: 800; color: #ffffff; line-height: 1.2; }
     .kpi-sub { font-size: 10px; color: #fb7185; margin-top: 4px; font-weight: 600; }
+
     .dashboard-charts-top { display: grid; grid-template-columns: 1.6fr 1fr; gap: 14px; }
     .dashboard-charts-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .chart-box { background: #ffffff; border: 1px solid #cbd5e1; border-top: 3px solid #181b22; border-radius: 10px; padding: 16px; }
-    .chart-header { font-size: 13px; font-weight: 800; color: #111318; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; }
-    .chart-badge { font-size: 10px; font-weight: 700; background: #fff1f2; color: var(--be-red); padding: 2px 8px; border-radius: 12px; border: 1px solid #fecdd3; }
+
+    .chart-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid #181b22;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #111318;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chart-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: #fff1f2;
+      color: var(--be-red);
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid #fecdd3;
+    }
     .chart-canvas-wrapper { position: relative; height: 290px; width: 100%; }
 
-    #printableDocument { display: none; background: #ffffff; width: 210mm; min-height: 297mm; padding: 25mm 20mm; margin: 0 auto; font-family: 'Times New Roman', Times, serif !important; font-size: 12pt !important; line-height: 1.5 !important; color: #000000 !important; box-sizing: border-box; }
+    /* A4 ŞABLON FORMATI (EKRAN ÇAPI ÜÇÜN) */
+    #printableDocument {
+      display: none; background: #ffffff; width: 210mm; min-height: 297mm; padding: 25mm 20mm; margin: 0 auto;
+      font-family: 'Times New Roman', Times, serif !important; font-size: 12pt !important; line-height: 1.5 !important; color: #000000 !important; box-sizing: border-box;
+    }
+    #printableDocument * { font-family: 'Times New Roman', Times, serif !important; }
+
     .doc-wrapper-main { display: flex; flex-direction: column; justify-content: space-between; min-height: 240mm; }
     .doc-title-center { text-align: center; font-size: 15pt !important; font-weight: bold; margin: 20px 0 15px 0; }
     .doc-body-text { text-align: justify; text-indent: 1.25cm; line-height: 1.5; margin-bottom: 25px; font-size: 12pt; word-break: break-word; }
+    
     .doc-sig-table-clean { width: 100%; border-collapse: collapse; margin-top: auto; }
     .doc-sig-table-clean td { vertical-align: bottom; font-size: 12pt; padding: 8px 4px; }
     .sig-col-role { width: 38%; text-align: center; }
     .sig-col-line { width: 24%; text-align: center; }
     .sig-col-name { width: 38%; text-align: center; }
+    
     .sig-line-bar { width: 100%; border-bottom: 1px solid #000000 !important; height: 1px; margin-bottom: 4px; }
     .sig-sub-label { font-size: 10pt !important; color: #222; text-align: center; }
 
+    /* XÜSUSİ ÇAP REJİMİ */
     @media print {
       body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-      body.print-single-mode .main-app-container, body.print-single-mode .modal-backdrop, body.print-single-mode .sticky-top-container, body.print-single-mode .card, body.print-single-mode .no-print { display: none !important; }
-      body.print-single-mode #printableDocument { display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; margin: 0 !important; padding: 20mm 15mm !important; box-shadow: none !important; border: none !important; }
+
+      body.print-single-mode .main-app-container,
+      body.print-single-mode .modal-backdrop,
+      body.print-single-mode .sticky-top-container,
+      body.print-single-mode .card,
+      body.print-single-mode .no-print {
+        display: none !important;
+      }
+
+      body.print-single-mode #printableDocument {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 20mm 15mm !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
       body.print-single-mode @page { size: A4 portrait; margin: 0; }
-      body.print-table-mode #printableDocument, body.print-table-mode .no-print, body.print-table-mode .modal-backdrop { display: none !important; }
+
+      body.print-table-mode #printableDocument,
+      body.print-table-mode .no-print,
+      body.print-table-mode .modal-backdrop { display: none !important; }
+
       body.print-table-mode .main-app-container { display: block !important; width: 100% !important; }
       body.print-table-mode table.custom-table { width: 100% !important; min-width: 100% !important; }
       body.print-table-mode @page { size: A4 landscape; margin: 10mm; }
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-charts-top, .dashboard-charts-bottom { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -203,14 +368,17 @@
       <div class="brand-box">
         <img id="appLogoImg" class="brand-logo-img" src="" alt="Baku Electronics Logo" onclick="triggerLogoUpload()" title="Loqonu dəyişmək üçün klikləyin">
         <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="uploadLogoFile(this)">
-        <div class="header-title-sm">İNTİZAM TƏNBEHİ VƏ AKT PORTALI <span class="header-sub-badge">PSD • LIVE CLOUD</span></div>
+        <div class="header-title-sm">
+          İNTİZAM TƏNBEHİ VƏ AKT PORTALI
+          <span class="header-sub-badge">PSD • LIVE CLOUD</span>
+        </div>
       </div>
       <div>
         <button class="btn btn-warning" onclick="resetAllDatabases()">🗑️ Bazanı Təmizlə</button>
       </div>
     </div>
 
-    <!-- NAVİQASİYA -->
+    <!-- SƏHİFƏ NAVİQASİYA TABLARI -->
     <div class="main-tab-navigation">
       <button id="btnNavTaqdimat" class="main-tab-btn active" onclick="switchMainPage('taqdimat')">📋 TƏQDİMAT ƏRİZƏLƏRİ</button>
       <button id="btnNavAkt" class="main-tab-btn" onclick="switchMainPage('akt')">📄 İZAHAT AKTLARI</button>
@@ -220,28 +388,50 @@
     <!-- Baza Yükləmə Bölməsi -->
     <div class="upload-grid-compact">
       <div class="upload-box-sm">
-        <div><label>1. Davranış Qaydaları</label><input type="file" id="fileRules" accept=".xlsx, .xls" onchange="uploadRules(this)" /></div>
+        <div>
+          <label>1. Davranış Qaydaları</label>
+          <input type="file" id="fileRules" accept=".xlsx, .xls" onchange="uploadRules(this)" />
+        </div>
         <span id="stRules" class="badge-sm badge-wait">Yüklənməyib</span>
       </div>
+
       <div class="upload-box-sm">
-        <div><label>2. Bölgə / Şöbə Rəhbərləri</label><input type="file" id="fileRegions" accept=".xlsx, .xls" onchange="uploadRegions(this)" /></div>
+        <div>
+          <label>2. Bölgə / Şöbə Rəhbərləri</label>
+          <input type="file" id="fileRegions" accept=".xlsx, .xls" onchange="uploadRegions(this)" />
+        </div>
         <span id="stRegions" class="badge-sm badge-wait">Yüklənməyib</span>
       </div>
+
       <div class="upload-box-sm">
-        <div><label>3. Norm / İşçi Siyahısı</label><input type="file" id="fileNorm" accept=".xlsx, .xls" onchange="uploadNorm(this)" /></div>
+        <div>
+          <label>3. Norm / İşçi Siyahısı</label>
+          <input type="file" id="fileNorm" accept=".xlsx, .xls" onchange="uploadNorm(this)" />
+        </div>
         <span id="stNorm" class="badge-sm badge-wait">Yüklənməyib</span>
       </div>
     </div>
 
-    <!-- Filtrləmə -->
+    <!-- Filtrləmə Bölməsi -->
     <div class="filter-grid-compact">
-      <div><label>Axtarış (İ-kod / Ad Soyad / Mağaza):</label><input type="text" id="filterText" placeholder="Məs: İ-2475, Əliyev və ya Nərimanov..." oninput="filterTable()"></div>
-      <div><label>Başlanğıc Tarix:</label><input type="date" id="filterStartDate" onchange="filterTable()"></div>
-      <div><label>Son Tarix:</label><input type="date" id="filterEndDate" onchange="filterTable()"></div>
-      <div><button class="btn btn-secondary" onclick="resetFilters()">🔄 Filteri Sıfırla</button></div>
+      <div>
+        <label>Axtarış (İ-kod / Ad Soyad / Mağaza):</label>
+        <input type="text" id="filterText" placeholder="Məs: İ-2475, Əliyev və ya Nərimanov..." oninput="filterTable()">
+      </div>
+      <div>
+        <label>Başlanğıc Tarix:</label>
+        <input type="date" id="filterStartDate" onchange="filterTable()">
+      </div>
+      <div>
+        <label>Son Tarix:</label>
+        <input type="date" id="filterEndDate" onchange="filterTable()">
+      </div>
+      <div>
+        <button class="btn btn-secondary" onclick="resetFilters()">🔄 Filteri Sıfırla</button>
+      </div>
     </div>
 
-    <!-- Banner Əməliyyat Düymələri -->
+    <!-- BANNER ƏMƏLİYYAT DÜYMƏLƏRİ -->
     <div class="banner-actions-row">
       <button class="banner-btn-main btn-excel" onclick="exportFilteredToExcel()">📊 Analitik Excel Hesabatı Yüklə</button>
       <button class="banner-btn-main btn-success" onclick="printWholeTable()">🖨️ Bütün Cədvəli Çap Et</button>
@@ -255,6 +445,7 @@
       <div><span class="accent-dot"></span>İntizam Tənbehi Müraciətləri (Təqdimatlar)</div>
       <div style="font-size: 11px; color: #64748b; font-weight: 600;">Sətri təsdiqləyib kilidləmək üçün <b>ENTER</b> sıxın</div>
     </div>
+
     <div class="table-wrapper">
       <table class="custom-table">
         <thead>
@@ -262,7 +453,7 @@
             <th style="width: 35px;">№</th>
             <th style="width: 110px;">Tarix</th>
             <th style="width: 170px;">Bölgə / Şöbə Müdiri</th>
-            <th style="width: 115px;">İ-kod / A.S.A</th>
+            <th style="width: 95px;">İ-kod</th>
             <th style="width: 170px;">Ad Soyad Ata adı</th>
             <th style="width: 130px;">Vəzifə</th>
             <th style="width: 120px;">Mağaza</th>
@@ -285,20 +476,30 @@
       <div><span class="accent-dot"></span>İzahat Aktları Reyestri</div>
       <div style="font-size: 11px; color: #64748b; font-weight: 600;">Sətri təsdiqləyib kilidləmək üçün <b>ENTER</b> sıxın</div>
     </div>
+
     <div class="table-wrapper">
       <table class="custom-table">
         <thead>
           <tr>
             <th style="width: 35px;">№</th>
             <th style="width: 110px;">AKT tarixi</th>
-            <th style="width: 115px;">İ-kod / A.S.A</th>
+            <th style="width: 90px;">İ-kod</th>
             <th style="width: 160px;">A.S.A</th>
             <th style="width: 130px;">Vəzifə</th>
             <th style="width: 120px;">Mağaza</th>
             <th style="width: 250px;">AKT mətni</th>
-            <th style="width: 190px;">AKT-ı təsdiq edən - 1<br><span style="font-size:8px; font-weight:normal; color:#94a3b8;">A.S.A / Vəzifəsi</span></th>
-            <th style="width: 190px;">AKT-ı təsdiq edən - 2<br><span style="font-size:8px; font-weight:normal; color:#94a3b8;">A.S.A / Vəzifəsi</span></th>
-            <th style="width: 190px;">AKT-ı təsdiq edən - 3<br><span style="font-size:8px; font-weight:normal; color:#94a3b8;">A.S.A / Vəzifəsi</span></th>
+            <th style="width: 190px;">
+              AKT-ı təsdiq edən şəxs - 1<br>
+              <span style="font-size:8px; font-weight:normal; color:#94a3b8;">A.S.A / Vəzifəsi</span>
+            </th>
+            <th style="width: 190px;">
+              AKT-ı təsdiq edən şəxs - 2<br>
+              <span style="font-size:8px; font-weight:normal; color:#94a3b8;">A.S.A / Vəzifəsi</span>
+            </th>
+            <th style="width: 190px;">
+              AKT-ı təsdiq edən şəxs - 3<br>
+              <span style="font-size:8px; font-weight:normal; color:#94a3b8;">A.S.A / Vəzifəsi</span>
+            </th>
             <th style="width: 150px; text-align: center;" class="no-print">Çap & DOCX</th>
             <th style="width: 130px; text-align: center;" class="no-print">Əməliyyatlar</th>
           </tr>
@@ -308,46 +509,104 @@
     </div>
   </div>
 
-  <!-- PAGE 3: DASHBOARD -->
+  <!-- PAGE 3: DASHBOARD (BAKU ELECTRONICS KORPORATİV ANALİTİKA) -->
   <div id="sectionDashboard" class="dashboard-container main-page-sec no-print" style="display:none;">
-    <!-- Kpi Grid -->
+    
+    <!-- ÜST KPI KARTLARI -->
     <div class="kpi-grid">
-      <div class="kpi-card"><div class="kpi-title">Ümumi Təqdimat / Tənbeh</div><div class="kpi-value" id="kpiTotalPenalties">0</div><div class="kpi-sub">Qeydə alınmış müraciətlər</div></div>
-      <div class="kpi-card" style="border-left-color: #10b981;"><div class="kpi-title">Toplam Tutulma (₼)</div><div class="kpi-value" id="kpiTotalAzn">0 ₼</div><div class="kpi-sub" style="color:#34d399;">Maddi cərimə cəmi</div></div>
-      <div class="kpi-card" style="border-left-color: #f59e0b;"><div class="kpi-title">Ortalama Tutulma (%)</div><div class="kpi-value" id="kpiAvgPercent">0 %</div><div class="kpi-sub" style="color:#fbbf24;">Bonus / Əməkhaqqı faizi</div></div>
-      <div class="kpi-card" style="border-left-color: #ef233c;"><div class="kpi-title">Ən Çox Pozuntu Olan Mağaza</div><div class="kpi-value" id="kpiTopStore" style="font-size:15px;">-</div><div class="kpi-sub">Lider filial</div></div>
-      <div class="kpi-card" style="border-left-color: #3b82f6;"><div class="kpi-title">Tərtib Edilmiş İzahat Aktı</div><div class="kpi-value" id="kpiTotalAkts">0</div><div class="kpi-sub" style="color:#60a5fa;">Akt reyestri üzrə</div></div>
+      <div class="kpi-card">
+        <div class="kpi-title">Ümumi Təqdimat / Tənbeh</div>
+        <div class="kpi-value" id="kpiTotalPenalties">0</div>
+        <div class="kpi-sub">Qeydə alınmış müraciətlər</div>
+      </div>
+      <div class="kpi-card" style="border-left-color: #10b981;">
+        <div class="kpi-title">Toplam Tutulma (₼)</div>
+        <div class="kpi-value" id="kpiTotalAzn">0 ₼</div>
+        <div class="kpi-sub" style="color:#34d399;">Maddi cərimə cəmi</div>
+      </div>
+      <div class="kpi-card" style="border-left-color: #f59e0b;">
+        <div class="kpi-title">Ortalama Tutulma (%)</div>
+        <div class="kpi-value" id="kpiAvgPercent">0 %</div>
+        <div class="kpi-sub" style="color:#fbbf24;">Bonus / Əməkhaqqı faizi</div>
+      </div>
+      <div class="kpi-card" style="border-left-color: #ef233c;">
+        <div class="kpi-title">Ən Çox Pozuntu Olan Mağaza</div>
+        <div class="kpi-value" id="kpiTopStore" style="font-size:15px;">-</div>
+        <div class="kpi-sub">Lider filial</div>
+      </div>
+      <div class="kpi-card" style="border-left-color: #3b82f6;">
+        <div class="kpi-title">Tərtib Edilmiş İzahat Aktı</div>
+        <div class="kpi-value" id="kpiTotalAkts">0</div>
+        <div class="kpi-sub" style="color:#60a5fa;">Akt reyestri üzrə</div>
+      </div>
     </div>
-    <!-- Charts -->
+
+    <!-- 1-Cİ SIRA QRAFİKLƏR: MAĞAZALAR VƏ TƏNBEH NÖVLƏRİ -->
     <div class="dashboard-charts-top">
-      <div class="chart-box"><div class="chart-header"><span>🏬 Mağazalar Üzrə Pozuntu Statistikası</span><span class="chart-badge" id="badgeStoreCount">Filial üzrə bölgü</span></div><div class="chart-canvas-wrapper"><canvas id="chartStore"></canvas></div></div>
-      <div class="chart-box"><div class="chart-header"><span>⚠️ Tənbeh Növləri Üzrə Paylanma</span><span class="chart-badge">Növ bölgüsü</span></div><div class="chart-canvas-wrapper"><canvas id="chartPenaltyType"></canvas></div></div>
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>🏬 Mağazalar Üzrə Pozuntu Statistikası</span>
+          <span class="chart-badge" id="badgeStoreCount">Filial üzrə bölgü</span>
+        </div>
+        <div class="chart-canvas-wrapper"><canvas id="chartStore"></canvas></div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>⚠️ Tənbeh Növləri Üzrə Paylanma</span>
+          <span class="chart-badge">Növ bölgüsü</span>
+        </div>
+        <div class="chart-canvas-wrapper"><canvas id="chartPenaltyType"></canvas></div>
+      </div>
     </div>
+
+    <!-- 2-Cİ SIRA QRAFİKLƏR: VƏZİFƏLƏR VƏ BÖLGƏ / ŞÖBƏ MÜDİRLƏRİ -->
     <div class="dashboard-charts-bottom">
-      <div class="chart-box"><div class="chart-header"><span>👤 Vəzifələr Üzrə Pozuntu Payı</span><span class="chart-badge">Vəzifə kateqoriyası</span></div><div class="chart-canvas-wrapper"><canvas id="chartRole"></canvas></div></div>
-      <div class="chart-box"><div class="chart-header"><span>👨‍💼 Bölgə / Şöbə Müdirləri Üzrə Müraciətlər</span><span class="chart-badge">Rəhbərlik üzrə</span></div><div class="chart-canvas-wrapper"><canvas id="chartManager"></canvas></div></div>
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>👤 Vəzifələr Üzrə Pozuntu Payı</span>
+          <span class="chart-badge">Vəzifə kateqoriyası</span>
+        </div>
+        <div class="chart-canvas-wrapper"><canvas id="chartRole"></canvas></div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>👨‍💼 Bölgə / Şöbə Müdirləri Üzrə Müraciətlər</span>
+          <span class="chart-badge">Rəhbərlik üzrə</span>
+        </div>
+        <div class="chart-canvas-wrapper"><canvas id="chartManager"></canvas></div>
+      </div>
     </div>
+
   </div>
 
 </div>
 
-<!-- POP-UP MODAL (AKT MƏTNİ) -->
+<!-- POP-UP MODAL PƏNCƏRƏSİ (AKT MƏTNİ ÜÇÜN) -->
 <div id="aktTextModal" class="modal-backdrop" style="display:none;">
   <div class="modal-box">
-    <div class="modal-header"><span>✍️ AKT Mətnini Daxil Edin</span><button class="btn btn-danger" onclick="closeAktModal()">✕</button></div>
-    <div><textarea id="modalAktTextarea" placeholder="Akt mətnini bura yazın..."></textarea></div>
-    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeAktModal()">Ləğv Et</button><button class="btn btn-success" onclick="saveAktModalText()">💾 Yadda Saxla</button></div>
+    <div class="modal-header">
+      <span>✍️ AKT Mətnini Daxil Edin</span>
+      <button class="btn btn-danger" onclick="closeAktModal()">✕</button>
+    </div>
+    <div>
+      <textarea id="modalAktTextarea" style="width:100%; height:180px; font-size:12px; padding:10px;" placeholder="Akt mətnini bura yazın..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeAktModal()">Ləğv Et</button>
+      <button class="btn btn-success" onclick="saveAktModalText()">💾 Yadda Saxla</button>
+    </div>
   </div>
 </div>
 
 <datalist id="empList"></datalist>
 <datalist id="ruleList"></datalist>
 
-<!-- A4 ÇAP ŞABLON BÖLMƏSİ -->
+<!-- A4 ŞABLON BÖLMƏSİ -->
 <div id="printableDocument"></div>
 
 <script>
-  /* GITHUB SECURITY WARNING: Private Repoya qoyulduğundan əmin olun! */
   const firebaseConfig = {
     apiKey: "AIzaSyAspfXfZMCLior4op3066S5USCEL5H4SE",
     authDomain: "psd-tenbehler.firebaseapp.com",
@@ -372,8 +631,9 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     db.ref('databases/appLogo').on('value', snapshot => {
+      const logoData = snapshot.val();
       const imgEl = document.getElementById('appLogoImg');
-      imgEl.src = snapshot.val() || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='40'><rect width='180' height='40' fill='%23e11d48' rx='5'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-size='12'>Baku Electronics</text></svg>";
+      imgEl.src = logoData || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='40'><rect width='180' height='40' fill='%23e11d48' rx='5'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-size='12'>Baku Electronics</text></svg>";
     });
 
     db.ref('databases/rulesData').on('value', snapshot => {
@@ -394,24 +654,50 @@
       populateEmployeeDatalist();
     });
 
+    // Təqdimatlar Bazasını Oxu
     db.ref('taqdimat_rows').on('value', snapshot => {
       const rowsObj = snapshot.val() || {};
       const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = ''; rowCounter = 0; currentRowsData = [];
+      tbody.innerHTML = '';
+      rowCounter = 0;
+      currentRowsData = [];
+
       const keys = Object.keys(rowsObj);
-      if (keys.length > 0) { keys.forEach(key => { const rowObj = rowsObj[key]; rowObj._fbKey = key; currentRowsData.push(rowObj); renderRowUI(rowObj, key); }); } 
-      else { addNewRowUI(); }
-      filterTable(); if (activeMainPage === 'dashboard') renderDashboardCharts();
+      if (keys.length > 0) {
+        keys.forEach(key => {
+          const rowObj = rowsObj[key];
+          rowObj._fbKey = key;
+          currentRowsData.push(rowObj);
+          renderRowUI(rowObj, key);
+        });
+      } else {
+        addNewRowUI();
+      }
+      filterTable();
+      if (activeMainPage === 'dashboard') renderDashboardCharts();
     });
 
+    // Aktlar Bazasını Oxu
     db.ref('akt_rows').on('value', snapshot => {
       const rowsObj = snapshot.val() || {};
       const tbody = document.getElementById('aktTableBody');
-      tbody.innerHTML = ''; aktRowCounter = 0; currentAktRowsData = [];
+      tbody.innerHTML = '';
+      aktRowCounter = 0;
+      currentAktRowsData = [];
+
       const keys = Object.keys(rowsObj);
-      if (keys.length > 0) { keys.forEach(key => { const rowObj = rowsObj[key]; rowObj._fbKey = key; currentAktRowsData.push(rowObj); renderAktRowUI(rowObj, key); }); } 
-      else { addNewAktRowUI(); }
-      filterTable(); if (activeMainPage === 'dashboard') renderDashboardCharts();
+      if (keys.length > 0) {
+        keys.forEach(key => {
+          const rowObj = rowsObj[key];
+          rowObj._fbKey = key;
+          currentAktRowsData.push(rowObj);
+          renderAktRowUI(rowObj, key);
+        });
+      } else {
+        addNewAktRowUI();
+      }
+      filterTable();
+      if (activeMainPage === 'dashboard') renderDashboardCharts();
     });
   });
 
@@ -420,99 +706,200 @@
     document.querySelectorAll('.main-page-sec').forEach(el => el.style.display = 'none');
     document.querySelectorAll('.main-tab-btn').forEach(el => el.classList.remove('active'));
 
-    if (page === 'taqdimat') { document.getElementById('sectionTable').style.display = 'block'; document.getElementById('btnNavTaqdimat').classList.add('active'); } 
-    else if (page === 'akt') { document.getElementById('sectionAktTable').style.display = 'block'; document.getElementById('btnNavAkt').classList.add('active'); } 
-    else if (page === 'dashboard') { document.getElementById('sectionDashboard').style.display = 'flex'; document.getElementById('btnNavDashboard').classList.add('active'); renderDashboardCharts(); }
+    if (page === 'taqdimat') {
+      document.getElementById('sectionTable').style.display = 'block';
+      document.getElementById('btnNavTaqdimat').classList.add('active');
+    } else if (page === 'akt') {
+      document.getElementById('sectionAktTable').style.display = 'block';
+      document.getElementById('btnNavAkt').classList.add('active');
+    } else if (page === 'dashboard') {
+      document.getElementById('sectionDashboard').style.display = 'flex';
+      document.getElementById('btnNavDashboard').classList.add('active');
+      renderDashboardCharts();
+    }
   }
 
   function addNewRowActivePage() {
     if (activeMainPage === 'akt') addNewAktRowAndFocus();
-    else { if (activeMainPage === 'dashboard') switchMainPage('taqdimat'); addNewRowAndFocus(); }
+    else {
+      if (activeMainPage === 'dashboard') switchMainPage('taqdimat');
+      addNewRowAndFocus();
+    }
   }
 
-  /* --- AKT CƏDVƏLİ --- */
-  function addNewAktRowAndFocus() { const newTr = renderAktRowUI(null, null); if (newTr) { newTr.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { newTr.querySelector('.akt-date')?.focus(); }, 200); } }
+  /* ------------------- AKT CƏDVƏLİ FUNKSİYALARI ------------------- */
+  function addNewAktRowAndFocus() {
+    const newTr = renderAktRowUI(null, null);
+    if (newTr) {
+      newTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { newTr.querySelector('.akt-date')?.focus(); }, 200);
+    }
+  }
+
   function addNewAktRowUI() { return renderAktRowUI(null, null); }
 
   function renderAktRowUI(data = null, firebaseKey = null) {
-    aktRowCounter++; const tbody = document.getElementById('aktTableBody'); const tr = document.createElement('tr');
-    tr.id = `akt_row_${aktRowCounter}`; if (firebaseKey) tr.dataset.fbKey = firebaseKey;
+    aktRowCounter++;
+    const tbody = document.getElementById('aktTableBody');
+    const tr = document.createElement('tr');
+    tr.id = `akt_row_${aktRowCounter}`;
+    if (firebaseKey) tr.dataset.fbKey = firebaseKey;
 
     const todayStr = new Date().toISOString().split('T')[0];
     const isLocked = (data && data.isLocked === true) ? true : false;
     const disabledAttr = isLocked ? 'disabled' : '';
+
     const textContent = data ? (data.aktText || '') : '';
     const textPreview = textContent ? textContent : '<span style="color:#94a3b8; font-style:italic;">Mətni yazmaq üçün klikləyin...</span>';
 
     tr.innerHTML = `
       <td class="row-index">${tbody.children.length + 1}</td>
       <td><input type="date" class="akt-date" value="${data ? data.date : todayStr}" ${disabledAttr} onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)"></td>
-      <td><input type="text" class="akt-code" list="empList" placeholder="İ-kod / Ad axtar" ${disabledAttr} oninput="onEmpSelectAkt(this);" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)"></td>
+      <td><input type="text" class="akt-code" list="empList" placeholder="İ-kod" ${disabledAttr} oninput="onEmpSelectAkt(this);" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)"></td>
       <td><textarea class="cell-textarea akt-name" disabled placeholder="A.S.A"></textarea></td>
       <td><textarea class="cell-textarea akt-role" disabled placeholder="Vəzifə"></textarea></td>
       <td><input type="text" class="akt-store" disabled placeholder="Mağaza"></td>
-      <td><div class="clickable-text-cell akt-text-display" onclick="openAktModal(this)">${textPreview}</div><textarea class="akt-text-hidden" style="display:none;">${textContent}</textarea></td>
-      <td><div class="witness-stack-box"><input type="text" class="akt-c1" list="empList" placeholder="1. Şahid İ-kod/Ad" value="${data ? data.c1 : ''}" ${disabledAttr} oninput="onWitnessSelectAkt(this, 1)" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)"><input type="text" class="akt-n1" placeholder="A.S.A" value="${data ? data.n1 : ''}" disabled style="font-weight:700;"><input type="text" class="akt-r1" placeholder="Vəzifəsi" value="${data ? data.r1 : ''}" disabled style="color:#475569;"></div></td>
-      <td><div class="witness-stack-box"><input type="text" class="akt-c2" list="empList" placeholder="2. Şahid İ-kod/Ad" value="${data ? data.c2 : ''}" ${disabledAttr} oninput="onWitnessSelectAkt(this, 2)" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)"><input type="text" class="akt-n2" placeholder="A.S.A" value="${data ? data.n2 : ''}" disabled style="font-weight:700;"><input type="text" class="akt-r2" placeholder="Vəzifəsi" value="${data ? data.r2 : ''}" disabled style="color:#475569;"></div></td>
-      <td><div class="witness-stack-box"><input type="text" class="akt-c3" list="empList" placeholder="3. Şahid İ-kod/Ad" value="${data ? data.c3 : ''}" ${disabledAttr} oninput="onWitnessSelectAkt(this, 3)" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)"><input type="text" class="akt-n3" placeholder="A.S.A" value="${data ? data.n3 : ''}" disabled style="font-weight:700;"><input type="text" class="akt-r3" placeholder="Vəzifəsi" value="${data ? data.r3 : ''}" disabled style="color:#475569;"></div></td>
-      <td style="text-align:center; white-space:nowrap;" class="no-print"><button class="btn btn-success" onclick="printAktDoc(this)">📄 Çap</button><button class="btn btn-word" onclick="downloadAktDocx(this)">📝 Word</button></td>
-      <td style="text-align:center; white-space:nowrap;" class="no-print"><button class="btn btn-edit" onclick="unlockRow(this)">✏️ Düzəlt</button><button class="btn btn-danger" onclick="removeAktRow(this)">✕ Sil</button></td>
+      
+      <td>
+        <div class="clickable-text-cell akt-text-display" onclick="openAktModal(this)">${textPreview}</div>
+        <textarea class="akt-text-hidden" style="display:none;">${textContent}</textarea>
+      </td>
+
+      <td>
+        <div class="witness-stack-box">
+          <input type="text" class="akt-c1" list="empList" placeholder="1. İ-kod (məs: 2475)" value="${data ? data.c1 : ''}" ${disabledAttr} oninput="onWitnessSelectAkt(this, 1)" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)">
+          <input type="text" class="akt-n1" placeholder="A.S.A" value="${data ? data.n1 : ''}" disabled style="font-weight:700;">
+          <input type="text" class="akt-r1" placeholder="Vəzifəsi" value="${data ? data.r1 : ''}" disabled style="color:#475569;">
+        </div>
+      </td>
+
+      <td>
+        <div class="witness-stack-box">
+          <input type="text" class="akt-c2" list="empList" placeholder="2. İ-kod" value="${data ? data.c2 : ''}" ${disabledAttr} oninput="onWitnessSelectAkt(this, 2)" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)">
+          <input type="text" class="akt-n2" placeholder="A.S.A" value="${data ? data.n2 : ''}" disabled style="font-weight:700;">
+          <input type="text" class="akt-r2" placeholder="Vəzifəsi" value="${data ? data.r2 : ''}" disabled style="color:#475569;">
+        </div>
+      </td>
+
+      <td>
+        <div class="witness-stack-box">
+          <input type="text" class="akt-c3" list="empList" placeholder="3. İ-kod" value="${data ? data.c3 : ''}" ${disabledAttr} oninput="onWitnessSelectAkt(this, 3)" onchange="saveAktRow(this)" onkeydown="handleEnterAkt(event, this)">
+          <input type="text" class="akt-n3" placeholder="A.S.A" value="${data ? data.n3 : ''}" disabled style="font-weight:700;">
+          <input type="text" class="akt-r3" placeholder="Vəzifəsi" value="${data ? data.r3 : ''}" disabled style="color:#475569;">
+        </div>
+      </td>
+
+      <td style="text-align:center; white-space:nowrap;" class="no-print">
+        <button class="btn btn-success" onclick="printAktDoc(this)">📄 Çap</button>
+        <button class="btn btn-word" onclick="downloadAktDocx(this)">📝 Word</button>
+      </td>
+      <td style="text-align:center; white-space:nowrap;" class="no-print">
+        <button class="btn btn-edit" onclick="unlockRow(this)">✏️ Düzəlt</button>
+        <button class="btn btn-danger" onclick="removeAktRow(this)">✕ Sil</button>
+      </td>
     `;
+
     tbody.appendChild(tr);
+
     if (data) {
-      tr.querySelector('.akt-code').value = data.code || ''; tr.querySelector('.akt-name').value = data.name || '';
-      tr.querySelector('.akt-role').value = data.role || ''; tr.querySelector('.akt-store').value = data.store || '';
+      tr.querySelector('.akt-code').value = data.code || '';
+      tr.querySelector('.akt-name').value = data.name || '';
+      tr.querySelector('.akt-role').value = data.role || '';
+      tr.querySelector('.akt-store').value = data.store || '';
     }
+
     return tr;
   }
 
-  function handleEnterAkt(e, el) { if (e.key === 'Enter') { e.preventDefault(); const tr = el.closest('tr'); saveAktRow(tr, true); lockRowUI(tr); } }
+  function handleEnterAkt(e, el) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const tr = el.closest('tr');
+      saveAktRow(tr, true);
+      lockRowUI(tr);
+    }
+  }
 
-  function openAktModal(divEl) { const tr = divEl.closest('tr'); activeEditingAktTr = tr; document.getElementById('modalAktTextarea').value = tr.querySelector('.akt-text-hidden').value; document.getElementById('aktTextModal').style.display = 'flex'; }
-  function closeAktModal() { document.getElementById('aktTextModal').style.display = 'none'; activeEditingAktTr = null; }
+  function openAktModal(divEl) {
+    const tr = divEl.closest('tr');
+    activeEditingAktTr = tr;
+    const hiddenVal = tr.querySelector('.akt-text-hidden').value;
+    document.getElementById('modalAktTextarea').value = hiddenVal;
+    document.getElementById('aktTextModal').style.display = 'flex';
+  }
+
+  function closeAktModal() {
+    document.getElementById('aktTextModal').style.display = 'none';
+    activeEditingAktTr = null;
+  }
+
   function saveAktModalText() {
     if (!activeEditingAktTr) return;
     const val = document.getElementById('modalAktTextarea').value;
     activeEditingAktTr.querySelector('.akt-text-hidden').value = val;
-    const displayDiv = activeEditingAktTr.querySelector('.akt-text-display'); displayDiv.innerHTML = val ? val : '<span style="color:#94a3b8; font-style:italic;">Mətni yazmaq üçün klikləyin...</span>';
-    saveAktRow(displayDiv); closeAktModal();
+    
+    const displayDiv = activeEditingAktTr.querySelector('.akt-text-display');
+    displayDiv.innerHTML = val ? val : '<span style="color:#94a3b8; font-style:italic;">Mətni yazmaq üçün klikləyin...</span>';
+    
+    saveAktRow(displayDiv);
+    closeAktModal();
   }
 
   function saveAktRow(el, setLockStatus = null) {
-    const tr = el.closest ? el.closest('tr') : el; if (!tr) return;
-    const lockVal = (setLockStatus !== null) ? setLockStatus : (tr.querySelector('.akt-date')?.disabled || false);
+    const tr = el.closest ? el.closest('tr') : el;
+    if (!tr) return;
+
+    const isCurrentlyDisabled = tr.querySelector('.akt-date')?.disabled || false;
+    const lockVal = (setLockStatus !== null) ? setLockStatus : isCurrentlyDisabled;
+
     const rowData = {
-      date: tr.querySelector('.akt-date').value, code: tr.querySelector('.akt-code').value, name: tr.querySelector('.akt-name').value, role: tr.querySelector('.akt-role').value, store: tr.querySelector('.akt-store').value, aktText: tr.querySelector('.akt-text-hidden').value,
+      date: tr.querySelector('.akt-date').value,
+      code: tr.querySelector('.akt-code').value,
+      name: tr.querySelector('.akt-name').value,
+      role: tr.querySelector('.akt-role').value,
+      store: tr.querySelector('.akt-store').value,
+      aktText: tr.querySelector('.akt-text-hidden').value,
       c1: tr.querySelector('.akt-c1').value, r1: tr.querySelector('.akt-r1').value, n1: tr.querySelector('.akt-n1').value,
       c2: tr.querySelector('.akt-c2').value, r2: tr.querySelector('.akt-r2').value, n2: tr.querySelector('.akt-n2').value,
       c3: tr.querySelector('.akt-c3').value, r3: tr.querySelector('.akt-r3').value, n3: tr.querySelector('.akt-n3').value,
       isLocked: lockVal
     };
+
     const fbKey = tr.dataset.fbKey;
     if (fbKey) db.ref(`akt_rows/${fbKey}`).update(rowData);
-    else { const newRef = db.ref('akt_rows').push(); newRef.set(rowData); tr.dataset.fbKey = newRef.key; }
+    else {
+      const newRef = db.ref('akt_rows').push();
+      newRef.set(rowData);
+      tr.dataset.fbKey = newRef.key;
+    }
   }
 
   function lockRowUI(tr) {
     tr?.querySelectorAll('input, select, textarea').forEach(el => {
-      if(!el.classList.contains('r-name')&&!el.classList.contains('r-role')&&!el.classList.contains('r-store')&&!el.classList.contains('akt-name')&&!el.classList.contains('akt-role')&&!el.classList.contains('akt-store')&&!el.classList.contains('akt-r1')&&!el.classList.contains('akt-n1')&&!el.classList.contains('akt-r2')&&!el.classList.contains('akt-n2')&&!el.classList.contains('akt-r3')&&!el.classList.contains('akt-n3')) { el.disabled = true; }
+      if(!el.classList.contains('r-name')&&!el.classList.contains('r-role')&&!el.classList.contains('r-store')&&!el.classList.contains('akt-name')&&!el.classList.contains('akt-role')&&!el.classList.contains('akt-store')&&!el.classList.contains('akt-r1')&&!el.classList.contains('akt-n1')&&!el.classList.contains('akt-r2')&&!el.classList.contains('akt-n2')&&!el.classList.contains('akt-r3')&&!el.classList.contains('akt-n3')) {
+        el.disabled = true;
+      }
     });
   }
 
   function removeAktRow(btn) {
     if (prompt("Təhlükəsizlik kodunu daxil edin (1905):") !== SECURITY_CODE) return alert("Xətalı kod!");
-    const tr = btn.closest('tr'); const fbKey = tr?.dataset?.fbKey;
-    if (fbKey) db.ref(`akt_rows/${fbKey}`).remove(); else tr?.remove();
+    const tr = btn.closest('tr');
+    const fbKey = tr?.dataset?.fbKey;
+    if (fbKey) db.ref(`akt_rows/${fbKey}`).remove();
+    else tr?.remove();
   }
 
-  /* --- AD/SOYAD İLƏ BİRGƏ AXTARIŞ (YENİLƏNMİŞ DİNAMİKA) --- */
+  /* --- YENİ İ-KOD AXTARIŞ LOGİKASI (AKT) --- */
   function onEmpSelectAkt(input) {
-    const rawVal = input.value.trim();
-    const codePart = rawVal.split(' - ')[0].trim().toLowerCase(); // Əgər siyahıdan ad seçilibsə İ-kodu ayırır
-    const emp = normData.find(x => String(x['İ-kod']).toLowerCase() === codePart);
+    let val = String(input.value).trim().toLowerCase();
+    const emp = normData.find(x => {
+      const codeStr = String(x['İ-kod']).toLowerCase().trim();
+      return codeStr === val || codeStr === 'i-' + val || codeStr === 'i' + val;
+    });
+
     const tr = input.closest('tr');
     if (emp && tr) {
-      input.value = emp['İ-kod']; // Seçim edildikdən sonra xanada ancaq İ-kod qalır (cədvəl səliqəsi üçün)
       tr.querySelector('.akt-name').value = emp['Ad Soyad Ata adı'] || '';
       tr.querySelector('.akt-role').value = emp['Vəzifə'] || '';
       tr.querySelector('.akt-store').value = emp['Mağaza'] || '';
@@ -520,111 +907,517 @@
     }
   }
 
+  /* --- YENİ İ-KOD AXTARIŞ LOGİKASI (ŞAHİDLƏR ÜÇÜN) --- */
   function onWitnessSelectAkt(input, index) {
-    const rawVal = input.value.trim();
-    const codePart = rawVal.split(' - ')[0].trim().toLowerCase();
-    const emp = normData.find(x => String(x['İ-kod']).toLowerCase() === codePart);
+    let val = String(input.value).trim().toLowerCase();
+    const emp = normData.find(x => {
+      const codeStr = String(x['İ-kod']).toLowerCase().trim();
+      return codeStr === val || codeStr === 'i-' + val || codeStr === 'i' + val;
+    });
+
     const tr = input.closest('tr');
     if (emp && tr) {
-      input.value = emp['İ-kod'];
       tr.querySelector(`.akt-n${index}`).value = emp['Ad Soyad Ata adı'] || '';
       tr.querySelector(`.akt-r${index}`).value = emp['Vəzifə'] || '';
       saveAktRow(tr);
     }
   }
 
-  /* [Akt Sənəd Çap Funksiyaları burada dəyişməz saxlanılıb...] */
-  function getAktHTML(dataObj) { return `<div class="doc-wrapper-main"><div><div class="doc-title-center">Akt</div><div class="doc-body-text">“Baku Electronics” MMC – nin (bundan sonra “işəgötürən”) əməkdaşı, ${dataObj.role || '.....'} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}) ${dataObj.aktText || '.....'}</div><div class="doc-body-text" style="text-indent: 0; margin-top: 20px;">Biz aşağıda imza çəkənlər aktın doğruluğunu imzamızla təsdiq edirik.</div></div><table class="doc-sig-table-clean"><tr><td class="sig-col-role"><strong>${dataObj.r1 || ''}</strong></td><td class="sig-col-line"><div class="sig-line-bar">&nbsp;</div></td><td class="sig-col-name"><strong>${dataObj.n1 || ''}</strong></td></tr><tr><td class="sig-sub-label">Vəzifəsi</td><td class="sig-sub-label">İmza</td><td class="sig-sub-label">A.S.A</td></tr><tr><td class="sig-col-role" style="padding-top: 25px;"><strong>${dataObj.r2 || ''}</strong></td><td class="sig-col-line" style="padding-top: 25px;"><div class="sig-line-bar">&nbsp;</div></td><td class="sig-col-name" style="padding-top: 25px;"><strong>${dataObj.n2 || ''}</strong></td></tr><tr><td class="sig-sub-label">Vəzifəsi</td><td class="sig-sub-label">İmza</td><td class="sig-sub-label">A.S.A</td></tr><tr><td class="sig-col-role" style="padding-top: 25px;"><strong>${dataObj.r3 || ''}</strong></td><td class="sig-col-line" style="padding-top: 25px;"><div class="sig-line-bar">&nbsp;</div></td><td class="sig-col-name" style="padding-top: 25px;"><strong>${dataObj.n3 || ''}</strong></td></tr><tr><td class="sig-sub-label">Vəzifəsi</td><td class="sig-sub-label">İmza</td><td class="sig-sub-label">A.S.A</td></tr></table></div>`; }
-  function getAktWordHTML(dataObj) { return `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset="utf-8"><style>@page WordSection1 {size: 21cm 29.7cm; margin: 2.5cm 2.0cm 2.5cm 2.5cm;} div.WordSection1 { page: WordSection1; } body, p, td, div { font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; color: #000000 !important; line-height: 1.5;}</style></head><body><div class="WordSection1"><p align="center" style="text-align: center; font-size: 14pt; font-weight: bold; margin-top: 10pt; margin-bottom: 18pt;">Akt</p><p align="justify" style="text-align: justify; text-indent: 35pt; margin-bottom: 16pt;">“Baku Electronics” MMC – nin (bundan sonra “işəgötürən”) əməkdaşı, ${dataObj.role || '.....'} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}) ${dataObj.aktText || '.....'}</p><p align="left" style="text-align: left; text-indent: 0; margin-top: 18pt; margin-bottom: 45pt;">Biz aşağıda imza çəkənlər aktın doğruluğunu imzamızla təsdiq edirik.</p><table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;"><tr><td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.r1 || ''}</td><td width="24%" align="center" valign="bottom" style="border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td><td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.n1 || ''}</td></tr><tr><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">Vəzifəsi</td><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">İmza</td><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">A.S.A</td></tr><tr><td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.r2 || ''}</td><td width="24%" align="center" valign="bottom" style="border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td><td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.n2 || ''}</td></tr><tr><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">Vəzifəsi</td><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">İmza</td><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">A.S.A</td></tr><tr><td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.r3 || ''}</td><td width="24%" align="center" valign="bottom" style="border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td><td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.n3 || ''}</td></tr><tr><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt;">Vəzifəsi</td><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt;">İmza</td><td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt;">A.S.A</td></tr></table></div></body></html>`; }
-  function printAktDoc(btn) { document.body.classList.remove('print-table-mode'); document.body.classList.add('print-single-mode'); const tr = btn.closest('tr'); const dataObj = { code: tr.querySelector('.akt-code')?.value || '', name: tr.querySelector('.akt-name')?.value || '', role: tr.querySelector('.akt-role')?.value || '', aktText: tr.querySelector('.akt-text-hidden')?.value || '', r1: tr.querySelector('.akt-r1')?.value || '', n1: tr.querySelector('.akt-n1')?.value || '', r2: tr.querySelector('.akt-r2')?.value || '', n2: tr.querySelector('.akt-n2')?.value || '', r3: tr.querySelector('.akt-r3')?.value || '', n3: tr.querySelector('.akt-n3')?.value || '' }; if (!dataObj.code || !dataObj.name) return alert("Zəhmət olmasa işçi məlumatlarını doldurun!"); document.getElementById('printableDocument').innerHTML = getAktHTML(dataObj); setTimeout(() => { window.print(); }, 250); }
-  function downloadAktDocx(btn) { const tr = btn.closest('tr'); const dataObj = { code: tr.querySelector('.akt-code')?.value || '', name: tr.querySelector('.akt-name')?.value || '', role: tr.querySelector('.akt-role')?.value || '', aktText: tr.querySelector('.akt-text-hidden')?.value || '', r1: tr.querySelector('.akt-r1')?.value || '', n1: tr.querySelector('.akt-n1')?.value || '', r2: tr.querySelector('.akt-r2')?.value || '', n2: tr.querySelector('.akt-n2')?.value || '', r3: tr.querySelector('.akt-r3')?.value || '', n3: tr.querySelector('.akt-n3')?.value || '' }; if (!dataObj.code || !dataObj.name) return alert("Zəhmət olmasa işçi məlumatlarını doldurun!"); const converted = htmlDocx.asBlob(getAktWordHTML(dataObj), { orientation: 'portrait', margins: { top: 1440, right: 1134, bottom: 1440, left: 1440 } }); saveAs(converted, `Akt_${dataObj.code}_${dataObj.name.replace(/\s+/g, '_')}.docx`); }
+  function getAktHTML(dataObj) {
+    return `
+      <div class="doc-wrapper-main">
+        <div>
+          <div class="doc-title-center">Akt</div>
 
-  /* --- BAZA YÜKLƏMƏ --- */
-  function uploadRules(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); rulesData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" }); db.ref('databases/rulesData').set(rulesData); alert(`Qaydalar yükləndi! (${rulesData.length})`); }; reader.readAsArrayBuffer(file); }
-  function uploadRegions(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); const rawMatrix = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: "" }); regionsData = rawMatrix.map(row => ({ name: String(row[0] || '').trim(), role: row[1] ? String(row[1]).trim() : "Bölgə müdiri" })).filter(r => r.name && !r.name.toLowerCase().includes('ad soyad') && !r.name.toLowerCase().includes('a.s.a')); db.ref('databases/regionsData').set(regionsData); alert(`Rəhbərlər yükləndi! (${regionsData.length})`); }; reader.readAsArrayBuffer(file); }
-  function uploadNorm(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); const sheet = workbook.Sheets['List'] || workbook.Sheets[workbook.SheetNames[0]]; normData = XLSX.utils.sheet_to_json(sheet, { defval: "" }); db.ref('databases/normData').set(normData); alert(`İşçi siyahısı yükləndi! (${normData.length} işçi)`); }; reader.readAsArrayBuffer(file); }
+          <div class="doc-body-text">
+            “Baku Electronics” MMC – nin (bundan sonra “işəgötürən”) əməkdaşı, ${dataObj.role || '.....'} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}) ${dataObj.aktText || '.....'}
+          </div>
 
-  /* MƏLUMATLARIN BLACK/DROPDOWN-da TƏŞKİLİ (YENİLƏNMİŞ DİNAMİKA) */
-  function populateRuleDatalist() { const list = document.getElementById('ruleList'); list.innerHTML = ''; rulesData.forEach(rule => { const code = rule['№'] || rule['code'] || rule['Bənd'] || ''; if (code) { const opt = document.createElement('option'); opt.value = code; opt.textContent = rule['Davranış / Pozuntu Halı'] || rule['title'] || ''; list.appendChild(opt); } }); }
-  
+          <div class="doc-body-text" style="text-indent: 0; margin-top: 20px;">
+            Biz aşağıda imza çəkənlər aktın doğruluğunu imzamızla təsdiq edirik.
+          </div>
+        </div>
+
+        <table class="doc-sig-table-clean">
+          <tr>
+            <td class="sig-col-role"><strong>${dataObj.r1 || ''}</strong></td>
+            <td class="sig-col-line"><div class="sig-line-bar">&nbsp;</div></td>
+            <td class="sig-col-name"><strong>${dataObj.n1 || ''}</strong></td>
+          </tr>
+          <tr>
+            <td class="sig-sub-label">Vəzifəsi</td>
+            <td class="sig-sub-label">İmza</td>
+            <td class="sig-sub-label">A.S.A</td>
+          </tr>
+
+          <tr>
+            <td class="sig-col-role" style="padding-top: 25px;"><strong>${dataObj.r2 || ''}</strong></td>
+            <td class="sig-col-line" style="padding-top: 25px;"><div class="sig-line-bar">&nbsp;</div></td>
+            <td class="sig-col-name" style="padding-top: 25px;"><strong>${dataObj.n2 || ''}</strong></td>
+          </tr>
+          <tr>
+            <td class="sig-sub-label">Vəzifəsi</td>
+            <td class="sig-sub-label">İmza</td>
+            <td class="sig-sub-label">A.S.A</td>
+          </tr>
+
+          <tr>
+            <td class="sig-col-role" style="padding-top: 25px;"><strong>${dataObj.r3 || ''}</strong></td>
+            <td class="sig-col-line" style="padding-top: 25px;"><div class="sig-line-bar">&nbsp;</div></td>
+            <td class="sig-col-name" style="padding-top: 25px;"><strong>${dataObj.n3 || ''}</strong></td>
+          </tr>
+          <tr>
+            <td class="sig-sub-label">Vəzifəsi</td>
+            <td class="sig-sub-label">İmza</td>
+            <td class="sig-sub-label">A.S.A</td>
+          </tr>
+        </table>
+      </div>
+    `;
+  }
+
+  function getAktWordHTML(dataObj) {
+    return `
+      <!DOCTYPE html>
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          @page WordSection1 {
+            size: 21cm 29.7cm;
+            margin: 2.5cm 2.0cm 2.5cm 2.5cm;
+          }
+          div.WordSection1 { page: WordSection1; }
+          body, p, td, div {
+            font-family: "Times New Roman", Times, serif !important;
+            font-size: 12pt !important;
+            color: #000000 !important;
+            line-height: 1.5;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="WordSection1">
+          <p align="center" style="text-align: center; font-size: 14pt; font-weight: bold; margin-top: 10pt; margin-bottom: 18pt;">
+            Akt
+          </p>
+
+          <p align="justify" style="text-align: justify; text-indent: 35pt; margin-bottom: 16pt;">
+            “Baku Electronics” MMC – nin (bundan sonra “işəgötürən”) əməkdaşı, ${dataObj.role || '.....'} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}) ${dataObj.aktText || '.....'}
+          </p>
+
+          <p align="left" style="text-align: left; text-indent: 0; margin-top: 18pt; margin-bottom: 45pt;">
+            Biz aşağıda imza çəkənlər aktın doğruluğunu imzamızla təsdiq edirik.
+          </p>
+
+          <table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.r1 || ''}</td>
+              <td width="24%" align="center" valign="bottom" style="border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td>
+              <td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.n1 || ''}</td>
+            </tr>
+            <tr>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">Vəzifəsi</td>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">İmza</td>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">A.S.A</td>
+            </tr>
+
+            <tr>
+              <td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.r2 || ''}</td>
+              <td width="24%" align="center" valign="bottom" style="border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td>
+              <td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.n2 || ''}</td>
+            </tr>
+            <tr>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">Vəzifəsi</td>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">İmza</td>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt; padding-bottom: 22pt;">A.S.A</td>
+            </tr>
+
+            <tr>
+              <td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.r3 || ''}</td>
+              <td width="24%" align="center" valign="bottom" style="border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td>
+              <td width="38%" align="center" valign="bottom" style="text-align: center; font-weight: bold; padding-bottom: 2pt;">${dataObj.n3 || ''}</td>
+            </tr>
+            <tr>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt;">Vəzifəsi</td>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt;">İmza</td>
+              <td align="center" valign="top" style="text-align: center; font-size: 10pt; padding-top: 2pt;">A.S.A</td>
+            </tr>
+          </table>
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
+  function printAktDoc(btn) {
+    document.body.classList.remove('print-table-mode');
+    document.body.classList.add('print-single-mode');
+
+    const tr = btn.closest('tr');
+    const code = tr.querySelector('.akt-code')?.value || '';
+    const name = tr.querySelector('.akt-name')?.value || '';
+    const role = tr.querySelector('.akt-role')?.value || '';
+    const aktText = tr.querySelector('.akt-text-hidden')?.value || '';
+    const r1 = tr.querySelector('.akt-r1')?.value || ''; const n1 = tr.querySelector('.akt-n1')?.value || '';
+    const r2 = tr.querySelector('.akt-r2')?.value || ''; const n2 = tr.querySelector('.akt-n2')?.value || '';
+    const r3 = tr.querySelector('.akt-r3')?.value || ''; const n3 = tr.querySelector('.akt-n3')?.value || '';
+
+    if (!code || !name) return alert("Zəhmət olmasa işçi məlumatlarını doldurun!");
+
+    const dataObj = { code, name, role, aktText, r1, n1, r2, n2, r3, n3 };
+    const printDocEl = document.getElementById('printableDocument');
+    printDocEl.innerHTML = getAktHTML(dataObj);
+
+    setTimeout(() => {
+      window.print();
+    }, 250);
+  }
+
+  function downloadAktDocx(btn) {
+    const tr = btn.closest('tr');
+    const code = tr.querySelector('.akt-code')?.value || '';
+    const name = tr.querySelector('.akt-name')?.value || '';
+    const role = tr.querySelector('.akt-role')?.value || '';
+    const aktText = tr.querySelector('.akt-text-hidden')?.value || '';
+    const r1 = tr.querySelector('.akt-r1')?.value || ''; const n1 = tr.querySelector('.akt-n1')?.value || '';
+    const r2 = tr.querySelector('.akt-r2')?.value || ''; const n2 = tr.querySelector('.akt-n2')?.value || '';
+    const r3 = tr.querySelector('.akt-r3')?.value || ''; const n3 = tr.querySelector('.akt-n3')?.value || '';
+
+    if (!code || !name) return alert("Zəhmət olmasa işçi məlumatlarını doldurun!");
+
+    const dataObj = { code, name, role, aktText, r1, n1, r2, n2, r3, n3 };
+    const htmlContent = getAktWordHTML(dataObj);
+
+    const converted = htmlDocx.asBlob(htmlContent, {
+      orientation: 'portrait',
+      margins: { top: 1440, right: 1134, bottom: 1440, left: 1440 }
+    });
+    saveAs(converted, `Akt_${code}_${name.replace(/\s+/g, '_')}.docx`);
+  }
+
+  /* ------------------- TƏQDİMAT PORTALI FUNKSİYALARI ------------------- */
+  function uploadRules(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      rulesData = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: "" });
+      db.ref('databases/rulesData').set(rulesData);
+      alert(`Davranış qaydaları yükləndi! (${rulesData.length} qayda)`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function uploadRegions(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const rawMatrix = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1, defval: "" });
+      
+      regionsData = rawMatrix
+        .map(row => ({
+          name: String(row[0] || '').trim(),
+          role: row[1] ? String(row[1]).trim() : "Bölgə müdiri"
+        }))
+        .filter(r => {
+          if (!r.name) return false;
+          const lowerName = r.name.toLowerCase();
+          const lowerRole = r.role.toLowerCase();
+          // Başlıq sətrini avtomatik çıxarırıq
+          if (lowerName.includes('ad soyad') || lowerName === 'a.s.a' || lowerRole.includes('vəzifə')) return false;
+          return true;
+        });
+
+      db.ref('databases/regionsData').set(regionsData);
+      alert(`Bölgə / Şöbə rəhbərləri yükləndi! (${regionsData.length} nəfər)`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  /* --- YENİ NORM / İŞÇİ BAZASI YÜKLƏMƏ MƏNTİQİ --- */
+  function uploadNorm(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheet = workbook.Sheets['List'] || workbook.Sheets[workbook.SheetNames[0]];
+      let rawData = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+      
+      // Sütun adlarını avtomatik analiz edib standartlaşdırmaq
+      normData = rawData.map(row => {
+        let newRow = {};
+        for (let key in row) {
+          let cleanKey = key.trim().toLowerCase();
+          if (cleanKey.includes('kod') || cleanKey === 'i-kod') newRow['İ-kod'] = row[key];
+          else if (cleanKey.includes('ad') && cleanKey.includes('soyad')) newRow['Ad Soyad Ata adı'] = row[key];
+          else if (cleanKey.includes('vəzifə') || cleanKey.includes('vezife')) newRow['Vəzifə'] = row[key];
+          else if (cleanKey.includes('mağaza') || cleanKey.includes('magaza') || cleanKey.includes('filial') || cleanKey.includes('bölmə') || cleanKey.includes('struktur')) newRow['Mağaza'] = row[key];
+          else newRow[key] = row[key];
+        }
+        
+        // Əgər yuxarıdakı axtarış tapmadısa, ehtiyat olaraq birbaşa yoxla
+        if (!newRow['İ-kod']) newRow['İ-kod'] = row['İ-kod'] || row['İ kod'] || row['Kod'] || row['PIN'] || '';
+        if (!newRow['Ad Soyad Ata adı']) newRow['Ad Soyad Ata adı'] = row['Ad Soyad Ata adı'] || row['Ad Soyad'] || row['İşçinin adı'] || '';
+        if (!newRow['Vəzifə']) newRow['Vəzifə'] = row['Vəzifə'] || row['Vəzifəsi'] || '';
+        if (!newRow['Mağaza']) newRow['Mağaza'] = row['Mağaza'] || row['Filial'] || row['Struktur'] || '';
+        
+        return newRow;
+      }).filter(r => r['İ-kod'] !== ''); 
+      
+      db.ref('databases/normData').set(normData);
+      alert(`İşçi siyahısı uğurla yeniləndi! (${normData.length} işçi tapıldı)`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function populateRuleDatalist() {
+    const list = document.getElementById('ruleList'); list.innerHTML = '';
+    rulesData.forEach(rule => {
+      const code = rule['№'] || rule['code'] || rule['Bənd'] || '';
+      if (code) {
+        const opt = document.createElement('option'); opt.value = code; opt.textContent = rule['Davranış / Pozuntu Halı'] || rule['title'] || '';
+        list.appendChild(opt);
+      }
+    });
+  }
+
   function populateEmployeeDatalist() {
     const list = document.getElementById('empList'); list.innerHTML = '';
     normData.forEach(emp => {
-      if (emp['İ-kod'] && emp['Ad Soyad Ata adı']) {
-        const opt = document.createElement('option');
-        // Bu sətir sayəsində inputa həm ad, həm də İ-kod daxil edərək axtarmaq mümkündür
-        opt.value = `${emp['İ-kod']} - ${emp['Ad Soyad Ata adı']}`; 
-        opt.textContent = `${emp['Vəzifə']} | ${emp['Mağaza'] || ''}`;
+      if (emp['İ-kod']) {
+        const opt = document.createElement('option'); opt.value = emp['İ-kod']; opt.textContent = `${emp['Ad Soyad Ata adı']} (${emp['Mağaza'] || ''})`;
         list.appendChild(opt);
       }
     });
   }
 
   function triggerLogoUpload() { document.getElementById('logoFileInput').click(); }
-  function uploadLogoFile(input) { const file = input.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = function(e) { db.ref('databases/appLogo').set(e.target.result); }; reader.readAsDataURL(file); }
-  function updateStatusBadge(id, isLoaded, text) { const badge = document.getElementById(id); badge.className = isLoaded ? 'badge-sm badge-ready' : 'badge-sm badge-wait'; badge.innerText = text; }
+  function uploadLogoFile(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) { db.ref('databases/appLogo').set(e.target.result); };
+    reader.readAsDataURL(file);
+  }
 
-  /* BAZA SIFIRLANMASININ TƏHLÜKƏSİZ VERSİYASI */
+  function updateStatusBadge(id, isLoaded, text) {
+    const badge = document.getElementById(id);
+    badge.className = isLoaded ? 'badge-sm badge-ready' : 'badge-sm badge-wait';
+    badge.innerText = text;
+  }
+
   function resetAllDatabases() {
     if (prompt("Təhlükəsizlik kodunu daxil edin (1905):") !== SECURITY_CODE) return alert("Xətalı kod!");
-    if (confirm("DİQQƏT: Yalnız cədvəldə daxil edilmiş məlumatlar (Təqdimat və Akt) silinəcək. Davam edilsin?")) { 
-       db.ref('taqdimat_rows').remove();
-       db.ref('akt_rows').remove();
-       alert("Cədvəllər uğurla sıfırlandı!");
+    if (confirm("Bütün bulud bazasını silmək istəyirsiniz?")) db.ref().remove();
+  }
+
+  function updateManagerDropdowns() {
+    document.querySelectorAll('.r-manager').forEach(select => {
+      const currentVal = select.value; select.innerHTML = '';
+      if (regionsData.length > 0) {
+        regionsData.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item.name;
+          const shortName = item.name.split(' ').slice(0, 2).join(' ');
+          opt.textContent = `${shortName} (${item.role})`;
+          select.appendChild(opt);
+        });
+      } else {
+        select.innerHTML = `
+          <option value="Ruslan Qarayev Nazim oğlu">Ruslan Qarayev (Bölgə müdiri)</option>
+          <option value="Elçin Əmirli Məbud oğlu">Elçin Əmirli (Bölgə müdiri)</option>
+          <option value="Əli Bayramov Sahid oğlu">Əli Bayramov (Bölgə müdiri)</option>
+          <option value="Said Rəcəbov">Said Rəcəbov (Şöbə müdiri)</option>
+        `;
+      }
+      if (currentVal) {
+        // Əgər köhnə qeyddə ad dəqiq uyğun gəlmirsə (məsələn ata adı fərqlidirsə), ilk 2 sözə görə tapırıq
+        const exactMatch = Array.from(select.options).find(o => o.value === currentVal);
+        if (exactMatch) {
+          select.value = currentVal;
+        } else {
+          const prefix = currentVal.split(' ').slice(0, 2).join(' ').toLowerCase();
+          const partialMatch = Array.from(select.options).find(o => o.value.toLowerCase().startsWith(prefix));
+          if (partialMatch) select.value = partialMatch.value;
+        }
+      }
+    });
+  }
+
+  /* RƏHBƏRİN VƏZİFƏSİNİ VƏ İMZA ETİKETİNİ EXCEL BAZASINDAN TAPMAQ */
+  function getManagerMeta(managerName) {
+    const cleanTarget = (managerName || '').trim().toLowerCase();
+    const targetPrefix = cleanTarget.split(/\s+/).slice(0, 2).join(' ');
+
+    let foundRole = "";
+    if (regionsData && regionsData.length > 0) {
+      const found = regionsData.find(r => {
+        const rName = (r.name || '').trim().toLowerCase();
+        return rName === cleanTarget || (targetPrefix && rName.startsWith(targetPrefix));
+      });
+      if (found && found.role) {
+        foundRole = found.role.trim();
+      }
+    }
+
+    // Fallback: əgər Excel hələ yüklənməyibsə və ya tapılmayıbsa
+    if (!foundRole) {
+      if (cleanTarget.includes('said rəcəbov') || cleanTarget.includes('səid rəcəbov')) {
+        foundRole = "Şöbə müdiri";
+      } else {
+        foundRole = "Bölgə müdiri";
+      }
+    }
+
+    // Vəzifəyə uyğun başlıq və imza sətri formalaşdırılır
+    const isSobeMudiri = foundRole.toLowerCase().includes('şöbə');
+    const managerTitle = isSobeMudiri
+      ? foundRole
+      : `Pərakəndə Satış şöbəsi ${foundRole}`;
+
+    const cleanRoleForSig = foundRole.charAt(0).toUpperCase() + foundRole.slice(1);
+    const managerSigLabel = `${cleanRoleForSig}nin imzası:`;
+
+    return {
+      role: foundRole,
+      managerTitle: managerTitle,
+      managerSigLabel: managerSigLabel
+    };
+  }
+
+  function addNewRowAndFocus() {
+    const newTr = renderRowUI(null, null);
+    if (newTr) {
+      newTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { newTr.querySelector('.r-date')?.focus(); }, 200);
     }
   }
 
-  function updateManagerDropdowns() { document.querySelectorAll('.r-manager').forEach(select => { const currentVal = select.value; select.innerHTML = ''; if (regionsData.length > 0) { regionsData.forEach(item => { const opt = document.createElement('option'); opt.value = item.name; opt.textContent = `${item.name.split(' ').slice(0, 2).join(' ')} (${item.role})`; select.appendChild(opt); }); } else { select.innerHTML = `<option value="Ruslan Qarayev Nazim oğlu">Ruslan Qarayev (Bölgə müdiri)</option><option value="Elçin Əmirli Məbud oğlu">Elçin Əmirli (Bölgə müdiri)</option><option value="Əli Bayramov Sahid oğlu">Əli Bayramov (Bölgə müdiri)</option><option value="Said Rəcəbov">Said Rəcəbov (Şöbə müdiri)</option>`; } if (currentVal) { const exactMatch = Array.from(select.options).find(o => o.value === currentVal); if (exactMatch) { select.value = currentVal; } else { const partialMatch = Array.from(select.options).find(o => o.value.toLowerCase().startsWith(currentVal.split(' ').slice(0, 2).join(' ').toLowerCase())); if (partialMatch) select.value = partialMatch.value; } } }); }
-  function getManagerMeta(managerName) { const cleanTarget = (managerName || '').trim().toLowerCase(); const targetPrefix = cleanTarget.split(/\s+/).slice(0, 2).join(' '); let foundRole = ""; if (regionsData && regionsData.length > 0) { const found = regionsData.find(r => { const rName = (r.name || '').trim().toLowerCase(); return rName === cleanTarget || (targetPrefix && rName.startsWith(targetPrefix)); }); if (found && found.role) { foundRole = found.role.trim(); } } if (!foundRole) { if (cleanTarget.includes('said rəcəbov') || cleanTarget.includes('səid rəcəbov')) { foundRole = "Şöbə müdiri"; } else { foundRole = "Bölgə müdiri"; } } const isSobeMudiri = foundRole.toLowerCase().includes('şöbə'); const managerTitle = isSobeMudiri ? foundRole : `Pərakəndə Satış şöbəsi ${foundRole}`; return { role: foundRole, managerTitle: managerTitle, managerSigLabel: `${foundRole.charAt(0).toUpperCase() + foundRole.slice(1)}nin imzası:` }; }
-
-  /* TƏQDİMAT PORTALI */
-  function addNewRowAndFocus() { const newTr = renderRowUI(null, null); if (newTr) { newTr.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => { newTr.querySelector('.r-date')?.focus(); }, 200); } }
   function addNewRowUI() { return renderRowUI(null, null); }
+
   function renderRowUI(data = null, firebaseKey = null) {
-    rowCounter++; const tbody = document.getElementById('tableBody'); const tr = document.createElement('tr'); tr.id = `row_${rowCounter}`; if (firebaseKey) tr.dataset.fbKey = firebaseKey;
-    const todayStr = new Date().toISOString().split('T')[0]; const isLocked = (data && data.isLocked === true) ? true : false; const disabledAttr = isLocked ? 'disabled' : '';
+    rowCounter++;
+    const tbody = document.getElementById('tableBody');
+    const tr = document.createElement('tr');
+    tr.id = `row_${rowCounter}`; if (firebaseKey) tr.dataset.fbKey = firebaseKey;
+    const todayStr = new Date().toISOString().split('T')[0];
+    const isLocked = (data && data.isLocked === true) ? true : false;
+    const disabledAttr = isLocked ? 'disabled' : '';
 
     tr.innerHTML = `
       <td class="row-index">${tbody.children.length + 1}</td>
       <td><input type="date" class="r-date" value="${data ? data.date : todayStr}" ${disabledAttr} onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"></td>
       <td><select class="r-manager" ${disabledAttr} onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"></select></td>
-      <td><input type="text" class="r-code" list="empList" placeholder="İ-kod / Ad axtar" ${disabledAttr} oninput="onEmpSelect(this);" onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"></td>
+      <td><input type="text" class="r-code" list="empList" placeholder="İ-kod" ${disabledAttr} oninput="onEmpSelect(this);" onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"></td>
       <td><textarea class="cell-textarea r-name" disabled></textarea></td>
       <td><textarea class="cell-textarea r-role" disabled></textarea></td>
       <td><input type="text" class="r-store" disabled placeholder="Mağaza"></td>
       <td><input type="text" class="r-rule-id" list="ruleList" placeholder="Bənd №" ${disabledAttr} oninput="onRuleSelect(this);" onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"></td>
       <td><textarea class="cell-textarea r-rule-desc" ${disabledAttr} onchange="onCellDataChange(this)"></textarea></td>
-      <td><select class="r-penalty" ${disabledAttr} onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"><option value="">-- Seçin --</option><option value="Yazılı xəbərdarlıq">Yazılı xəbərdarlıq</option><option value="Töhmət">Töhmət</option><option value="Şiddətli töhmət">Şiddətli töhmət</option><option value="Xitam">Xitam</option></select></td>
-      <td><div class="deduction-box"><select class="deduction-type r-deduction-type" ${disabledAttr} onchange="onCellDataChange(this)"><option value="%">%</option><option value="₼">₼</option></select><input type="number" class="r-deduction-val" placeholder="Məbləğ" ${disabledAttr} onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)"></div></td>
-      <td style="text-align:center; white-space:nowrap;" class="no-print"><button class="btn btn-success" onclick="printDoc(this)">📄 Çap</button><button class="btn btn-word" onclick="downloadDocx(this)">📝 Word</button></td>
-      <td style="text-align:center; white-space:nowrap;" class="no-print"><button class="btn btn-edit" onclick="unlockRow(this)">✏️ Düzəlt</button><button class="btn btn-danger" onclick="removeRow(this)">✕ Sil</button></td>
+      <td>
+        <select class="r-penalty" ${disabledAttr} onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)">
+          <option value="">-- Seçin --</option>
+          <option value="Yazılı xəbərdarlıq">Yazılı xəbərdarlıq</option>
+          <option value="Töhmət">Töhmət</option>
+          <option value="Şiddətli töhmət">Şiddətli töhmət</option>
+          <option value="Xitam">Xitam</option>
+        </select>
+      </td>
+      <td>
+        <div class="deduction-box">
+          <select class="deduction-type r-deduction-type" ${disabledAttr} onchange="onCellDataChange(this)"><option value="%">%</option><option value="₼">₼</option></select>
+          <input type="number" class="r-deduction-val" placeholder="Məbləğ" ${disabledAttr} onchange="onCellDataChange(this)" onkeydown="handleEnter(event, this)">
+        </div>
+      </td>
+      <td style="text-align:center; white-space:nowrap;" class="no-print">
+        <button class="btn btn-success" onclick="printDoc(this)">📄 Çap</button>
+        <button class="btn btn-word" onclick="downloadDocx(this)">📝 Word</button>
+      </td>
+      <td style="text-align:center; white-space:nowrap;" class="no-print">
+        <button class="btn btn-edit" onclick="unlockRow(this)">✏️ Düzəlt</button>
+        <button class="btn btn-danger" onclick="removeRow(this)">✕ Sil</button>
+      </td>
     `;
-    tbody.appendChild(tr); updateManagerDropdowns();
+
+    tbody.appendChild(tr);
+    updateManagerDropdowns();
+
     if (data) {
-      const sel = tr.querySelector('.r-manager'); const targetMgr = data.manager || 'Ruslan Qarayev Nazim oğlu'; const exactMatch = Array.from(sel.options).find(o => o.value === targetMgr); if (exactMatch) { sel.value = targetMgr; } else { const partialMatch = Array.from(sel.options).find(o => o.value.toLowerCase().startsWith(targetMgr.split(' ').slice(0, 2).join(' ').toLowerCase())); if (partialMatch) sel.value = partialMatch.value; }
-      tr.querySelector('.r-code').value = data.code || ''; tr.querySelector('.r-name').value = data.name || ''; tr.querySelector('.r-role').value = data.role || ''; tr.querySelector('.r-store').value = data.store || ''; tr.querySelector('.r-rule-id').value = data.ruleId || ''; tr.querySelector('.r-rule-desc').value = data.ruleDesc || ''; tr.querySelector('.r-penalty').value = data.penalty || ''; tr.querySelector('.r-deduction-type').value = data.deductionType || '%'; tr.querySelector('.r-deduction-val').value = data.deductionVal || '';
+      const sel = tr.querySelector('.r-manager');
+      const targetMgr = data.manager || 'Ruslan Qarayev Nazim oğlu';
+      const exactMatch = Array.from(sel.options).find(o => o.value === targetMgr);
+      if (exactMatch) {
+        sel.value = targetMgr;
+      } else {
+        const prefix = targetMgr.split(' ').slice(0, 2).join(' ').toLowerCase();
+        const partialMatch = Array.from(sel.options).find(o => o.value.toLowerCase().startsWith(prefix));
+        if (partialMatch) sel.value = partialMatch.value;
+      }
+
+      tr.querySelector('.r-code').value = data.code || '';
+      tr.querySelector('.r-name').value = data.name || '';
+      tr.querySelector('.r-role').value = data.role || '';
+      tr.querySelector('.r-store').value = data.store || '';
+      tr.querySelector('.r-rule-id').value = data.ruleId || '';
+      tr.querySelector('.r-rule-desc').value = data.ruleDesc || '';
+      tr.querySelector('.r-penalty').value = data.penalty || '';
+      tr.querySelector('.r-deduction-type').value = data.deductionType || '%';
+      tr.querySelector('.r-deduction-val').value = data.deductionVal || '';
     }
     return tr;
   }
 
   function onCellDataChange(el) { saveSingleRowToFirebase(el.closest('tr')); }
-  function handleEnter(e, el) { if (e.key === 'Enter') { e.preventDefault(); const tr = el.closest('tr'); saveSingleRowToFirebase(tr, true); lockRowUI(tr); } }
-  function unlockRow(btn) {
-    const tr = btn.closest('tr'); const isCurrentlyDisabled = tr.querySelector('input:not([disabled])') === null;
-    if (isCurrentlyDisabled) { if(prompt("Təhlükəsizlik kodunu daxil edin (1905):") !== SECURITY_CODE) return alert("Xətalı kod!"); }
-    tr.querySelectorAll('input, select, textarea').forEach(el => { if(!el.classList.contains('r-name')&&!el.classList.contains('r-role')&&!el.classList.contains('r-store')&&!el.classList.contains('akt-name')&&!el.classList.contains('akt-role')&&!el.classList.contains('akt-store')&&!el.classList.contains('akt-r1')&&!el.classList.contains('akt-n1')&&!el.classList.contains('akt-r2')&&!el.classList.contains('akt-n2')&&!el.classList.contains('akt-r3')&&!el.classList.contains('akt-n3')) { el.disabled = false; } });
-    if (tr.id.startsWith('akt_row_')) saveAktRow(tr, false); else saveSingleRowToFirebase(tr, false);
+  
+  function handleEnter(e, el) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const tr = el.closest('tr');
+      saveSingleRowToFirebase(tr, true);
+      lockRowUI(tr);
+    }
   }
-  function removeRow(btn) { if(prompt("Təhlükəsizlik kodunu daxil edin (1905):") !== SECURITY_CODE) return alert("Xətalı kod!"); const tr = btn.closest('tr'); const fbKey = tr?.dataset?.fbKey; if(fbKey) db.ref(`taqdimat_rows/${fbKey}`).remove(); else tr?.remove(); }
 
-  /* YENİ AD VƏ İ-KOD İLƏ AXTARIŞ (TƏQDİMAT) */
+  function unlockRow(btn) {
+    const tr = btn.closest('tr');
+    const isCurrentlyDisabled = tr.querySelector('input:not([disabled])') === null;
+    
+    if (isCurrentlyDisabled) {
+      if(prompt("Təhlükəsizlik kodunu daxil edin (1905):") !== SECURITY_CODE) return alert("Xətalı kod!");
+    }
+
+    tr.querySelectorAll('input, select, textarea').forEach(el => {
+      if(!el.classList.contains('r-name')&&!el.classList.contains('r-role')&&!el.classList.contains('r-store')&&!el.classList.contains('akt-name')&&!el.classList.contains('akt-role')&&!el.classList.contains('akt-store')&&!el.classList.contains('akt-r1')&&!el.classList.contains('akt-n1')&&!el.classList.contains('akt-r2')&&!el.classList.contains('akt-n2')&&!el.classList.contains('akt-r3')&&!el.classList.contains('akt-n3')) {
+        el.disabled = false;
+      }
+    });
+
+    if (tr.id.startsWith('akt_row_')) saveAktRow(tr, false);
+    else saveSingleRowToFirebase(tr, false);
+  }
+
+  function removeRow(btn) {
+    if(prompt("Təhlükəsizlik kodunu daxil edin (1905):") !== SECURITY_CODE) return alert("Xətalı kod!");
+    const tr = btn.closest('tr');
+    const fbKey = tr?.dataset?.fbKey;
+    if(fbKey) db.ref(`taqdimat_rows/${fbKey}`).remove();
+    else tr?.remove();
+  }
+
+  /* --- YENİ İ-KOD AXTARIŞ LOGİKASI (TƏQDİMAT) --- */
   function onEmpSelect(input) {
-    const rawVal = input.value.trim();
-    const codePart = rawVal.split(' - ')[0].trim().toLowerCase(); 
-    const emp = normData.find(x => String(x['İ-kod']).toLowerCase() === codePart);
+    let val = String(input.value).trim().toLowerCase();
+    const emp = normData.find(x => {
+      const codeStr = String(x['İ-kod']).toLowerCase().trim();
+      return codeStr === val || codeStr === 'i-' + val || codeStr === 'i' + val;
+    });
+
     const tr = input.closest('tr');
     if (emp && tr) {
-      input.value = emp['İ-kod']; 
       tr.querySelector('.r-name').value = emp['Ad Soyad Ata adı'] || '';
       tr.querySelector('.r-role').value = emp['Vəzifə'] || '';
       tr.querySelector('.r-store').value = emp['Mağaza'] || '';
@@ -632,81 +1425,461 @@
     }
   }
 
-  function onRuleSelect(input) { const val = input.value.trim().toLowerCase(); const rule = rulesData.find(x => String(x['№']||x['code']||x['Bənd']||'').toLowerCase() === val); const tr = input.closest('tr'); if (rule && tr) { tr.querySelector('.r-rule-desc').value = (rule['Davranış / Pozuntu Halı'] || rule['title'] || '') + ' ' + (rule['Açıqlama / Təfərrüat'] || rule['desc'] || ''); saveSingleRowToFirebase(tr); } }
+  function onRuleSelect(input) {
+    const val = input.value.trim().toLowerCase();
+    const rule = rulesData.find(x => String(x['№']||x['code']||x['Bənd']||'').toLowerCase() === val);
+    const tr = input.closest('tr');
+    if (rule && tr) {
+      tr.querySelector('.r-rule-desc').value = (rule['Davranış / Pozuntu Halı'] || rule['title'] || '') + ' ' + (rule['Açıqlama / Təfərrüat'] || rule['desc'] || '');
+      saveSingleRowToFirebase(tr);
+    }
+  }
 
   function saveSingleRowToFirebase(tr, setLockStatus = null) {
     if (!tr) return;
-    const lockVal = (setLockStatus !== null) ? setLockStatus : (tr.querySelector('.r-date')?.disabled || false);
-    const managerVal = tr.querySelector('.r-manager').value; const mgrMeta = getManagerMeta(managerVal);
-    const rowData = { date: tr.querySelector('.r-date').value, manager: managerVal, managerRole: mgrMeta.role, code: tr.querySelector('.r-code').value, name: tr.querySelector('.r-name').value, role: tr.querySelector('.r-role').value, store: tr.querySelector('.r-store').value, ruleId: tr.querySelector('.r-rule-id').value, ruleDesc: tr.querySelector('.r-rule-desc').value, penalty: tr.querySelector('.r-penalty').value, deductionType: tr.querySelector('.r-deduction-type').value, deductionVal: tr.querySelector('.r-deduction-val').value, isLocked: lockVal };
-    const fbKey = tr.dataset.fbKey; if (fbKey) db.ref(`taqdimat_rows/${fbKey}`).update(rowData); else { const newRef = db.ref('taqdimat_rows').push(); newRef.set(rowData); tr.dataset.fbKey = newRef.key; }
+
+    const isCurrentlyDisabled = tr.querySelector('.r-date')?.disabled || false;
+    const lockVal = (setLockStatus !== null) ? setLockStatus : isCurrentlyDisabled;
+    const managerVal = tr.querySelector('.r-manager').value;
+    const mgrMeta = getManagerMeta(managerVal);
+
+    const rowData = {
+      date: tr.querySelector('.r-date').value,
+      manager: managerVal,
+      managerRole: mgrMeta.role,
+      code: tr.querySelector('.r-code').value,
+      name: tr.querySelector('.r-name').value,
+      role: tr.querySelector('.r-role').value,
+      store: tr.querySelector('.r-store').value,
+      ruleId: tr.querySelector('.r-rule-id').value,
+      ruleDesc: tr.querySelector('.r-rule-desc').value,
+      penalty: tr.querySelector('.r-penalty').value,
+      deductionType: tr.querySelector('.r-deduction-type').value,
+      deductionVal: tr.querySelector('.r-deduction-val').value,
+      isLocked: lockVal
+    };
+
+    const fbKey = tr.dataset.fbKey;
+    if (fbKey) db.ref(`taqdimat_rows/${fbKey}`).update(rowData);
+    else { const newRef = db.ref('taqdimat_rows').push(); newRef.set(rowData); tr.dataset.fbKey = newRef.key; }
   }
 
   function filterTable() {
-    const textVal = document.getElementById('filterText').value.toLowerCase().trim(); const startDate = document.getElementById('filterStartDate').value; const endDate = document.getElementById('filterEndDate').value;
+    const textVal = document.getElementById('filterText').value.toLowerCase().trim();
+    const startDate = document.getElementById('filterStartDate').value;
+    const endDate = document.getElementById('filterEndDate').value;
+
     const selector = activeMainPage === 'akt' ? '#aktTableBody tr' : '#tableBody tr';
     document.querySelectorAll(selector).forEach(row => {
       const rowDate = row.querySelector(activeMainPage === 'akt' ? '.akt-date' : '.r-date')?.value || '';
       const rowCode = row.querySelector(activeMainPage === 'akt' ? '.akt-code' : '.r-code')?.value.toLowerCase() || '';
       const rowName = row.querySelector(activeMainPage === 'akt' ? '.akt-name' : '.r-name')?.value.toLowerCase() || '';
       const rowStore = row.querySelector(activeMainPage === 'akt' ? '.akt-store' : '.r-store')?.value.toLowerCase() || '';
+
       const matchesText = !textVal || rowCode.includes(textVal) || rowName.includes(textVal) || rowStore.includes(textVal);
-      let matchesDate = true; if (startDate && rowDate < startDate) matchesDate = false; if (endDate && rowDate > endDate) matchesDate = false;
+      let matchesDate = true;
+      if (startDate && rowDate < startDate) matchesDate = false;
+      if (endDate && rowDate > endDate) matchesDate = false;
+
       row.style.display = (matchesText && matchesDate) ? '' : 'none';
     });
   }
 
-  function resetFilters() { document.getElementById('filterText').value = ''; document.getElementById('filterStartDate').value = ''; document.getElementById('filterEndDate').value = ''; filterTable(); }
-  function printWholeTable() { document.body.classList.remove('print-single-mode'); document.body.classList.add('print-table-mode'); setTimeout(() => { window.print(); }, 150); }
-  function extractTaqdimatDocData(tr) { const manager = tr.querySelector('.r-manager')?.value || ''; const mgrMeta = getManagerMeta(manager); const rowDate = tr.querySelector('.r-date')?.value || ''; return { manager, managerTitle: mgrMeta.managerTitle, managerSigLabel: mgrMeta.managerSigLabel, code: tr.querySelector('.r-code')?.value || '', name: tr.querySelector('.r-name')?.value || '', role: tr.querySelector('.r-role')?.value || '', store: (tr.querySelector('.r-store')?.value || '...').replace(/\s*mağazası\s*/gi, '').trim(), ruleId: tr.querySelector('.r-rule-id')?.value || '', ruleDesc: tr.querySelector('.r-rule-desc')?.value || '', penalty: tr.querySelector('.r-penalty')?.value || '', dateStr: rowDate ? `${rowDate.split('-')[2]}.${rowDate.split('-')[1]}.${rowDate.split('-')[0]}` : "" }; }
-  
-  function getDocHTML(dataObj) { return `<div class="doc-wrapper-main"><div><div style="margin-left: 50%; text-align: left; font-size: 12pt; line-height: 1.4; margin-bottom: 35px;">“Baku Electronics” MMC-nin <br>Direktoru SAEID NAKHJAVANI-yə <br>Pərakəndə Satış Departamenti<br>${dataObj.managerTitle} <br>${dataObj.manager} tərəfindən</div><div class="doc-title-center">TƏQDİMAT</div><div class="doc-body-text">Cəmiyyətin Pərakəndə Satış şöbəsinin ${dataObj.store} mağazasında, ${dataObj.role} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}), davranış qaydalarının ${dataObj.ruleId} bəndinə əsasən (${dataObj.ruleDesc}) ${dataObj.penalty} verilsin.</div><div style="font-size: 12pt; margin-bottom: 50px;">Tarix: ${dataObj.dateStr}-cı il</div></div><table style="width: 100%; border-collapse: collapse; margin-top: auto;"><tr><td style="width: 55%;">${dataObj.managerSigLabel}</td><td style="width: 45%; text-align: right;"><div style="width: 210px; border-bottom: 1px solid #000; display: inline-block;">&nbsp;</div></td></tr><tr><td style="padding-top: 22px;">Departament Direktorunun imzası:</td><td style="text-align: right; padding-top: 22px;"><div style="width: 210px; border-bottom: 1px solid #000; display: inline-block;">&nbsp;</div></td></tr><tr><td style="padding-top: 22px;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td><td style="text-align: right; padding-top: 22px; vertical-align: bottom;"><div style="width: 210px; border-bottom: 1px solid #000; display: inline-block;">&nbsp;</div></td></tr></table></div>`; }
-  function getTaqdimatWordHTML(dataObj) { return `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset="utf-8"><style>@page WordSection1 {size: 21cm 29.7cm; margin: 2.5cm 2.0cm 2.5cm 2.5cm; mso-header-margin: 1.25cm; mso-footer-margin: 1.25cm;} div.WordSection1 { page: WordSection1; } body, p, td, div, span { font-family: "Times New Roman", Times, serif !important; font-size: 12pt !important; color: #000000 !important; } p { margin-top: 0pt; margin-bottom: 0pt; line-height: 150%; }</style></head><body><div class="WordSection1"><table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 28pt;"><tr><td width="48%" style="width: 48%;">&nbsp;</td><td width="52%" align="left" valign="top" style="width: 52%; text-align: left; line-height: 140%; font-family: 'Times New Roman', serif; font-size: 12pt;">“Baku Electronics” MMC-nin<br>Direktoru SAEID NAKHJAVANI-yə<br>Pərakəndə Satış Departamenti<br>${dataObj.managerTitle}<br>${dataObj.manager} tərəfindən</td></tr></table><p align="center" style="text-align: center; font-size: 14pt !important; font-weight: bold; margin-top: 14pt; margin-bottom: 18pt; line-height: 115%;">TƏQDİMAT</p><p align="justify" style="text-align: justify; text-indent: 35.4pt; line-height: 150%; margin-bottom: 22pt; font-size: 12pt;">Cəmiyyətin Pərakəndə Satış şöbəsinin ${dataObj.store} mağazasında, ${dataObj.role} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}), davranış qaydalarının ${dataObj.ruleId} bəndinə əsasən (${dataObj.ruleDesc}) ${dataObj.penalty} verilsin.</p><p align="left" style="text-align: left; text-indent: 0pt; line-height: 150%; margin-top: 10pt; margin-bottom: 55pt; font-size: 12pt;">Tarix: ${dataObj.dateStr}-cı il</p><table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;"><tr><td width="55%" align="left" valign="bottom" style="width: 55%; text-align: left; padding-bottom: 2pt;">${dataObj.managerSigLabel}</td><td width="10%" style="width: 10%;">&nbsp;</td><td width="35%" align="right" valign="bottom" style="width: 35%; border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td></tr><tr><td colspan="3" style="height: 24pt; font-size: 1pt; line-height: 24pt;">&nbsp;</td></tr><tr><td width="55%" align="left" valign="bottom" style="width: 55%; text-align: left; padding-bottom: 2pt;">Departament Direktorunun imzası:</td><td width="10%" style="width: 10%;">&nbsp;</td><td width="35%" align="right" valign="bottom" style="width: 35%; border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td></tr><tr><td colspan="3" style="height: 24pt; font-size: 1pt; line-height: 24pt;">&nbsp;</td></tr><tr><td width="55%" align="left" valign="bottom" style="width: 55%; text-align: left; line-height: 130%; padding-bottom: 2pt;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td><td width="10%" style="width: 10%;">&nbsp;</td><td width="35%" align="right" valign="bottom" style="width: 35%; border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td></tr></table></div></body></html>`; }
-  
-  function printDoc(btn) { document.body.classList.remove('print-table-mode'); document.body.classList.add('print-single-mode'); const tr = btn.closest('tr'); const dataObj = extractTaqdimatDocData(tr); if (!dataObj.code || !dataObj.name) return alert("İşçi məlumatlarını doldurun!"); document.getElementById('printableDocument').innerHTML = getDocHTML(dataObj); setTimeout(() => { window.print(); }, 250); }
-  function downloadDocx(btn) { const tr = btn.closest('tr'); const dataObj = extractTaqdimatDocData(tr); if (!dataObj.code || !dataObj.name) return alert("İşçi məlumatlarını doldurun!"); const converted = htmlDocx.asBlob(getTaqdimatWordHTML(dataObj), { orientation: 'portrait', margins: { top: 1417, right: 1134, bottom: 1417, left: 1417 } }); saveAs(converted, `Taqdimat_${dataObj.code}_${dataObj.name.replace(/\s+/g, '_')}.docx`); }
+  function resetFilters() {
+    document.getElementById('filterText').value = '';
+    document.getElementById('filterStartDate').value = '';
+    document.getElementById('filterEndDate').value = '';
+    filterTable();
+  }
 
+  function printWholeTable() {
+    document.body.classList.remove('print-single-mode');
+    document.body.classList.add('print-table-mode');
+    setTimeout(() => { window.print(); }, 150);
+  }
+
+  /* EKRAN ÇAPI ÜÇÜN TƏQDİMAT HTML */
+  function getDocHTML(dataObj) {
+    return `
+      <div class="doc-wrapper-main">
+        <div>
+          <div style="margin-left: 50%; text-align: left; font-size: 12pt; line-height: 1.4; margin-bottom: 35px;">
+            “Baku Electronics” MMC-nin <br>
+            Direktoru SAEID NAKHJAVANI-yə <br>
+            Pərakəndə Satış Departamenti<br>
+            ${dataObj.managerTitle} <br>
+            ${dataObj.manager} tərəfindən
+          </div>
+
+          <div class="doc-title-center">TƏQDİMAT</div>
+
+          <div class="doc-body-text">
+            Cəmiyyətin Pərakəndə Satış şöbəsinin ${dataObj.store} mağazasında, ${dataObj.role} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}), davranış qaydalarının ${dataObj.ruleId} bəndinə əsasən (${dataObj.ruleDesc}) ${dataObj.penalty} verilsin.
+          </div>
+
+          <div style="font-size: 12pt; margin-bottom: 50px;">Tarix: ${dataObj.dateStr}-cı il</div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: auto;">
+          <tr>
+            <td style="width: 55%;">${dataObj.managerSigLabel}</td>
+            <td style="width: 45%; text-align: right;"><div style="width: 210px; border-bottom: 1px solid #000; display: inline-block;">&nbsp;</div></td>
+          </tr>
+          <tr>
+            <td style="padding-top: 22px;">Departament Direktorunun imzası:</td>
+            <td style="text-align: right; padding-top: 22px;"><div style="width: 210px; border-bottom: 1px solid #000; display: inline-block;">&nbsp;</div></td>
+          </tr>
+          <tr>
+            <td style="padding-top: 22px;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td>
+            <td style="text-align: right; padding-top: 22px; vertical-align: bottom;"><div style="width: 210px; border-bottom: 1px solid #000; display: inline-block;">&nbsp;</div></td>
+          </tr>
+        </table>
+      </div>
+    `;
+  }
+
+  /* WORD (.DOCX) ÜÇÜN RƏSMİ STANDART TƏQDİMAT ŞABLONU */
+  function getTaqdimatWordHTML(dataObj) {
+    return `
+      <!DOCTYPE html>
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          @page WordSection1 {
+            size: 21cm 29.7cm;
+            margin: 2.5cm 2.0cm 2.5cm 2.5cm;
+            mso-header-margin: 1.25cm;
+            mso-footer-margin: 1.25cm;
+          }
+          div.WordSection1 { page: WordSection1; }
+          body, p, td, div, span {
+            font-family: "Times New Roman", Times, serif !important;
+            font-size: 12pt !important;
+            color: #000000 !important;
+          }
+          p {
+            margin-top: 0pt;
+            margin-bottom: 0pt;
+            line-height: 150%;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="WordSection1">
+          <!-- Yuxarı Sağ Ünvan Bloku -->
+          <table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; margin-bottom: 28pt;">
+            <tr>
+              <td width="48%" style="width: 48%;">&nbsp;</td>
+              <td width="52%" align="left" valign="top" style="width: 52%; text-align: left; line-height: 140%; font-family: 'Times New Roman', serif; font-size: 12pt;">
+                “Baku Electronics” MMC-nin<br>
+                Direktoru SAEID NAKHJAVANI-yə<br>
+                Pərakəndə Satış Departamenti<br>
+                ${dataObj.managerTitle}<br>
+                ${dataObj.manager} tərəfindən
+              </td>
+            </tr>
+          </table>
+
+          <!-- Mərkəzi Başlıq -->
+          <p align="center" style="text-align: center; font-size: 14pt !important; font-weight: bold; margin-top: 14pt; margin-bottom: 18pt; line-height: 115%;">
+            TƏQDİMAT
+          </p>
+
+          <!-- Əsas Mətn (Standart 1.25cm abzas başı və 1.5 sətir aralığı) -->
+          <p align="justify" style="text-align: justify; text-indent: 35.4pt; line-height: 150%; margin-bottom: 22pt; font-size: 12pt;">
+            Cəmiyyətin Pərakəndə Satış şöbəsinin ${dataObj.store} mağazasında, ${dataObj.role} vəzifəsində çalışan ${dataObj.name} (${dataObj.code}), davranış qaydalarının ${dataObj.ruleId} bəndinə əsasən (${dataObj.ruleDesc}) ${dataObj.penalty} verilsin.
+          </p>
+
+          <!-- Tarix -->
+          <p align="left" style="text-align: left; text-indent: 0pt; line-height: 150%; margin-top: 10pt; margin-bottom: 55pt; font-size: 12pt;">
+            Tarix: ${dataObj.dateStr}-cı il
+          </p>
+
+          <!-- İmzalar Bloku (Tam Hizalanmış Xətlər) -->
+          <table width="100%" border="0" cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td width="55%" align="left" valign="bottom" style="width: 55%; text-align: left; padding-bottom: 2pt;">${dataObj.managerSigLabel}</td>
+              <td width="10%" style="width: 10%;">&nbsp;</td>
+              <td width="35%" align="right" valign="bottom" style="width: 35%; border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="height: 24pt; font-size: 1pt; line-height: 24pt;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td width="55%" align="left" valign="bottom" style="width: 55%; text-align: left; padding-bottom: 2pt;">Departament Direktorunun imzası:</td>
+              <td width="10%" style="width: 10%;">&nbsp;</td>
+              <td width="35%" align="right" valign="bottom" style="width: 35%; border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="3" style="height: 24pt; font-size: 1pt; line-height: 24pt;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td width="55%" align="left" valign="bottom" style="width: 55%; text-align: left; line-height: 130%; padding-bottom: 2pt;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td>
+              <td width="10%" style="width: 10%;">&nbsp;</td>
+              <td width="35%" align="right" valign="bottom" style="width: 35%; border-bottom: 1pt solid #000000; padding-bottom: 2pt;">&nbsp;</td>
+            </tr>
+          </table>
+        </div>
+      </body>
+      </html>
+    `;
+  }
+
+  function extractTaqdimatDocData(tr) {
+    const manager = tr.querySelector('.r-manager')?.value || '';
+    const code = tr.querySelector('.r-code')?.value || '';
+    const name = tr.querySelector('.r-name')?.value || '';
+    const role = tr.querySelector('.r-role')?.value || '';
+    let store = (tr.querySelector('.r-store')?.value || '...').replace(/\s*mağazası\s*/gi, '').trim();
+    const ruleId = tr.querySelector('.r-rule-id')?.value || '';
+    const ruleDesc = tr.querySelector('.r-rule-desc')?.value || '';
+    const penalty = tr.querySelector('.r-penalty')?.value || '';
+    const rowDate = tr.querySelector('.r-date')?.value || '';
+
+    let dateStr = "";
+    if (rowDate) {
+      const p = rowDate.split('-');
+      dateStr = `${p[2]}.${p[1]}.${p[0]}`;
+    }
+
+    const mgrMeta = getManagerMeta(manager);
+
+    return {
+      manager,
+      managerTitle: mgrMeta.managerTitle,
+      managerSigLabel: mgrMeta.managerSigLabel,
+      code,
+      name,
+      role,
+      store,
+      ruleId,
+      ruleDesc,
+      penalty,
+      dateStr
+    };
+  }
+
+  function printDoc(btn) {
+    document.body.classList.remove('print-table-mode');
+    document.body.classList.add('print-single-mode');
+    const tr = btn.closest('tr');
+    const dataObj = extractTaqdimatDocData(tr);
+
+    if (!dataObj.code || !dataObj.name) return alert("İşçi məlumatlarını doldurun!");
+
+    const printDocEl = document.getElementById('printableDocument');
+    printDocEl.innerHTML = getDocHTML(dataObj);
+
+    setTimeout(() => {
+      window.print();
+    }, 250);
+  }
+
+  function downloadDocx(btn) {
+    const tr = btn.closest('tr');
+    const dataObj = extractTaqdimatDocData(tr);
+
+    if (!dataObj.code || !dataObj.name) return alert("İşçi məlumatlarını doldurun!");
+
+    const htmlContent = getTaqdimatWordHTML(dataObj);
+    const converted = htmlDocx.asBlob(htmlContent, {
+      orientation: 'portrait',
+      margins: { top: 1417, right: 1134, bottom: 1417, left: 1417 }
+    });
+    saveAs(converted, `Taqdimat_${dataObj.code}_${dataObj.name.replace(/\s+/g, '_')}.docx`);
+  }
+
+  /* ========================================================= */
+  /* 📊 TƏKMİLLƏŞDİRİLMİŞ ANALİTİKA DASHBOARD FUNKSİYALARI     */
+  /* ========================================================= */
   function renderDashboardCharts() {
-    const rows = currentRowsData; const aktRows = currentAktRowsData;
+    const rows = currentRowsData;
+    const aktRows = currentAktRowsData;
     let totalPenalties = 0, totalAzn = 0, sumPercent = 0, countPercent = 0;
     const storeCounts = {}, roleCounts = {}, penaltyCounts = {}, managerCounts = {};
+
     rows.forEach(r => {
       if (r.code && r.name) {
         totalPenalties++;
-        const store = (r.store || 'Təyin Edilməyib').replace(/\s*Mağazası\s*/gi, '').trim(); storeCounts[store] = (storeCounts[store] || 0) + 1;
-        const role = r.role || 'Təyin Edilməyib'; roleCounts[role] = (roleCounts[role] || 0) + 1;
-        const penalty = r.penalty || 'Seçilməyib'; penaltyCounts[penalty] = (penaltyCounts[penalty] || 0) + 1;
-        const rawMgr = (r.manager || '').trim(); const mgrParts = rawMgr.split(/\s+/); const mgrShort = mgrParts.length >= 2 ? `${mgrParts[0]} ${mgrParts[1]}` : (rawMgr || 'Təyin Edilməyib'); managerCounts[mgrShort] = (managerCounts[mgrShort] || 0) + 1;
-        if (r.deductionVal) { const val = parseFloat(r.deductionVal) || 0; if (r.deductionType === '₼') totalAzn += val; else if (r.deductionType === '%') { sumPercent += val; countPercent++; } }
+        const store = (r.store || 'Təyin Edilməyib').replace(/\s*Mağazası\s*/gi, '').trim();
+        storeCounts[store] = (storeCounts[store] || 0) + 1;
+
+        const role = r.role || 'Təyin Edilməyib';
+        roleCounts[role] = (roleCounts[role] || 0) + 1;
+
+        const penalty = r.penalty || 'Seçilməyib';
+        penaltyCounts[penalty] = (penaltyCounts[penalty] || 0) + 1;
+
+        const rawMgr = (r.manager || '').trim();
+        const mgrParts = rawMgr.split(/\s+/);
+        const mgrShort = mgrParts.length >= 2 ? `${mgrParts[0]} ${mgrParts[1]}` : (rawMgr || 'Təyin Edilməyib');
+        managerCounts[mgrShort] = (managerCounts[mgrShort] || 0) + 1;
+
+        if (r.deductionVal) {
+          const val = parseFloat(r.deductionVal) || 0;
+          if (r.deductionType === '₼') totalAzn += val;
+          else if (r.deductionType === '%') { sumPercent += val; countPercent++; }
+        }
       }
     });
+
+    const validAkts = aktRows.filter(a => a.code && a.name).length;
 
     document.getElementById('kpiTotalPenalties').innerText = totalPenalties;
     document.getElementById('kpiTotalAzn').innerText = totalAzn.toLocaleString() + ' ₼';
     document.getElementById('kpiAvgPercent').innerText = countPercent > 0 ? (sumPercent / countPercent).toFixed(1) + ' %' : '0 %';
-    document.getElementById('kpiTotalAkts').innerText = aktRows.filter(a => a.code && a.name).length;
+    document.getElementById('kpiTotalAkts').innerText = validAkts;
 
-    const sortedStores = Object.entries(storeCounts).sort((a, b) => b[1] - a[1]); document.getElementById('badgeStoreCount').innerText = `${sortedStores.length} filial`;
-    document.getElementById('kpiTopStore').innerText = sortedStores.length > 0 ? `${sortedStores[0][0]} (${sortedStores[0][1]})` : '-';
-    
+    const sortedStores = Object.entries(storeCounts).sort((a, b) => b[1] - a[1]);
+    document.getElementById('badgeStoreCount').innerText = `${sortedStores.length} filial`;
+
+    if (sortedStores.length > 0) {
+      document.getElementById('kpiTopStore').innerText = `${sortedStores[0][0]} (${sortedStores[0][1]})`;
+    } else {
+      document.getElementById('kpiTopStore').innerText = '-';
+    }
+
+    const sortedManagers = Object.entries(managerCounts).sort((a, b) => b[1] - a[1]);
+    const sortedRoles = Object.entries(roleCounts).sort((a, b) => b[1] - a[1]);
+
+    const bePalette = ['#e11d48', '#181b22', '#ff4d6d', '#334155', '#fb7185', '#475569', '#be123c', '#64748b'];
+
     if (chartStoreInstance) chartStoreInstance.destroy();
-    chartStoreInstance = new Chart(document.getElementById('chartStore'), { type: 'bar', data: { labels: sortedStores.map(x => x[0]), datasets: [{ data: sortedStores.map(x => x[1]), backgroundColor: '#e11d48', borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+    chartStoreInstance = new Chart(document.getElementById('chartStore'), {
+      type: 'bar',
+      data: {
+        labels: sortedStores.map(x => x[0]),
+        datasets: [{
+          label: 'Pozuntu Sayı',
+          data: sortedStores.map(x => x[1]),
+          backgroundColor: '#e11d48',
+          hoverBackgroundColor: '#ff1e42',
+          borderRadius: 6,
+          barPercentage: 0.65
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: '#1e293b' } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, font: { size: 11 }, color: '#475569' }, grid: { color: '#f1f5f9' } }
+        }
+      }
+    });
 
     if (chartPenaltyTypeInstance) chartPenaltyTypeInstance.destroy();
-    chartPenaltyTypeInstance = new Chart(document.getElementById('chartPenaltyType'), { type: 'doughnut', data: { labels: Object.keys(penaltyCounts), datasets: [{ data: Object.values(penaltyCounts), backgroundColor: ['#f59e0b', '#e11d48', '#881337', '#181b22', '#64748b'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '58%' } });
+    chartPenaltyTypeInstance = new Chart(document.getElementById('chartPenaltyType'), {
+      type: 'doughnut',
+      data: {
+        labels: Object.keys(penaltyCounts),
+        datasets: [{
+          data: Object.values(penaltyCounts),
+          backgroundColor: ['#f59e0b', '#e11d48', '#881337', '#181b22', '#64748b'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '58%',
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true, font: { size: 11, weight: '600' }, color: '#1e293b' } }
+        },
+        scales: { x: { display: false }, y: { display: false } }
+      }
+    });
 
     if (chartRoleInstance) chartRoleInstance.destroy();
-    chartRoleInstance = new Chart(document.getElementById('chartRole'), { type: 'doughnut', data: { labels: Object.entries(roleCounts).sort((a, b) => b[1] - a[1]).map(x => x[0]), datasets: [{ data: Object.entries(roleCounts).sort((a, b) => b[1] - a[1]).map(x => x[1]), backgroundColor: ['#e11d48', '#181b22', '#ff4d6d', '#334155', '#fb7185', '#475569', '#be123c', '#64748b'] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '55%' } });
+    chartRoleInstance = new Chart(document.getElementById('chartRole'), {
+      type: 'doughnut',
+      data: {
+        labels: sortedRoles.map(x => x[0]),
+        datasets: [{
+          data: sortedRoles.map(x => x[1]),
+          backgroundColor: bePalette,
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '55%',
+        plugins: {
+          legend: { position: 'right', labels: { padding: 12, usePointStyle: true, font: { size: 11, weight: '600' }, color: '#1e293b' } }
+        },
+        scales: { x: { display: false }, y: { display: false } }
+      }
+    });
 
     if (chartManagerInstance) chartManagerInstance.destroy();
-    chartManagerInstance = new Chart(document.getElementById('chartManager'), { type: 'bar', data: { labels: Object.entries(managerCounts).sort((a, b) => b[1] - a[1]).map(x => x[0]), datasets: [{ data: Object.entries(managerCounts).sort((a, b) => b[1] - a[1]).map(x => x[1]), backgroundColor: '#181b22', borderRadius: 6 }] }, options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } } });
+    chartManagerInstance = new Chart(document.getElementById('chartManager'), {
+      type: 'bar',
+      data: {
+        labels: sortedManagers.map(x => x[0]),
+        datasets: [{
+          label: 'Təqdimat Sayı',
+          data: sortedManagers.map(x => x[1]),
+          backgroundColor: '#181b22',
+          hoverBackgroundColor: '#e11d48',
+          borderRadius: 6,
+          barPercentage: 0.6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, font: { size: 11 }, color: '#475569' }, grid: { color: '#f1f5f9' } },
+          y: { grid: { display: false }, ticks: { font: { size: 11, weight: '700' }, color: '#0f172a' } }
+        }
+      }
+    });
   }
 
-  /* --- MÜKƏMMƏLLƏŞDİRİLMİŞ EXCEL İXRACI (BÜTÜN SÜTUNLAR) --- */
+  /* --- YENİ BÜTÜN SÜTUNLARI İXRAC EDƏN EXCEL FUNKSİYASI --- */
   async function exportFilteredToExcel() {
     const workbook = new ExcelJS.Workbook();
+    const wsRegistry = workbook.addWorksheet('Məlumat Reyestri');
     
-    if (activeMainPage === 'akt') {
-      const wsRegistry = workbook.addWorksheet('Akt Reyestri');
-      wsRegistry.columns = [
-        { header: '№', key: 'num', width: 8
+    wsRegistry.columns = [
+      { header: '№', key: 'num', width: 8 },
+      { header: 'İ-kod', key: 'code', width: 14 },
+      { header: 'Ad Soyad', key: 'name', width: 30 },
+      { header: 'Vəzifə', key: 'role', width: 25 },
+      { header: 'Mağaza', key: 'store', width: 25 },
+      { header: 'Tarix', key: 'date', width: 15 },
+      { header: 'Pozuntu Bəndi', key: 'ruleId', width: 15 },
+      { header: 'Tənbeh Növü', key: 'penalty', width: 20 },
+      { header: 'Tutulma Növü', key: 'dedType', width: 15 },
+      { header: 'Məbləğ / Faiz', key: 'dedVal', width: 15 },
+      { header: 'Şöbə/Bölgə Müdiri', key: 'manager', width: 25 }
+    ];
+
+    const dataSet = activeMainPage === 'akt' ? currentAktRowsData : currentRowsData;
+    dataSet.forEach((rec, idx) => {
+      if (activeMainPage === 'akt') {
+          wsRegistry.addRow({ num: idx + 1, code: rec.code, name: rec.name, role: rec.role, store: rec.store, date: rec.date });
+      } else {
+          wsRegistry.addRow({ 
+            num: idx + 1, code: rec.code, name: rec.name, role: rec.role, 
+            store: rec.store, date: rec.date, ruleId: rec.ruleId, 
+            penalty: rec.penalty, dedType: rec.deductionType, 
+            dedVal: rec.deductionVal, manager: rec.manager 
+          });
+      }
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(new Blob([buffer]), `Tənbeh_Hesabat_${new Date().toISOString().split('T')[0]}.xlsx`);
+  }
+</script>
+
+</body>
+</html>
