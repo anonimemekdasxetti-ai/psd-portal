@@ -45,7 +45,6 @@
       min-height: 100vh;
     }
 
-    /* GLASSMORPHISM CARD STYLES */
     .glass-card {
       background: var(--bg-card);
       backdrop-filter: blur(12px);
@@ -97,7 +96,7 @@
       margin-top: 2px;
     }
 
-    /* MODERN NAVIGATION TABS */
+    /* TABS */
     .nav-tabs {
       display: flex;
       gap: 12px;
@@ -120,190 +119,57 @@
     }
 
     .nav-btn:hover { color: var(--text-dark); background: rgba(255,255,255,0.8); }
-    .nav-btn.active {
-      background: #fff;
-      color: var(--be-red);
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15);
-    }
+    .nav-btn.active { background: #fff; color: var(--be-red); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.15); }
 
-    /* UPLOAD & FILTER SECTION */
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .control-box {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: transform 0.2s;
-    }
+    /* CONTROLS */
+    .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .control-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s; }
     .control-box:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-
-    .control-box label {
-      font-weight: 700;
-      font-size: 12px;
-      color: var(--text-dark);
-      display: flex;
-      justify-content: space-between;
-    }
-
+    .control-box label { font-weight: 700; font-size: 12px; color: var(--text-dark); display: flex; justify-content: space-between; }
     .control-box input[type="file"] { font-size: 11px; color: var(--text-muted); }
-    .control-box input[type="text"], .control-box input[type="date"] {
-      padding: 8px 12px;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      font-size: 12px;
-      background: #f8fafc;
-      outline: none;
-    }
+    .control-box input[type="text"], .control-box input[type="date"] { padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; background: #f8fafc; outline: none; }
     .control-box input:focus { border-color: var(--be-red); background: #fff; }
-
-    .status-badge {
-      padding: 4px 8px;
-      border-radius: 20px;
-      font-size: 10px;
-      font-weight: 700;
-    }
+    
+    .status-badge { padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
     .status-ready { background: var(--success-light); color: var(--success); }
     .status-wait { background: var(--warning-light); color: var(--warning); }
 
     /* ACTION BUTTONS */
-    .action-row {
-      display: flex;
-      gap: 12px;
-      justify-content: flex-end;
-      margin-bottom: 16px;
-    }
-
-    .btn {
-      padding: 10px 20px;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: 8px;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s;
-    }
+    .action-row { display: flex; gap: 12px; justify-content: flex-end; margin-bottom: 16px; }
+    .btn { padding: 10px 20px; font-size: 13px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s; }
     .btn:active { transform: scale(0.98); }
-    
     .btn-primary { background: var(--be-red); color: #fff; box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3); }
     .btn-primary:hover { background: var(--be-red-hover); box-shadow: 0 6px 16px rgba(225, 29, 72, 0.4); }
-    
     .btn-outline { background: #fff; color: var(--text-dark); border: 1px solid #e2e8f0; }
     .btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; }
-    
     .btn-excel { background: #10b981; color: #fff; }
     .btn-excel:hover { background: #059669; }
 
-    /* MODERN TABLE UX & WIDER SPACING */
-    .table-container {
-      background: #fff;
-      border-radius: 12px;
-      overflow-x: auto;
-      border: 1px solid #e2e8f0;
-    }
-
-    /* Minimum width adjusted to prevent squeezing */
+    /* TABLE */
+    .table-container { background: #fff; border-radius: 12px; overflow-x: auto; border: 1px solid #e2e8f0; }
     table { width: 100%; border-collapse: collapse; min-width: 2500px; }
-    th {
-      background: #f8fafc;
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 11px;
-      text-transform: uppercase;
-      padding: 16px 14px;
-      text-align: left;
-      border-bottom: 1px solid #e2e8f0;
-      white-space: nowrap;
-    }
-    
-    td {
-      padding: 14px;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
-    }
-
+    th { background: #f8fafc; color: var(--text-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; padding: 16px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    td { padding: 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
     tr:hover td { background: var(--be-red-light); }
 
-    /* TABLE INPUTS & SELECTS */
-    td input, td select, td textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      font-size: 12px;
-      background: #f8fafc;
-      color: var(--text-dark);
-      transition: all 0.2s;
-    }
-    
+    td input, td select, td textarea { width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 6px; font-size: 12px; background: #f8fafc; color: var(--text-dark); transition: all 0.2s; }
     td input:hover, td select:hover, td textarea:hover { border-color: #cbd5e1; }
-    td input:focus, td select:focus, td textarea:focus { 
-      background: #fff; 
-      border-color: var(--be-red); 
-      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.1); 
-      outline: none; 
-    }
-    
-    td input[disabled], td select[disabled], td textarea[disabled] {
-      background: transparent !important;
-      border-color: transparent !important;
-      color: var(--text-dark) !important;
-      font-weight: 500;
-      cursor: default;
-    }
-
-    .row-locked td input[disabled], .row-locked td textarea[disabled] {
-        color: #475569 !important;
-    }
-
+    td input:focus, td select:focus, td textarea:focus { background: #fff; border-color: var(--be-red); outline: none; }
+    td input[disabled], td select[disabled], td textarea[disabled] { background: transparent !important; border-color: transparent !important; color: var(--text-dark) !important; font-weight: 500; cursor: default; }
+    .row-locked td input[disabled], .row-locked td textarea[disabled] { color: #475569 !important; }
     .cell-textarea { resize: vertical; min-height: 48px; line-height: 1.4; }
     
-    /* POPUP MODAL */
-    .modal-overlay {
-      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(4px);
-      display: flex; align-items: center; justify-content: center;
-      z-index: 9999; opacity: 0; pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
+    /* MODAL */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .modal-overlay.active { opacity: 1; pointer-events: all; }
-    
-    .modal-content {
-      background: #fff;
-      border-radius: 16px;
-      width: 90%; max-width: 600px;
-      padding: 24px;
-      box-shadow: var(--shadow-lg);
-      transform: translateY(20px);
-      transition: transform 0.3s ease;
-    }
+    .modal-content { background: #fff; border-radius: 16px; width: 90%; max-width: 600px; padding: 24px; box-shadow: var(--shadow-lg); transform: translateY(20px); transition: transform 0.3s ease; }
     .modal-overlay.active .modal-content { transform: translateY(0); }
-
     .modal-header { font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--text-dark); }
-    .modal-body textarea {
-      width: 100%; height: 200px;
-      padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px;
-      font-size: 14px; line-height: 1.5; resize: none;
-    }
+    .modal-body textarea { width: 100%; height: 200px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 14px; line-height: 1.5; resize: none; }
     .modal-body textarea:focus { border-color: var(--be-red); outline: none; }
     
     /* SMALL ACTION BUTTONS IN TABLE */
-    .btn-sm {
-      padding: 8px 12px; font-size: 12px; border-radius: 6px;
-      display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer;
-    }
+    .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; border: none; cursor: pointer; }
     .btn-print { background: #f1f5f9; color: var(--text-dark); }
     .btn-print:hover { background: #e2e8f0; }
     .btn-word { background: #eff6ff; color: #2563eb; }
@@ -311,41 +177,56 @@
     .btn-edit { background: #fef2f2; color: var(--be-red); }
     .btn-edit:hover { background: #fee2e2; }
 
-    /* DASHBOARD GRID */
+    /* DASHBOARD */
     .dashboard-grid { display: grid; gap: 20px; }
     .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-    .kpi-card {
-      background: #fff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0;
-      border-left: 4px solid var(--be-red); box-shadow: var(--shadow-sm);
-    }
+    .kpi-card { background: #fff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; border-left: 4px solid var(--be-red); box-shadow: var(--shadow-sm); }
     .kpi-title { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; margin-bottom: 8px;}
     .kpi-val { font-size: 28px; font-weight: 800; color: var(--text-dark); }
     .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
     .chart-card { background: #fff; padding: 20px; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm); }
 
-    /* ABSOLUTE CLEAN PRINT STYLES FOR EXACT A4 MATCH */
+    /* ========================================================
+       PERFECT PRINT STYLES FOR OFFICIAL DOCX/A4 STANDARD
+       ======================================================== */
     @media print {
       body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      @page { size: A4 portrait; margin: 2cm 1.5cm; }
+      @page { size: A4 portrait; margin: 2.5cm 1.5cm 2.5cm 3cm; } /* Left margin 3cm for official binding */
       .no-print { display: none !important; }
+      
       #printableArea {
         display: block !important;
         position: absolute;
         left: 0; top: 0;
         width: 100%;
-        padding: 0 !important;
-        margin: 0 !important;
         background: #fff;
-        border: none; box-shadow: none;
+        border: none;
+        box-shadow: none;
+        font-family: 'Times New Roman', Times, serif !important;
+        color: #000 !important;
       }
+      
+      /* Reset all typography to strict standard */
+      #printableArea * {
+        font-family: 'Times New Roman', Times, serif !important;
+        color: #000 !important;
+        font-size: 12pt !important;
+        line-height: 1.5 !important;
+      }
+      
+      #printableArea .print-title { font-size: 14pt !important; font-weight: bold !important; text-align: center; margin-bottom: 15pt; }
+      #printableArea .print-header-right { margin-left: 50%; width: 50%; text-align: left; margin-bottom: 25pt; }
+      #printableArea .print-paragraph { text-align: justify; text-indent: 1.25cm; margin-bottom: 25pt; }
+      #printableArea .print-date { text-align: left; margin-bottom: 35pt; }
+      
+      #printableArea .sig-table { width: 100%; border-collapse: collapse; border: none; }
+      #printableArea .sig-table td { padding-bottom: 20pt; vertical-align: bottom; }
     }
   </style>
 </head>
 <body>
 
-<!-- MAIN WRAPPER -->
 <div class="glass-card no-print">
-  
   <!-- HEADER -->
   <div class="top-header">
     <div class="brand-group">
@@ -463,8 +344,8 @@
   </div>
 </div>
 
-<!-- PRINT TEMPLATE (Hidden from UI, used only for @media print) -->
-<div id="printableArea" style="display:none;"></div>
+<!-- PRINT CONTAINER (Hidden in UI, only visible in @media print) -->
+<div id="printableArea"></div>
 
 <!-- DATALISTS FOR AUTOCOMPLETE -->
 <datalist id="empList"></datalist>
@@ -499,12 +380,10 @@
       document.getElementById('appLogoImg').src = snap.val() || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='40'><rect width='180' height='40' fill='%23e11d48' rx='5'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-size='12'>Baku Electronics</text></svg>";
     });
 
-    // Bases
     db.ref('databases/rulesData').on('value', s => { rulesData = s.val()||[]; updateBadge('stRules', rulesData.length); buildDatalists(); });
     db.ref('databases/regionsData').on('value', s => { regionsData = s.val()||[]; updateBadge('stRegions', regionsData.length); });
     db.ref('databases/normData').on('value', s => { normData = s.val()||[]; updateBadge('stNorm', normData.length); buildDatalists(); });
 
-    // Rows
     db.ref('taqdimat_rows').on('value', s => {
       const data = s.val() || {};
       currentRows = Object.keys(data).map(k => ({...data[k], fbKey: k}));
@@ -519,9 +398,6 @@
     });
   };
 
-  // =========================================================================
-  // UI NAVIGATION & LOGIC
-  // =========================================================================
   function switchTab(tab, btn) {
     activeTab = tab;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -541,7 +417,7 @@
   }
 
   // =========================================================================
-  // FILE UPLOADS & MULTI-SHEET EXCEL PARSING (NORM BAZASI)
+  // FILE UPLOADS
   // =========================================================================
   function uploadLogoFile(input) {
     const file = input.files[0]; if(!file) return;
@@ -578,7 +454,6 @@
     reader.readAsArrayBuffer(file);
   }
 
-  // YENİ: Excel-dəki bütün səhifələri (sheet-ləri) tək-tək oxuyan və birləşdirən funksiya
   function uploadNorm(input) {
     const file = input.files[0]; if(!file) return;
     const reader = new FileReader();
@@ -586,13 +461,10 @@
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
       let allParsedData = [];
 
-      // Bütün sheet-lərin içində dövr edirik
       wb.SheetNames.forEach(sheetName => {
         const raw = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {defval:""});
-        
         const parsedSheet = raw.map(row => {
           let newRow = {};
-          // Sütun başlıqlarını analiz edirik
           for(let key in row) {
             let c = key.trim().toLowerCase();
             if(c.includes('kod')||c==='i-kod') newRow['İ-kod']=row[key];
@@ -600,19 +472,17 @@
             else if(c.includes('vəzifə')||c.includes('vezife')) newRow['Vəzifə']=row[key];
             else if(c.includes('mağaza')||c.includes('filial')||c.includes('şöbə')) newRow['Mağaza']=row[key];
           }
-          // Əgər axtarışla tapmadırsa, birbaşa spesifik adlara baxırıq
           if(!newRow['İ-kod']) newRow['İ-kod'] = row['İ-kod']||row['Kod']||row['I-kod']||'';
           if(!newRow['Ad Soyad Ata adı']) newRow['Ad Soyad Ata adı'] = row['Ad Soyad Ata adı']||row['Ad Soyad']||row['İşçinin adı']||'';
           if(!newRow['Vəzifə']) newRow['Vəzifə'] = row['Vəzifə']||row['Vəzifəsi']||'';
           if(!newRow['Mağaza']) newRow['Mağaza'] = row['Mağaza']||row['Filial']||row['Şöbə']||'';
           
           return newRow;
-        }).filter(r => r['İ-kod'] !== ''); // Yalnız İ-kodu olan sətrləri saxla
+        }).filter(r => r['İ-kod'] !== ''); 
 
-        allParsedData = allParsedData.concat(parsedSheet); // Dataları ümumi massivə əlavə et
+        allParsedData = allParsedData.concat(parsedSheet);
       });
 
-      // Buluda yazırıq
       db.ref('databases/normData').set(allParsedData);
       alert(`İşçi siyahısı uğurla yeniləndi! Cəmi tapılan işçi: ${allParsedData.length}`);
       input.value = ""; 
@@ -634,7 +504,7 @@
   }
 
   // =========================================================================
-  // TƏQDİMAT TABLE LOGIC
+  // TƏQDİMAT TABLE
   // =========================================================================
   function renderTaqdimat() {
     const tbody = document.getElementById('taqdimatBody'); tbody.innerHTML = '';
@@ -684,7 +554,6 @@
           <button class="btn-sm btn-edit" onclick="delRow('${row.fbKey}', 't')" title="Sil">❌</button>
         </td>
       `;
-      // Dropdown default dəyəri ayarlama
       if(row.manager) {
           const opt = Array.from(tr.querySelector('.t-mgr').options).find(o => o.value.includes(row.manager) || row.manager.includes(o.value));
           if (opt) tr.querySelector('.t-mgr').value = opt.value;
@@ -717,7 +586,7 @@
   }
 
   // =========================================================================
-  // AKT TABLE LOGIC
+  // AKT TABLE
   // =========================================================================
   function renderAkt() {
     const tbody = document.getElementById('aktBody'); tbody.innerHTML = '';
@@ -882,7 +751,7 @@
   }
 
   // =========================================================================
-  // PRINT & WORD (DOCX) GENERATION (SƏNƏD STANDARTI)
+  // EXACT PRINT & DOCX GENERATION STANDARDS
   // =========================================================================
   function getManagerMeta(managerName) {
     const raw = (managerName||'').trim();
@@ -910,42 +779,37 @@
     const dateStr = row.date ? row.date.split('-').reverse().join('.') : '';
     
     return `
-      <table style="width:100%; border:none; margin-bottom:20pt; font-family:'Times New Roman', Times, serif; color:#000;">
-        <tr>
-          <td style="width:50%;"></td>
-          <td style="width:50%; text-align:left; font-size:12pt; line-height:1.5;">
-            “Baku Electronics” MMC-nin<br>
-            Direktoru SAEID NAKHJAVANI-yə<br>
-            Pərakəndə Satış Departamenti<br>
-            ${m.managerTitle}<br>
-            ${rawMgr} tərəfindən
-          </td>
-        </tr>
-      </table>
+      <div class="print-header-right">
+        “Baku Electronics” MMC-nin<br>
+        Direktoru SAEID NAKHJAVANI-yə<br>
+        Pərakəndə Satış Departamenti<br>
+        ${m.managerTitle}<br>
+        ${rawMgr} tərəfindən
+      </div>
       
-      <p style="text-align:center; font-size:14pt; font-weight:bold; margin-bottom:15pt; font-family:'Times New Roman', Times, serif; color:#000;">TƏQDİMAT</p>
+      <div class="print-title">TƏQDİMAT</div>
       
-      <p style="text-align:justify; text-indent:35.4pt; margin-bottom:25pt; font-size:12pt; line-height:1.5; font-family:'Times New Roman', Times, serif; color:#000;">
+      <div class="print-paragraph">
         Cəmiyyətin Pərakəndə Satış şöbəsinin ${row.store} mağazasında, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}), davranış qaydalarının ${row.ruleId||''} bəndinə əsasən (${row.ruleDesc||''}) ${row.penalty||''} verilsin.
-      </p>
+      </div>
       
-      <p style="text-align:left; margin-bottom:35pt; font-size:12pt; font-family:'Times New Roman', Times, serif; color:#000;">Tarix: ${dateStr}-cı il</p>
+      <div class="print-date">Tarix: ${dateStr}-cı il</div>
       
-      <table style="width:100%; border:none; font-size:12pt; font-family:'Times New Roman', Times, serif; color:#000;">
+      <table class="sig-table">
         <tr>
-          <td style="width:45%; padding-bottom:20pt; vertical-align:bottom;">${m.managerSigLabel}</td>
+          <td style="width:45%;">${m.managerSigLabel}</td>
           <td style="width:10%;"></td>
-          <td style="width:45%; border-bottom:1pt solid black; padding-bottom:20pt;"></td>
+          <td style="width:45%; border-bottom:1pt solid black;"></td>
         </tr>
         <tr>
-          <td style="width:45%; padding-bottom:20pt; vertical-align:bottom;">Departament Direktorunun imzası:</td>
+          <td style="width:45%; padding-top:20pt;">Departament Direktorunun imzası:</td>
           <td style="width:10%;"></td>
-          <td style="width:45%; border-bottom:1pt solid black; padding-bottom:20pt;"></td>
+          <td style="width:45%; border-bottom:1pt solid black; padding-top:20pt;"></td>
         </tr>
         <tr>
-          <td style="width:45%; line-height:1.3; vertical-align:bottom;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td>
+          <td style="width:45%; padding-top:20pt; line-height:1.2;">Müvafiq sahəni kurasiya edən<br>İdarə Heyəti Sədrinin imzası:</td>
           <td style="width:10%;"></td>
-          <td style="width:45%; border-bottom:1pt solid black; vertical-align:bottom;"></td>
+          <td style="width:45%; border-bottom:1pt solid black; padding-top:20pt;"></td>
         </tr>
       </table>
     `;
@@ -953,15 +817,15 @@
 
   function getAktHTML(row) {
     return `
-      <p style="text-align:center; font-size:14pt; font-weight:bold; margin-bottom:20pt; font-family:'Times New Roman', Times, serif; color:#000;">AKT</p>
+      <div class="print-title" style="margin-bottom:20pt;">AKT</div>
       
-      <p style="text-align:justify; text-indent:35.4pt; margin-bottom:20pt; font-size:12pt; line-height:1.5; font-family:'Times New Roman', Times, serif; color:#000;">
+      <div class="print-paragraph">
         “Baku Electronics” MMC – nin əməkdaşı, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}) ${row.aktText||'......'}
-      </p>
+      </div>
       
-      <p style="text-align:justify; text-indent:35.4pt; margin-bottom:30pt; font-size:12pt; font-family:'Times New Roman', Times, serif; color:#000;">
+      <div class="print-paragraph" style="margin-bottom:30pt;">
         Biz aşağıda imza çəkənlər aktın doğruluğunu təsdiq edirik.
-      </p>
+      </div>
       
       <table style="width:100%; text-align:center; border-collapse:collapse; font-size:12pt; font-family:'Times New Roman', Times, serif; color:#000;">
         <tr>
@@ -1003,8 +867,7 @@
     const html = type==='t' ? getTaqdimatHTML(row) : getAktHTML(row);
     
     const printArea = document.getElementById('printableArea');
-    printArea.innerHTML = `<div style="padding: 2cm 2cm 2cm 2.5cm;">${html}</div>`;
-    
+    printArea.innerHTML = html;
     window.print();
   }
 
@@ -1012,15 +875,26 @@
     const row = (type==='t' ? currentRows : currentAktRows).find(r=>r.fbKey===key);
     const bodyHtml = type==='t' ? getTaqdimatHTML(row) : getAktHTML(row);
     
+    // YENİ RƏSMİ WORD (DOCX) STANDARTI
     const fullHtml = `
       <!DOCTYPE html>
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
       <head>
         <meta charset="utf-8">
         <style>
-          @page WordSection1 { size: 21cm 29.7cm; margin: 2.5cm 2.0cm 2.5cm 2.5cm; }
+          @page WordSection1 { 
+            size: 21cm 29.7cm; 
+            margin: 2.5cm 1.5cm 2.5cm 3.0cm; /* Sol 3cm, Sağ 1.5cm rəsmi standartı */
+          }
           div.WordSection1 { page: WordSection1; }
-          p { margin: 0; padding: 0; line-height: 1.5; }
+          body, p, td, div { font-family: "Times New Roman", Times, serif; font-size: 12pt; color: #000; line-height: 1.5; margin: 0; padding: 0; }
+          
+          .print-title { font-size: 14pt; font-weight: bold; text-align: center; margin-bottom: 15pt; }
+          .print-header-right { margin-left: 50%; width: 50%; text-align: left; margin-bottom: 25pt; }
+          .print-paragraph { text-align: justify; text-indent: 1.25cm; margin-bottom: 25pt; }
+          .print-date { text-align: left; margin-bottom: 35pt; }
+          .sig-table { width: 100%; border-collapse: collapse; border: none; }
+          .sig-table td { padding-bottom: 20pt; vertical-align: bottom; }
         </style>
       </head>
       <body>
@@ -1032,7 +906,7 @@
     `;
     
     const blob = htmlDocx.asBlob(fullHtml, {orientation:'portrait'});
-    saveAs(blob, `Sened_${row.code||'isçi'}.docx`);
+    saveAs(blob, `Sened_${row.code||'isci'}.docx`);
   }
 
   // =========================================================================
