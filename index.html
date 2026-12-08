@@ -541,7 +541,7 @@
   }
 
   // =========================================================================
-  // FILE UPLOADS & SMART PARSING (İ-KOD)
+  // FILE UPLOADS & MULTI-SHEET EXCEL PARSING (NORM BAZASI)
   // =========================================================================
   function uploadLogoFile(input) {
     const file = input.files[0]; if(!file) return;
@@ -551,49 +551,70 @@
   }
 
   function uploadRules(input) {
-    handleExcelUpload(input, data => {
-      db.ref('databases/rulesData').set(data);
-    });
-  }
-
-  function uploadRegions(input) {
-    handleExcelUpload(input, raw => {
-      const parsed = raw.map(r => {
-        const keys = Object.keys(r);
-        return { name: String(r[keys[0]]||'').trim(), role: String(r[keys[1]]||'Bölgə müdiri').trim() };
-      }).filter(x => x.name && !x.name.toLowerCase().includes('ad soyad'));
-      db.ref('databases/regionsData').set(parsed);
-    });
-  }
-
-  function uploadNorm(input) {
-    handleExcelUpload(input, raw => {
-      const parsed = raw.map(row => {
-        let newRow = {};
-        for(let key in row) {
-          let c = key.trim().toLowerCase();
-          if(c.includes('kod')||c==='i-kod') newRow['İ-kod']=row[key];
-          else if(c.includes('ad')&&c.includes('soyad')) newRow['Ad Soyad Ata adı']=row[key];
-          else if(c.includes('vəzifə')||c.includes('vezife')) newRow['Vəzifə']=row[key];
-          else if(c.includes('mağaza')||c.includes('filial')) newRow['Mağaza']=row[key];
-        }
-        if(!newRow['İ-kod']) newRow['İ-kod'] = row['İ-kod']||row['Kod']||'';
-        if(!newRow['Ad Soyad Ata adı']) newRow['Ad Soyad Ata adı'] = row['Ad Soyad Ata adı']||row['Ad Soyad']||'';
-        if(!newRow['Vəzifə']) newRow['Vəzifə'] = row['Vəzifə']||row['Vəzifəsi']||'';
-        if(!newRow['Mağaza']) newRow['Mağaza'] = row['Mağaza']||row['Filial']||'';
-        return newRow;
-      }).filter(r => r['İ-kod']);
-      db.ref('databases/normData').set(parsed);
-    });
-  }
-
-  function handleExcelUpload(input, callback) {
     const file = input.files[0]; if(!file) return;
     const reader = new FileReader();
     reader.onload = e => {
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
       const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:""});
-      callback(data);
+      db.ref('databases/rulesData').set(data);
+      input.value = ""; 
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function uploadRegions(input) {
+    const file = input.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:""});
+      const parsed = raw.map(r => {
+        const keys = Object.keys(r);
+        return { name: String(r[keys[0]]||'').trim(), role: String(r[keys[1]]||'Bölgə müdiri').trim() };
+      }).filter(x => x.name && !x.name.toLowerCase().includes('ad soyad'));
+      db.ref('databases/regionsData').set(parsed);
+      input.value = ""; 
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // YENİ: Excel-dəki bütün səhifələri (sheet-ləri) tək-tək oxuyan və birləşdirən funksiya
+  function uploadNorm(input) {
+    const file = input.files[0]; if(!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      let allParsedData = [];
+
+      // Bütün sheet-lərin içində dövr edirik
+      wb.SheetNames.forEach(sheetName => {
+        const raw = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {defval:""});
+        
+        const parsedSheet = raw.map(row => {
+          let newRow = {};
+          // Sütun başlıqlarını analiz edirik
+          for(let key in row) {
+            let c = key.trim().toLowerCase();
+            if(c.includes('kod')||c==='i-kod') newRow['İ-kod']=row[key];
+            else if(c.includes('ad')&&c.includes('soyad')) newRow['Ad Soyad Ata adı']=row[key];
+            else if(c.includes('vəzifə')||c.includes('vezife')) newRow['Vəzifə']=row[key];
+            else if(c.includes('mağaza')||c.includes('filial')||c.includes('şöbə')) newRow['Mağaza']=row[key];
+          }
+          // Əgər axtarışla tapmadırsa, birbaşa spesifik adlara baxırıq
+          if(!newRow['İ-kod']) newRow['İ-kod'] = row['İ-kod']||row['Kod']||row['I-kod']||'';
+          if(!newRow['Ad Soyad Ata adı']) newRow['Ad Soyad Ata adı'] = row['Ad Soyad Ata adı']||row['Ad Soyad']||row['İşçinin adı']||'';
+          if(!newRow['Vəzifə']) newRow['Vəzifə'] = row['Vəzifə']||row['Vəzifəsi']||'';
+          if(!newRow['Mağaza']) newRow['Mağaza'] = row['Mağaza']||row['Filial']||row['Şöbə']||'';
+          
+          return newRow;
+        }).filter(r => r['İ-kod'] !== ''); // Yalnız İ-kodu olan sətrləri saxla
+
+        allParsedData = allParsedData.concat(parsedSheet); // Dataları ümumi massivə əlavə et
+      });
+
+      // Buluda yazırıq
+      db.ref('databases/normData').set(allParsedData);
+      alert(`İşçi siyahısı uğurla yeniləndi! Cəmi tapılan işçi: ${allParsedData.length}`);
       input.value = ""; 
     };
     reader.readAsArrayBuffer(file);
@@ -822,7 +843,7 @@
       const tr = input.closest('tr');
       const nameInput = tr.querySelector(`.a-w${idx}n`);
       nameInput.value = emp['Ad Soyad Ata adı']||'';
-      nameInput.dataset.role = emp['Vəzifə']||''; // save role invisibly
+      nameInput.dataset.role = emp['Vəzifə']||''; 
     }
   }
 
@@ -888,7 +909,6 @@
     const m = getManagerMeta(rawMgr);
     const dateStr = row.date ? row.date.split('-').reverse().join('.') : '';
     
-    // Nümunə ərizə standartına uyğun cədvəl bazlı HTML (Həm Word, Həm Print üçün idealdır)
     return `
       <table style="width:100%; border:none; margin-bottom:20pt; font-family:'Times New Roman', Times, serif; color:#000;">
         <tr>
