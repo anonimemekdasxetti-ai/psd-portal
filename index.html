@@ -59,13 +59,7 @@
     }
 
     /* HEADER & BANNER */
-    .top-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
+    .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     .brand-group { display: flex; align-items: center; gap: 16px; }
     .brand-logo-img { height: 44px; cursor: pointer; filter: drop-shadow(0 4px 6px rgba(225, 29, 72, 0.15)); }
     .portal-title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-dark); border-left: 4px solid var(--be-red); padding-left: 12px; display: flex; flex-direction: column; }
@@ -100,7 +94,7 @@
     .btn-excel { background: #10b981; color: #fff; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2); }
     .btn-excel:hover { background: #059669; }
 
-    /* MODERN TABLE UX */
+    /* MODERN TABLE UX (WIDER SPACING) */
     .table-container { background: #fff; border-radius: 16px; overflow-x: auto; border: 1px solid #e2e8f0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
     table { width: 100%; border-collapse: collapse; min-width: 2600px; }
     th { background: #f8fafc; color: var(--text-muted); font-weight: 700; font-size: 11px; text-transform: uppercase; padding: 18px 16px; text-align: left; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
@@ -147,7 +141,7 @@
        ======================================================== */
     @media print {
       body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
-      @page { size: A4 portrait; margin: 2.5cm 1.5cm 2.5cm 3cm; } /* Sol 3cm, Sağ 1.5cm rəsmi standartı */
+      @page { size: A4 portrait; margin: 0 !important; } 
       .no-print { display: none !important; }
       
       #printableArea {
@@ -155,13 +149,14 @@
         position: absolute;
         left: 0; top: 0;
         width: 100%;
+        min-height: 297mm;
         background: #fff;
         border: none;
         box-shadow: none;
-        font-family: 'Times New Roman', Times, serif !important;
-        color: #000 !important;
-        padding: 0 !important;
+        /* YUKARI AŞAĞI SAĞ SOL MƏCBURİ PADDING (Boşluqlar yox seçilsə belə) */
+        padding: 2.5cm 1.5cm 2.5cm 2.5cm !important; 
         margin: 0 !important;
+        box-sizing: border-box;
       }
       
       /* Reset all typography to strict standard */
@@ -738,7 +733,7 @@
         </div>
       </div>
       
-      <div style="text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 15pt;">
+      <div style="text-align: center; font-size: 14pt; font-weight: bold; margin-bottom: 20pt;">
         TƏQDİMAT
       </div>
       
@@ -746,16 +741,18 @@
         Cəmiyyətin Pərakəndə Satış şöbəsinin ${row.store} mağazasında, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}), davranış qaydalarının ${row.ruleId||''} bəndinə əsasən (${row.ruleDesc||''}) ${row.penalty||''} verilsin.
       </div>
       
-      <div style="text-align: left; margin-bottom: 35pt;">
+      <!-- Tarix ilə İmzalar arasındakı məsafə xeyli artırıldı (80pt aşağı itələndi) -->
+      <div style="text-align: left; margin-bottom: 80pt;">
         Tarix: ${dateStr}-cı il
       </div>
       
-      <div style="display: flex; justify-content: space-between; margin-bottom: 20pt; align-items: flex-end;">
+      <!-- İmza sətirləri arasında məsafə 35pt təyin edildi -->
+      <div style="display: flex; justify-content: space-between; margin-bottom: 35pt; align-items: flex-end;">
         <div style="width: 45%;">${m.managerSigLabel}</div>
         <div style="width: 45%; border-bottom: 1pt solid black; height: 15pt;"></div>
       </div>
       
-      <div style="display: flex; justify-content: space-between; margin-bottom: 20pt; align-items: flex-end;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 35pt; align-items: flex-end;">
         <div style="width: 45%;">Departament Direktorunun imzası:</div>
         <div style="width: 45%; border-bottom: 1pt solid black; height: 15pt;"></div>
       </div>
@@ -777,11 +774,11 @@
         “Baku Electronics” MMC – nin əməkdaşı, ${row.role} vəzifəsində çalışan ${row.name} (${row.code}) ${row.aktText||'......'}
       </div>
       
-      <div style="text-align: justify; text-indent: 1.25cm; margin-bottom: 30pt;">
+      <div style="text-align: justify; text-indent: 1.25cm; margin-bottom: 60pt;">
         Biz aşağıda imza çəkənlər aktın doğruluğunu təsdiq edirik.
       </div>
       
-      <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 30pt;">
+      <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 40pt;">
         <div style="width: 40%;">
           <b>${row.r1||''}</b><br>
           <span style="font-size: 10pt;">Vəzifəsi</span>
@@ -795,7 +792,7 @@
         </div>
       </div>
       
-      <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 30pt;">
+      <div style="display: flex; justify-content: space-between; text-align: center; margin-bottom: 40pt;">
         <div style="width: 40%;">
           <b>${row.r2||''}</b><br>
           <span style="font-size: 10pt;">Vəzifəsi</span>
