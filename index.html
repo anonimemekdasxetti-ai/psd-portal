@@ -9,6 +9,8 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+  
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -68,27 +70,53 @@
     .portal-title { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-dark); border-left: 3px solid var(--be-red); padding-left: 10px; display: flex; flex-direction: column; line-height: 1.1; }
     .portal-subtitle { font-size: 9px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
 
-    /* NAVIGATION TABS */
+    /* HEADER RIGHT ACTIONS & NAVIGATION TABS */
+    .header-right { display: flex; align-items: center; gap: 8px; }
     .nav-tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.6); padding: 4px; border-radius: 8px; border: 1px solid var(--glass-border); }
     .nav-btn { padding: 6px 16px; font-size: 12px; font-weight: 700; border-radius: 6px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; }
     .nav-btn:hover { color: var(--text-dark); background: rgba(255,255,255,0.8); }
     .nav-btn.active { background: #fff; color: var(--be-red); box-shadow: var(--shadow-sm); }
 
+    /* GEAR SETTINGS BUTTON */
+    .gear-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      color: var(--text-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+    }
+    .gear-btn:hover {
+      background: var(--be-red-light);
+      color: var(--be-red);
+      border-color: #fecdd3;
+      transform: rotate(45deg);
+    }
+
     /* CONTROLS GRID */
-    .controls-panel { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .controls-panel { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .controls-grid { display: flex; gap: 10px; flex: 1; }
-    .control-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+    .control-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; }
     .control-box label { font-weight: 700; font-size: 11px; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; margin:0;}
     
-    /* INPUT FILE BUTTONS */
-    .file-input-wrapper { display: flex; align-items: center; gap: 8px; }
-    .file-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; font-size: 10px; font-weight: 600; color: var(--text-dark); cursor: pointer; transition: 0.2s; }
-    .file-btn:hover { background: #e2e8f0; }
-    .file-input-wrapper span { font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+    /* INPUT FILE BUTTONS (IN SETTINGS MODAL) */
+    .settings-list { display: flex; flex-direction: column; gap: 12px; }
+    .settings-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .settings-item label { font-weight: 700; font-size: 12px; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; margin: 0; }
+    .file-input-wrapper { display: flex; align-items: center; gap: 10px; }
+    .file-btn { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 12px; font-size: 11px; font-weight: 600; color: var(--text-dark); cursor: pointer; transition: 0.2s; }
+    .file-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .file-input-wrapper span { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
 
     .control-box input[type="text"], .control-box input[type="date"] { padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 11px; background: #f8fafc; outline: none; }
     .control-box input:focus { border-color: var(--be-red); background: #fff; }
-    .status-badge { padding: 2px 8px; border-radius: 12px; font-size: 9px; font-weight: 700; }
+    .status-badge { padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: 700; }
     .status-ready { background: var(--success-light); color: var(--success); }
     .status-wait { background: var(--warning-light); color: var(--warning); }
 
@@ -106,11 +134,114 @@
     /* MODERN TABLE UX */
     .table-container { 
       background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.02); 
-      flex: 1; overflow: auto; display: flex; flex-direction: column;
+      flex: 1; overflow: auto; display: block;
     }
     table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 2600px; }
-    th { background: #f8fafc; color: var(--text-muted); font-weight: 700; font-size: 10px; text-transform: uppercase; padding: 12px 10px; text-align: left; border-bottom: 2px solid #e2e8f0; white-space: nowrap; position: sticky; top: 0; z-index: 10; }
-    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    
+    thead th { 
+      background: #f8fafc; 
+      color: var(--text-muted); 
+      font-weight: 700; 
+      font-size: 10px; 
+      text-transform: uppercase; 
+      padding: 12px 10px; 
+      text-align: left; 
+      border-bottom: 2px solid #e2e8f0; 
+      white-space: nowrap; 
+      position: sticky; 
+      top: 0; 
+      z-index: 20; 
+      vertical-align: middle; 
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    /* EXCEL STYLE FILTER HEADER & POPUP */
+    .th-content { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .filter-icon { 
+      cursor: pointer; 
+      font-size: 11px; 
+      color: #94a3b8; 
+      padding: 2px 5px; 
+      border-radius: 4px;
+      background: #eef2f6;
+      transition: all 0.2s; 
+      user-select: none; 
+      line-height: 1;
+    }
+    .filter-icon:hover { background: #e2e8f0; color: var(--text-dark); }
+    .filter-icon.active { background: var(--be-red-light); color: var(--be-red); font-weight: 800; }
+
+    .column-filter-popup {
+      position: absolute;
+      top: calc(100% + 2px);
+      left: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+      padding: 10px;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 220px;
+      max-width: 280px;
+      font-weight: normal;
+      text-transform: none;
+      cursor: default;
+    }
+    .column-filter-popup.show { display: flex; }
+    .popup-search { 
+      width: 100%; 
+      padding: 6px 9px; 
+      font-size: 11px; 
+      border: 1px solid #cbd5e1; 
+      border-radius: 6px; 
+      outline: none; 
+      color: var(--text-dark);
+    }
+    .popup-search:focus { border-color: var(--be-red); }
+
+    .checklist-container {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      padding: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f8fafc;
+    }
+    .checklist-container label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin: 0;
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .checklist-container label.all-label {
+      font-weight: 700;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-bottom: 2px;
+    }
+    .checklist-container input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--be-red); cursor: pointer; }
+
+    .filter-actions { display: flex; justify-content: space-between; gap: 6px; }
+    .filter-actions button { flex: 1; padding: 6px 8px; font-size: 11px; border-radius: 6px; cursor: pointer; border: none; font-weight: 700; transition: 0.2s; }
+    .filter-actions .btn-clear { background: #f1f5f9; color: var(--text-dark); border: 1px solid #cbd5e1; }
+    .filter-actions .btn-clear:hover { background: #e2e8f0; }
+    .filter-actions .btn-apply { background: var(--be-red); color: #fff; }
+    .filter-actions .btn-apply:hover { background: var(--be-red-hover); }
+
+    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; font-size: 11px; color: var(--text-muted); font-weight: 600; }
     tr:hover td { background: var(--be-red-light); }
     td input, td select, td textarea { width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 6px; font-size: 11px; background: #f8fafc; color: var(--text-dark); transition: all 0.2s; }
     td input:hover, td select:hover, td textarea:hover { border-color: #cbd5e1; background: #fff; }
@@ -133,32 +264,72 @@
     body.compact-view .controls-grid { display: none; } 
     body.compact-view .action-row { margin-bottom: 10px; }
     body.compact-view table { min-width: 100%; } 
-    body.compact-view th { padding: 8px 6px; font-size: 9px; white-space: normal; }
-    body.compact-view td { padding: 4px 6px; }
+    body.compact-view th { padding: 6px; font-size: 9px; white-space: normal; }
+    body.compact-view td { padding: 4px 6px; font-size: 10px; }
     body.compact-view td input, body.compact-view td select, body.compact-view td textarea { padding: 6px; font-size: 10px; }
     body.compact-view .cell-textarea { min-height: 36px; }
     body.compact-view .btn-sm { padding: 4px 6px; font-size: 10px; }
 
     /* DASHBOARD */
-    .dashboard-grid { display: grid; gap: 20px; overflow-y: auto; flex:1; padding-right:10px; }
-    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .dashboard-grid { display: grid; gap: 20px; overflow-y: auto; flex:1; padding-right:10px; padding-bottom: 20px; }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
     .kpi-card { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; border-left: 4px solid var(--be-red); box-shadow: var(--shadow-sm); }
-    .kpi-title { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;}
-    .kpi-val { font-size: 28px; font-weight: 800; color: var(--text-dark); letter-spacing: -1px; }
-    .charts-row { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
-    .chart-card { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm); }
+    .kpi-card.clickable { cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .kpi-card.clickable:hover { transform: translateY(-2px); box-shadow: 0 6px 14px -3px rgba(225, 29, 72, 0.12); }
+    .kpi-title { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-bottom: 8px;}
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--text-dark); letter-spacing: -1px; display: flex; align-items: baseline; gap: 8px; }
+    
+    .percent-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; vertical-align: middle; }
+    .bg-green { background: #d1fae5; color: #059669; }
+    .bg-red { background: #ffe4e6; color: #e11d48; }
+    .bg-amber { background: #fef3c7; color: #d97706; }
+    .bg-gray { background: #f1f5f9; color: #64748b; }
+
+    .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .chart-card { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm); min-height: 300px; display: flex; flex-direction: column; justify-content: center;}
+
+    /* REPEAT OFFENDERS DASHBOARD CARD */
+    .repeat-card { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; border-top: 4px solid var(--be-red); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 14px; }
+    .repeat-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .repeat-title-group { display: flex; align-items: center; gap: 10px; }
+    .repeat-title { font-size: 15px; font-weight: 800; color: var(--text-dark); margin: 0; }
+    .repeat-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .repeat-select, .repeat-search {
+      padding: 7px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dark);
+      background: #f8fafc;
+      outline: none;
+    }
+    .repeat-select:focus, .repeat-search:focus { border-color: var(--be-red); background: #fff; }
+    .repeat-table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 360px; overflow-y: auto; }
+    .repeat-table { width: 100%; min-width: 820px; border-collapse: collapse; }
+    .repeat-table th { background: #f8fafc; color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 5; }
+    .repeat-table td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; font-size: 11px; color: var(--text-dark); font-weight: 500; vertical-align: top; }
+    .repeat-table tr:hover td { background: #fff1f2; }
+    .history-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .history-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; background: #f1f5f9; color: var(--text-dark); border: 1px solid #e2e8f0; }
+    .history-chip.chip-warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+    .history-chip.chip-rep { background: #ffe4e6; border-color: #fecdd3; color: #9f1239; }
+    .history-chip.chip-akt { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
 
     /* MODALLAR */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 9000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
     .modal-overlay.active { opacity: 1; pointer-events: all; }
     .modal-content { background: #fff; border-radius: 16px; width: 90%; max-width: 600px; padding: 24px; box-shadow: var(--shadow-lg); transform: translateY(20px); transition: transform 0.3s ease; }
     .modal-overlay.active .modal-content { transform: translateY(0); }
     
-    .modal-header { font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--text-dark); }
+    .modal-header { font-size: 18px; font-weight: 800; margin-bottom: 16px; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; }
+    .modal-close-x { background: none; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+    .modal-close-x:hover { background: #f1f5f9; color: var(--text-dark); }
     .modal-body textarea { width: 100%; height: 200px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 13px; line-height: 1.5; resize: none; }
     .modal-body textarea:focus { border-color: var(--be-red); outline: none; }
 
     /* TƏHLÜKƏSİZLİK ŞİFRƏSİ MODALI STİLLƏRİ */
+    #authModal { z-index: 10000; }
     .auth-modal-content { max-width: 350px; text-align: center; }
     .auth-icon { font-size: 40px; margin-bottom: 10px; }
     .auth-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
@@ -190,53 +361,35 @@
       <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="uploadLogoFile(this)">
       <div class="portal-title">
         İNTİZAM TƏNBEHİ VƏ AKT PORTALI
-        <span class="portal-subtitle">PƏRAKƏNDƏ SATIŞ DEPARTAMENTİ</span>
+        <span class="portal-subtitle">PƏRAKƏNDƏ SATIŞ DEPARTAMENTİ <span style="color: var(--be-red); margin-left: 6px; font-weight: 800;">| PERFORMANCE MANAGEMENT</span></span>
       </div>
     </div>
-    <div class="nav-tabs">
-      <button class="nav-btn active" onclick="switchTab('taqdimat', this)">Təqdimatlar</button>
-      <button class="nav-btn" onclick="switchTab('akt', this)">İzahat Aktları</button>
-      <button class="nav-btn" onclick="switchTab('dashboard', this)">Analitika</button>
+    <div class="header-right">
+      <div class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('taqdimat', this)">Təqdimatlar</button>
+        <button class="nav-btn" onclick="switchTab('akt', this)">İzahat Aktları</button>
+        <button class="nav-btn" onclick="switchTab('dashboard', this)">Analitika</button>
+      </div>
+      <button class="gear-btn" onclick="openSettingsModal()" title="Baza Ayarları">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
     </div>
   </div>
 
-  <!-- UPLOAD & CONTROLS -->
+  <!-- CONTROLS -->
   <div class="controls-panel">
       <div class="controls-grid">
-        <div class="control-box">
-          <label>1. Davranış Qaydaları <span id="stRules" class="status-badge status-wait">Yüklənməyib</span></label>
-          <div class="file-input-wrapper">
-             <button class="file-btn" onclick="document.getElementById('fileRules').click()">Fayl Seç</button>
-             <span id="nameRules">Fayl seçilməyib</span>
-             <input type="file" id="fileRules" accept=".xlsx, .xls" style="display:none;" onchange="uploadRules(this)">
-          </div>
-        </div>
-        <div class="control-box">
-          <label>2. Şöbə Rəhbərləri <span id="stRegions" class="status-badge status-wait">Yüklənməyib</span></label>
-          <div class="file-input-wrapper">
-             <button class="file-btn" onclick="document.getElementById('fileRegions').click()">Fayl Seç</button>
-             <span id="nameRegions">Fayl seçilməyib</span>
-             <input type="file" id="fileRegions" accept=".xlsx, .xls" style="display:none;" onchange="uploadRegions(this)">
-          </div>
-        </div>
-        <div class="control-box">
-          <label>3. İşçi Siyahısı <span id="stNorm" class="status-badge status-wait">Yüklənməyib</span></label>
-          <div class="file-input-wrapper">
-             <button class="file-btn" onclick="document.getElementById('fileNorm').click()">Fayl Seç</button>
-             <span id="nameNorm">Fayl seçilməyib</span>
-             <input type="file" id="fileNorm" accept=".xlsx, .xls" style="display:none;" onchange="uploadNorm(this)">
-          </div>
-        </div>
-        <div class="control-box" style="flex: 1.5;">
-          <label>Axtarış (İ-kod / Ad / Mağaza)</label>
-          <input type="text" id="filterText" placeholder="Məs: İ-2475..." oninput="filterTable()">
+        <div class="control-box" style="max-width: 420px;">
+          <label>Ümumi Axtarış (İ-kod / Ad / Mağaza)</label>
+          <input type="text" id="filterText" placeholder="Məs: İ-2475..." oninput="applyAllFilters()">
         </div>
       </div>
       
       <div class="action-row">
-        <button class="btn btn-outline" id="btnFitScreen" onclick="toggleFullScreenAndFit()">🔲 Tam Ekran</button>
-        <button class="btn btn-outline" onclick="requestAuth('resetDB')">⚠️ Təmizlə</button>
-        <button class="btn btn-excel" onclick="exportFilteredToExcel()">📊 Excel</button>
+        <button class="btn btn-excel" onclick="exportFilteredToExcel()">📊 Excel İxrac</button>
         <button class="btn btn-primary" onclick="addNewRowActivePage()">+ Yeni Sətir</button>
       </div>
   </div>
@@ -247,15 +400,105 @@
       <thead>
         <tr>
           <th style="width: 50px;">№</th>
-          <th style="width: 130px;">Tarix</th>
-          <th style="width: 200px;">Rəhbər</th>
-          <th style="width: 110px;">İ-kod</th>
-          <th style="width: 200px;">Ad Soyad</th>
-          <th style="width: 160px;">Vəzifə</th>
-          <th style="width: 160px;">Mağaza</th>
-          <th style="width: 90px;">Bənd</th>
-          <th>Pozuntu Detalı</th>
-          <th style="width: 160px;">Tənbeh Növü</th>
+          <th style="width: 130px;">
+            <div class="th-content"><span>Tarix</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-date')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-date" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-date')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-date')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-date')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 200px;">
+            <div class="th-content"><span>Rəhbər</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-mgr')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-mgr" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-mgr')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-mgr')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-mgr')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 110px;">
+            <div class="th-content"><span>İ-kod</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-code')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-code" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-code')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-code')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-code')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 200px;">
+            <div class="th-content"><span>Ad Soyad</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-name')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-name" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-name')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-name')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-name')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 160px;">
+            <div class="th-content"><span>Vəzifə</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-role')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-role" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-role')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-role')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-role')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 160px;">
+            <div class="th-content"><span>Mağaza</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-store')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-store" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-store')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-store')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-store')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 90px;">
+            <div class="th-content"><span>Bənd</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-rule')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-rule" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-rule')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-rule')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-rule')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th>
+            <div class="th-content"><span>Pozuntu Detalı</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-desc')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-desc" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-desc')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-desc')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-desc')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 160px;">
+            <div class="th-content"><span>Tənbeh Növü</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 't-pen')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-t-pen" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 't-pen')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('t-pen')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('t-pen')">Axtar</button>
+              </div>
+            </div>
+          </th>
           <th style="width: 160px;">Tutulma</th>
           <th style="width: 180px; text-align:center;">Əməliyyatlar</th>
         </tr>
@@ -270,12 +513,72 @@
       <thead>
         <tr>
           <th style="width: 50px;">№</th>
-          <th style="width: 130px;">Tarix</th>
-          <th style="width: 110px;">İ-kod</th>
-          <th style="width: 200px;">Ad Soyad</th>
-          <th style="width: 160px;">Vəzifə</th>
-          <th style="width: 160px;">Mağaza</th>
-          <th>Akt Mətni</th>
+          <th style="width: 130px;">
+            <div class="th-content"><span>Tarix</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 'a-date')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-a-date" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 'a-date')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('a-date')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('a-date')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 110px;">
+            <div class="th-content"><span>İ-kod</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 'a-code')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-a-code" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 'a-code')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('a-code')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('a-code')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 200px;">
+            <div class="th-content"><span>Ad Soyad</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 'a-name')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-a-name" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 'a-name')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('a-name')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('a-name')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 160px;">
+            <div class="th-content"><span>Vəzifə</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 'a-role')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-a-role" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 'a-role')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('a-role')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('a-role')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th style="width: 160px;">
+            <div class="th-content"><span>Mağaza</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 'a-store')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-a-store" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 'a-store')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('a-store')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('a-store')">Axtar</button>
+              </div>
+            </div>
+          </th>
+          <th>
+            <div class="th-content"><span>Akt Mətni</span> <span class="filter-icon" onclick="toggleColumnFilter(event, 'a-text')">▼</span></div>
+            <div class="column-filter-popup" id="filter-pop-a-text" onclick="event.stopPropagation()">
+              <input type="text" class="popup-search" placeholder="Axtar..." oninput="filterChecklist(this)" onkeydown="handleFilterKey(event, 'a-text')">
+              <div class="checklist-container"></div>
+              <div class="filter-actions">
+                <button type="button" class="btn-clear" onclick="clearColumnFilter('a-text')">Təmizlə</button>
+                <button type="button" class="btn-apply" onclick="applyColFilter('a-text')">Axtar</button>
+              </div>
+            </div>
+          </th>
           <th style="width: 200px;">Şahid 1</th>
           <th style="width: 200px;">Şahid 2</th>
           <th style="width: 200px;">Şahid 3</th>
@@ -289,13 +592,118 @@
   <!-- DASHBOARD -->
   <div id="dashboardView" class="dashboard-grid" style="display:none;">
     <div class="kpi-row">
-      <div class="kpi-card"><div class="kpi-title">Toplam Tənbeh</div><div class="kpi-val" id="kpiCount">0</div></div>
-      <div class="kpi-card"><div class="kpi-title">Maddi Cərimə</div><div class="kpi-val" id="kpiAzn">0 ₼</div></div>
-      <div class="kpi-card"><div class="kpi-title">Top Mağaza</div><div class="kpi-val" id="kpiTopStore" style="font-size:20px;">-</div></div>
+      <div class="kpi-card">
+          <div class="kpi-title">Toplam Tənbeh Müraciəti</div>
+          <div class="kpi-val"><span id="kpiCount">0</span> <span id="kpiCountPct" class="percent-badge bg-gray">0%</span></div>
+      </div>
+      <div class="kpi-card">
+          <div class="kpi-title">Top Mağaza</div>
+          <div class="kpi-val"><span id="kpiTopStore" style="font-size:20px;">-</span> <span id="kpiTopStorePct" class="percent-badge bg-red">0%</span></div>
+      </div>
+      <div class="kpi-card">
+          <div class="kpi-title">Ən Çox Tənbeh Verən Rəhbər</div>
+          <div class="kpi-val"><span id="kpiTopManager" style="font-size:20px;">-</span> <span id="kpiTopManagerPct" class="percent-badge bg-red">0%</span></div>
+      </div>
+      <div class="kpi-card">
+          <div class="kpi-title">Tərtib Edilmiş Akt</div>
+          <div class="kpi-val"><span id="kpiAktsCount">0</span> <span id="kpiAktsCountPct" class="percent-badge bg-gray">0%</span></div>
+      </div>
+      <div class="kpi-card clickable" onclick="document.getElementById('repeatOffendersCard').scrollIntoView({behavior:'smooth'})" title="Siyahıya keçid üçün klikləyin">
+          <div class="kpi-title">Təkrar Tənbeh (2+ Dəfə)</div>
+          <div class="kpi-val"><span id="kpiRepeatCount">0</span> <span id="kpiRepeatPct" class="percent-badge bg-amber">0%</span></div>
+      </div>
     </div>
+
     <div class="charts-row">
       <div class="chart-card"><canvas id="chartStores"></canvas></div>
+      <div class="chart-card"><canvas id="chartManagers"></canvas></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card"><canvas id="chartRoles"></canvas></div>
       <div class="chart-card"><canvas id="chartPenalty"></canvas></div>
+    </div>
+
+    <!-- TƏKRARLANAN TƏNBEH VƏ İZAHAT ALAN İŞÇİLƏR PANELİ -->
+    <div class="repeat-card" id="repeatOffendersCard">
+      <div class="repeat-header">
+        <div class="repeat-title-group">
+          <h3 class="repeat-title">⚠️ Təkrarlanan Tənbeh və İzahat Alan İşçilər (Risk Qrupu)</h3>
+          <span id="repeatResultBadge" class="status-badge status-wait">0 işçi</span>
+        </div>
+        <div class="repeat-controls">
+          <select id="repeatMinCount" class="repeat-select" onchange="renderRepeatOffenders()">
+            <option value="2" selected>2 və daha çox (2+ dəfə)</option>
+            <option value="3">3 və daha çox (3+ dəfə)</option>
+            <option value="4">4 və daha çox (4+ dəfə)</option>
+          </select>
+          <select id="repeatTypeFilter" class="repeat-select" onchange="renderRepeatOffenders()">
+            <option value="ALL_PENALTIES" selected>Bütün İntizam Tənbehləri</option>
+            <option value="Yazılı xəbərdarlıq">Yazılı xəbərdarlıq</option>
+            <option value="Töhmət">Töhmət</option>
+            <option value="Şiddətli töhmət">Şiddətli töhmət</option>
+            <option value="COMBINED">Tənbehlər + İzahat Aktları (Birgə)</option>
+            <option value="ONLY_AKT">Yalnız İzahat Aktları</option>
+          </select>
+          <input type="text" id="repeatSearchInput" class="repeat-search" placeholder="İşçi, İ-kod və ya mağaza..." oninput="renderRepeatOffenders()">
+          <button class="btn btn-excel" style="padding: 7px 12px;" onclick="exportRepeatOffendersExcel()">📥 Excel-ə Yüklə</button>
+        </div>
+      </div>
+
+      <div class="repeat-table-wrap">
+        <table class="repeat-table">
+          <thead>
+            <tr>
+              <th style="width: 45px;">№</th>
+              <th style="width: 95px;">İ-kod</th>
+              <th style="width: 190px;">Ad Soyad</th>
+              <th style="width: 150px;">Vəzifə</th>
+              <th style="width: 150px;">Mağaza</th>
+              <th style="width: 95px; text-align:center;">Təkrar Sayı</th>
+              <th>Ardıcıl Tarixçə (Tarix — Növ — Bənd)</th>
+            </tr>
+          </thead>
+          <tbody id="repeatOffendersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS POPUP MODAL (BAZA AYARLARI) -->
+<div class="modal-overlay" id="settingsModal" onclick="if(event.target===this) closeSettingsModal()">
+  <div class="modal-content" style="max-width: 480px;">
+    <div class="modal-header">
+      <span>⚙️ Baza İdarəetməsi və Ayarlar</span>
+      <button class="modal-close-x" onclick="closeSettingsModal()">✕</button>
+    </div>
+    <div class="settings-list">
+      <div class="settings-item">
+        <label>1. Davranış Qaydaları <span id="stRules" class="status-badge status-wait">Yüklənməyib</span></label>
+        <div class="file-input-wrapper">
+           <button class="file-btn" onclick="document.getElementById('fileRules').click()">Fayl Seç</button>
+           <span id="nameRules">Fayl seçilməyib</span>
+           <input type="file" id="fileRules" accept=".xlsx, .xls" style="display:none;" onchange="uploadRules(this)">
+        </div>
+      </div>
+      <div class="settings-item">
+        <label>2. Şöbə Rəhbərləri <span id="stRegions" class="status-badge status-wait">Yüklənməyib</span></label>
+        <div class="file-input-wrapper">
+           <button class="file-btn" onclick="document.getElementById('fileRegions').click()">Fayl Seç</button>
+           <span id="nameRegions">Fayl seçilməyib</span>
+           <input type="file" id="fileRegions" accept=".xlsx, .xls" style="display:none;" onchange="uploadRegions(this)">
+        </div>
+      </div>
+      <div class="settings-item">
+        <label>3. İşçi Siyahısı <span id="stNorm" class="status-badge status-wait">Yüklənməyib</span></label>
+        <div class="file-input-wrapper">
+           <button class="file-btn" onclick="document.getElementById('fileNorm').click()">Fayl Seç</button>
+           <span id="nameNorm">Fayl seçilməyib</span>
+           <input type="file" id="fileNorm" accept=".xlsx, .xls" style="display:none;" onchange="uploadNorm(this)">
+        </div>
+      </div>
+    </div>
+    <div class="action-row" style="justify-content: flex-end; margin-top: 18px; margin-bottom: 0;">
+      <button class="btn btn-outline" onclick="closeSettingsModal()">Bağla</button>
     </div>
   </div>
 </div>
@@ -318,7 +726,7 @@
 <div class="modal-overlay" id="authModal">
   <div class="modal-content auth-modal-content">
     <div class="auth-icon">🔒</div>
-    <div class="modal-header" style="margin-bottom: 5px;">Səlahiyyət Təsdiqi</div>
+    <div class="modal-header" style="margin-bottom: 5px; justify-content: center;">Səlahiyyət Təsdiqi</div>
     <div class="auth-desc">Bu əməliyyatı icra etmək üçün təhlükəsizlik şifrəsini daxil edin.</div>
     
     <div class="pass-input-wrapper">
@@ -342,6 +750,8 @@
 <datalist id="ruleList"></datalist>
 
 <script>
+  Chart.register(ChartDataLabels);
+
   // =========================================================================
   // FIREBASE CONFIG & GLOBAL VARS
   // =========================================================================
@@ -360,10 +770,18 @@
   let activeTab = 'taqdimat';
   let activeAktRow = null;
   let charts = {};
+  let latestRepeatList = [];
 
   const CORRECT_PASS = "1905";
   let pendingAuthAction = null; 
   let isTyping = false;
+  let columnFilters = {};
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.column-filter-popup') && !e.target.classList.contains('filter-icon')) {
+      document.querySelectorAll('.column-filter-popup').forEach(p => p.classList.remove('show'));
+    }
+  });
 
   // =========================================================================
   // INITIALIZATION
@@ -377,11 +795,13 @@
     db.ref('databases/regionsData').on('value', s => { regionsData = s.val()||[]; updateBadge('stRegions', regionsData.length); });
     db.ref('databases/normData').on('value', s => { normData = s.val()||[]; updateBadge('stNorm', normData.length); buildDatalists(); });
 
+    // firebase real-time listeners
     db.ref('taqdimat_rows').on('value', s => {
       if(isTyping) return;
       const data = s.val() || {};
       currentRows = Object.keys(data).map(k => ({...data[k], fbKey: k}));
       renderTaqdimat();
+      applyAllFilters();
       if(activeTab==='dashboard') renderDashboard();
     });
 
@@ -390,6 +810,8 @@
       const data = s.val() || {};
       currentAktRows = Object.keys(data).map(k => ({...data[k], fbKey: k}));
       renderAkt();
+      applyAllFilters();
+      if(activeTab==='dashboard') renderDashboard();
     });
 
     document.getElementById('authPasswordInput').addEventListener('keypress', function (e) {
@@ -398,7 +820,7 @@
   };
 
   document.addEventListener('focusin', e => {
-      if(e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') {
+      if((e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') && !e.target.closest('.column-filter-popup') && e.target.id !== 'filterText' && e.target.id !== 'repeatSearchInput') {
           isTyping = true;
       }
   });
@@ -415,6 +837,7 @@
     document.getElementById('aktView').style.display = tab==='akt'?'block':'none';
     document.getElementById('dashboardView').style.display = tab==='dashboard'?'grid':'none';
     if(tab==='dashboard') renderDashboard();
+    else applyAllFilters();
   }
 
   function updateBadge(id, len) {
@@ -423,25 +846,16 @@
     else { el.className = 'status-badge status-wait'; el.innerText = `Yüklənməyib`; }
   }
 
-  function toggleFullScreenAndFit() {
-    const body = document.body;
-    const btn = document.getElementById('btnFitScreen');
-    body.classList.toggle('compact-view');
-    if (body.classList.contains('compact-view')) {
-        btn.innerHTML = "↙️ Normala Qayıt";
-        if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(e => console.log(e));
-    } else {
-        btn.innerHTML = "🔲 Tam Ekran";
-        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(e => console.log(e));
-    }
+  // =========================================================================
+  // SETTINGS MODAL (BAZA AYARLARI POP-UP)
+  // =========================================================================
+  function openSettingsModal() {
+    document.getElementById('settingsModal').classList.add('active');
   }
 
-  document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && document.body.classList.contains('compact-view')) {
-          document.body.classList.remove('compact-view');
-          document.getElementById('btnFitScreen').innerHTML = "🔲 Tam Ekran";
-      }
-  });
+  function closeSettingsModal() {
+    document.getElementById('settingsModal').classList.remove('active');
+  }
 
   // =========================================================================
   // TƏHLÜKƏSİZLİK ŞİFRƏSİ MƏNTİQİ
@@ -489,8 +903,6 @@
               db.ref(`${action.params.path}/${action.params.key}`).update({ isLocked: false });
           } else if (action.type === 'deleteRow') {
               db.ref(`${action.params.path}/${action.params.key}`).remove();
-          } else if (action.type === 'resetDB') {
-              db.ref().remove(); alert("Baza sıfırlandı!");
           } else if (action.type === 'uploadFile') {
               processFileUpload(action.params.inputEl, action.params.fileType);
           }
@@ -498,7 +910,7 @@
   }
 
   // =========================================================================
-  // FILE UPLOADS 
+  // FILE UPLOADS
   // =========================================================================
   function uploadLogoFile(input) {
     const file = input.files[0]; if(!file) return;
@@ -576,6 +988,7 @@
                       if(!newRow['Ad Soyad Ata adı']) newRow['Ad Soyad Ata adı'] = row['Ad Soyad Ata adı']||row['Ad Soyad']||row['İşçinin adı']||'';
                       if(!newRow['Vəzifə']) newRow['Vəzifə'] = row['Vəzifə']||row['Vəzifəsi']||'';
                       if(!newRow['Mağaza']) newRow['Mağaza'] = row['Mağaza']||row['Filial']||row['Şöbə']||'';
+                      
                       return newRow;
                   }).filter(r => r['İ-kod'] !== ''); 
                   allParsedData = allParsedData.concat(parsedSheet);
@@ -610,7 +1023,7 @@
   // =========================================================================
   function renderTaqdimat() {
     const activeElem = document.activeElement;
-    if (activeElem && (activeElem.tagName === 'INPUT' || activeElem.tagName === 'SELECT' || activeElem.tagName === 'TEXTAREA')) {
+    if (activeElem && (activeElem.tagName === 'INPUT' || activeElem.tagName === 'SELECT' || activeElem.tagName === 'TEXTAREA') && activeElem.id !== 'filterText' && !activeElem.closest('.column-filter-popup')) {
         return; 
     }
 
@@ -624,6 +1037,7 @@
       const isLocked = row.isLocked;
       const dis = isLocked ? 'disabled' : '';
       const tr = document.createElement('tr');
+      tr.dataset.key = row.fbKey;
       if(isLocked) tr.classList.add('row-locked');
       
       tr.innerHTML = `
@@ -701,7 +1115,7 @@
   // =========================================================================
   function renderAkt() {
     const activeElem = document.activeElement;
-    if (activeElem && (activeElem.tagName === 'INPUT' || activeElem.tagName === 'SELECT' || activeElem.tagName === 'TEXTAREA')) {
+    if (activeElem && (activeElem.tagName === 'INPUT' || activeElem.tagName === 'SELECT' || activeElem.tagName === 'TEXTAREA') && activeElem.id !== 'filterText' && !activeElem.closest('.column-filter-popup')) {
         return; 
     }
 
@@ -712,22 +1126,27 @@
       const isLocked = row.isLocked;
       const dis = isLocked ? 'disabled' : '';
       const tr = document.createElement('tr');
+      tr.dataset.key = row.fbKey;
       if(isLocked) tr.classList.add('row-locked');
       
       const textPrev = row.aktText ? 'Mətn daxil edilib...' : 'Yazmaq üçün klikləyin...';
+      const safeText = (row.aktText || '').replace(/"/g, '&quot;');
 
       tr.innerHTML = `
         <td>${i+1}</td>
         <td><input type="date" class="a-date" value="${row.date||''}" ${dis} onchange="saveAkt('${row.fbKey}', this)"></td>
+        
         <td><input type="text" class="a-code" list="empList" placeholder="İ-kod" value="${row.code||''}" ${dis} oninput="smartFillEmp(this, 'a')" onchange="saveAkt('${row.fbKey}', this)"></td>
+        
         <td><textarea class="cell-textarea a-name" disabled>${row.name||''}</textarea></td>
         <td><textarea class="cell-textarea a-role" disabled>${row.role||''}</textarea></td>
         <td><input type="text" class="a-store" disabled value="${row.store||''}"></td>
         
-        <td style="cursor:pointer;" onclick="openAktModal('${row.fbKey}', \`${row.aktText||''}\`)">
+        <td style="cursor:pointer;" onclick="openAktModal('${row.fbKey}', \`${(row.aktText||'').replace(/`/g, '\\`')}\`)">
           <div style="padding:16px 12px; background:#f1f5f9; border-radius:8px; font-size:13px; color:var(--be-red); text-align:center;">
             ✍️ ${textPrev}
           </div>
+          <input type="hidden" class="a-text" value="${safeText}">
         </td>
 
         <td>
@@ -789,18 +1208,188 @@
   }
 
   // =========================================================================
-  // SMART AUTO-FILL HELPERS
+  // EXCEL STYLE MULTI-SELECT FILTERING
   // =========================================================================
-  function filterTable() {
-    const textVal = document.getElementById('filterText').value.toLowerCase().trim();
-    const selector = activeTab === 'akt' ? '#aktBody tr' : '#taqdimatBody tr';
-    
+  function formatFilterDisplay(colClass, val) {
+    if (val === '') return '(Boş)';
+    if ((colClass === 't-date' || colClass === 'a-date') && /^\d{4}-\d{2}-\d{2}$/.test(val)) {
+      return val.split('-').reverse().join('.');
+    }
+    return val;
+  }
+
+  function toggleColumnFilter(e, colClass) {
+    e.stopPropagation();
+    document.querySelectorAll('.column-filter-popup').forEach(p => {
+      if (p.id !== `filter-pop-${colClass}`) p.classList.remove('show');
+    });
+
+    const popup = document.getElementById(`filter-pop-${colClass}`);
+    if (!popup) return;
+
+    if (!popup.classList.contains('show')) {
+      populateFilterChecklist(colClass, popup);
+      popup.querySelector('.popup-search').value = '';
+    }
+
+    popup.classList.toggle('show');
+    if (popup.classList.contains('show')) {
+      popup.querySelector('.popup-search').focus();
+    }
+  }
+
+  function populateFilterChecklist(colClass, popup) {
+    const isAkt = activeTab === 'akt';
+    const tbody = isAkt ? document.getElementById('aktBody') : document.getElementById('taqdimatBody');
+    const uniqueVals = new Set();
+
+    tbody.querySelectorAll('tr').forEach(tr => {
+      const el = tr.querySelector(`.${colClass}`);
+      const val = el ? String(el.value || '').trim() : '';
+      uniqueVals.add(val);
+    });
+
+    const sortedVals = Array.from(uniqueVals).sort((a, b) => {
+      if (a === '') return 1;
+      if (b === '') return -1;
+      return a.localeCompare(b, 'az');
+    });
+
+    const container = popup.querySelector('.checklist-container');
+    container.innerHTML = '';
+
+    container.insertAdjacentHTML('beforeend', `<label class="all-label"><input type="checkbox" class="chk-all" onchange="toggleAllCheckboxes(this, '${colClass}')"> (Hamısını seç)</label>`);
+
+    sortedVals.forEach(val => {
+      let isChecked = true;
+      if (columnFilters[colClass] && !columnFilters[colClass].includes(val)) {
+        isChecked = false;
+      }
+      const displayLabel = formatFilterDisplay(colClass, val);
+      const safeVal = val.replace(/"/g, '&quot;');
+      container.insertAdjacentHTML('beforeend', `<label><input type="checkbox" class="chk-item" value="${safeVal}" ${isChecked ? 'checked' : ''} onchange="updateAllCheckbox('${colClass}')"> <span>${displayLabel}</span></label>`);
+    });
+
+    updateAllCheckbox(colClass, popup);
+  }
+
+  function filterChecklist(input) {
+    const text = input.value.toLowerCase().trim();
+    const container = input.nextElementSibling;
+    const labels = container.querySelectorAll('label:not(.all-label)');
+
+    labels.forEach(lbl => {
+      const val = lbl.textContent.toLowerCase();
+      lbl.style.display = val.includes(text) ? '' : 'none';
+    });
+
+    const popup = input.closest('.column-filter-popup');
+    const colClass = popup.id.replace('filter-pop-', '');
+    updateAllCheckbox(colClass, popup);
+  }
+
+  function toggleAllCheckboxes(chkAll, colClass) {
+    const popup = document.getElementById(`filter-pop-${colClass}`);
+    const checkboxes = popup.querySelectorAll('.chk-item');
+    checkboxes.forEach(chk => {
+      if (chk.parentElement.style.display !== 'none') {
+        chk.checked = chkAll.checked;
+      }
+    });
+  }
+
+  function updateAllCheckbox(colClass, popupElement = null) {
+    const popup = popupElement || document.getElementById(`filter-pop-${colClass}`);
+    const chkAll = popup.querySelector('.chk-all');
+    const checkboxes = Array.from(popup.querySelectorAll('.chk-item')).filter(chk => chk.parentElement.style.display !== 'none');
+
+    if (checkboxes.length === 0) {
+      chkAll.checked = false;
+      chkAll.indeterminate = false;
+      return;
+    }
+
+    const allChecked = checkboxes.every(chk => chk.checked);
+    const someChecked = checkboxes.some(chk => chk.checked);
+
+    chkAll.checked = allChecked;
+    chkAll.indeterminate = !allChecked && someChecked;
+  }
+
+  function applyColFilter(colClass) {
+    const popup = document.getElementById(`filter-pop-${colClass}`);
+    const checkboxes = popup.querySelectorAll('.chk-item');
+    const checkedVals = [];
+    let allChecked = true;
+
+    checkboxes.forEach(chk => {
+      if (chk.checked) checkedVals.push(chk.value);
+      else allChecked = false;
+    });
+
+    if (allChecked && checkboxes.length > 0) {
+      delete columnFilters[colClass];
+    } else {
+      columnFilters[colClass] = checkedVals;
+    }
+
+    popup.classList.remove('show');
+    applyAllFilters();
+  }
+
+  function clearColumnFilter(colClass) {
+    const popup = document.getElementById(`filter-pop-${colClass}`);
+    if (popup) {
+      popup.querySelector('.popup-search').value = '';
+      delete columnFilters[colClass];
+      popup.classList.remove('show');
+    }
+    applyAllFilters();
+  }
+
+  function handleFilterKey(e, colClass) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyColFilter(colClass);
+    }
+  }
+
+  function applyAllFilters() {
+    const textVal = document.getElementById('filterText') ? document.getElementById('filterText').value.toLowerCase().trim() : '';
+    const isAkt = activeTab === 'akt';
+    const selector = isAkt ? '#aktBody tr' : '#taqdimatBody tr';
+    const theadSelector = isAkt ? '#aktTable thead' : '#taqdimatTable thead';
+
+    document.querySelectorAll(`${theadSelector} .column-filter-popup`).forEach(popup => {
+      const colClass = popup.id.replace('filter-pop-', '');
+      const icon = popup.previousElementSibling.querySelector('.filter-icon');
+      if (columnFilters[colClass] !== undefined) {
+        if (icon) icon.classList.add('active');
+      } else {
+        if (icon) icon.classList.remove('active');
+      }
+    });
+
     document.querySelectorAll(selector).forEach(row => {
-      const c = row.querySelector(activeTab==='akt'?'.a-code':'.t-code')?.value.toLowerCase() || '';
-      const n = row.querySelector(activeTab==='akt'?'.a-name':'.t-name')?.value.toLowerCase() || '';
-      const s = row.querySelector(activeTab==='akt'?'.a-store':'.t-store')?.value.toLowerCase() || '';
-      const match = !textVal || c.includes(textVal) || n.includes(textVal) || s.includes(textVal);
-      row.style.display = match ? '' : 'none';
+      const c = row.querySelector(isAkt ? '.a-code' : '.t-code')?.value.toLowerCase() || '';
+      const n = row.querySelector(isAkt ? '.a-name' : '.t-name')?.value.toLowerCase() || '';
+      const s = row.querySelector(isAkt ? '.a-store' : '.t-store')?.value.toLowerCase() || '';
+      const matchGeneral = !textVal || c.includes(textVal) || n.includes(textVal) || s.includes(textVal);
+
+      let matchCol = true;
+      for (const colClass in columnFilters) {
+        const allowedVals = columnFilters[colClass];
+        if (!allowedVals) continue;
+
+        const el = row.querySelector(`.${colClass}`);
+        const cellVal = el ? String(el.value || '').trim() : '';
+        if (!allowedVals.includes(cellVal)) {
+          matchCol = false;
+          break;
+        }
+      }
+
+      row.style.display = (matchGeneral && matchCol) ? '' : 'none';
     });
   }
 
@@ -855,20 +1444,16 @@
     const path = type==='t' ? 'taqdimat_rows' : 'akt_rows';
     const row = (type==='t' ? currentRows : currentAktRows).find(r => r.fbKey===key);
     
-    if(row.isLocked) {
-        requestAuth('unlockRow', { path, key });
+    if(!row.isLocked) {
+        db.ref(`${path}/${key}`).update({ isLocked: true }); 
     } else {
-        db.ref(`${path}/${key}`).update({ isLocked: true });
+        requestAuth('unlockRow', { path, key }); 
     }
   }
 
   function delRow(key, type) {
     const path = type==='t' ? 'taqdimat_rows' : 'akt_rows';
     requestAuth('deleteRow', { path, key });
-  }
-
-  function resetAllDatabases() {
-    requestAuth('resetDB');
   }
 
   // =========================================================================
@@ -1037,48 +1622,364 @@
   }
 
   // =========================================================================
-  // DASHBOARD ANALYTICS (Chart.js)
+  // DASHBOARD ANALYTICS
   // =========================================================================
   function renderDashboard() {
-    let tCount=0, tAzn=0;
-    let stores={}, pens={};
+    let tCount = 0, aktsCount = 0;
+    let stores = {}, pens = {}, managers = {}, roles = {};
+    let empCounts = {};
 
     currentRows.forEach(r => {
-      if(r.code) {
+      if(r.code && r.name) {
         tCount++;
-        if(r.deductionType==='₼' && r.deductionVal) tAzn += parseFloat(r.deductionVal);
-        const s = (r.store||'Məlum deyil').replace(/mağazası/gi,'').trim();
+        
+        const empKey = String(r.code).trim().toLowerCase();
+        empCounts[empKey] = (empCounts[empKey]||0) + 1;
+
+        const s = (r.store||'Digər').replace(/mağazası/gi,'').trim();
         stores[s] = (stores[s]||0)+1;
+        
         const p = r.penalty||'Seçilməyib';
         pens[p] = (pens[p]||0)+1;
+
+        const m = (r.manager||'Təyin Edilməyib').split(' ').slice(0, 2).join(' ');
+        managers[m] = (managers[m]||0)+1;
+
+        const role = r.role||'Digər';
+        roles[role] = (roles[role]||0)+1;
       }
     });
 
+    currentAktRows.forEach(r => {
+        if(r.code && r.name) aktsCount++;
+    });
+
+    const uniqueEmpTotal = Object.keys(empCounts).length;
+    const repeatEmpCount = Object.values(empCounts).filter(cnt => cnt >= 2).length;
+    const repeatPct = uniqueEmpTotal > 0 ? Math.round((repeatEmpCount / uniqueEmpTotal) * 100) : 0;
+
     document.getElementById('kpiCount').innerText = tCount;
-    document.getElementById('kpiAzn').innerText = tAzn + ' ₼';
+    document.getElementById('kpiAktsCount').innerText = aktsCount;
+    document.getElementById('kpiRepeatCount').innerText = repeatEmpCount;
+    document.getElementById('kpiRepeatPct').innerText = `${repeatPct}%`;
+    document.getElementById('kpiRepeatPct').className = `percent-badge ${repeatEmpCount > 0 ? 'bg-red' : 'bg-gray'}`;
     
     const sortedStores = Object.entries(stores).sort((a,b)=>b[1]-a[1]);
-    document.getElementById('kpiTopStore').innerText = sortedStores.length ? sortedStores[0][0] : '-';
+    if (sortedStores.length > 0) {
+        const topStore = sortedStores[0];
+        const pct = tCount > 0 ? Math.round((topStore[1] / tCount) * 100) : 0;
+        document.getElementById('kpiTopStore').innerText = topStore[0];
+        document.getElementById('kpiTopStorePct').innerText = `${pct}%`;
+        document.getElementById('kpiTopStorePct').className = `percent-badge ${pct > 20 ? 'bg-red' : 'bg-green'}`;
+    } else {
+        document.getElementById('kpiTopStore').innerText = '-';
+        document.getElementById('kpiTopStorePct').innerText = '0%';
+    }
 
+    const sortedManagers = Object.entries(managers).sort((a,b)=>b[1]-a[1]);
+    if (sortedManagers.length > 0) {
+        const topMgr = sortedManagers[0];
+        const pct = tCount > 0 ? Math.round((topMgr[1] / tCount) * 100) : 0;
+        document.getElementById('kpiTopManager').innerText = topMgr[0];
+        document.getElementById('kpiTopManagerPct').innerText = `${pct}%`;
+        document.getElementById('kpiTopManagerPct').className = `percent-badge ${pct > 30 ? 'bg-red' : 'bg-gray'}`;
+    } else {
+        document.getElementById('kpiTopManager').innerText = '-';
+        document.getElementById('kpiTopManagerPct').innerText = '0%';
+    }
+
+    document.getElementById('kpiCountPct').innerText = '100%';
+    document.getElementById('kpiAktsCountPct').innerText = '100%';
+
+    const createBarTooltip = () => {
+        return {
+            callbacks: {
+                label: function(context) {
+                    let label = context.dataset.label || '';
+                    if (label) { label += ': '; }
+                    if (context.raw !== undefined && context.raw !== null) {
+                        const val = Number(context.raw);
+                        const percent = tCount > 0 ? Math.round((val / tCount) * 100) : 0;
+                        label = `${val} ədəd (${percent}%)`;
+                    }
+                    return label;
+                }
+            }
+        };
+    };
+
+    const createPieTooltip = () => {
+        return {
+            callbacks: {
+                label: function(context) {
+                    let label = context.label || '';
+                    if (label) { label += ': '; }
+                    if (context.parsed !== null) {
+                        const dataArr = context.dataset.data || [];
+                        const total = dataArr.reduce((a, b) => Number(a) + Number(b), 0);
+                        const percent = total > 0 ? Math.round((context.parsed / total) * 100) : 0;
+                        label += `${context.parsed} ədəd (${percent}%)`;
+                    }
+                    return label;
+                }
+            }
+        };
+    };
+
+    // 1. Mağazalar (Bar)
     if(charts.store) charts.store.destroy();
     charts.store = new Chart(document.getElementById('chartStores'), {
       type: 'bar',
       data: {
-        labels: sortedStores.map(x=>x[0]),
-        datasets: [{ label:'Pozuntu', data: sortedStores.map(x=>x[1]), backgroundColor: '#e11d48', borderRadius:6 }]
+        labels: sortedStores.slice(0, 10).map(x=>x[0]),
+        datasets: [{ label:'Pozuntu', data: sortedStores.slice(0, 10).map(x=>x[1]), backgroundColor: '#e11d48', borderRadius:4 }]
       },
-      options: { plugins: {legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{stepSize:1}}} }
+      options: { 
+          plugins: { 
+              title: { display: true, text: 'Mağazalar Üzrə Pozuntu Statistikası' }, 
+              legend: { display: false },
+              tooltip: createBarTooltip(),
+              datalabels: { display: false } 
+          },
+          scales: { y: { beginAtZero:true, ticks:{stepSize:1} } }
+      }
     });
 
+    // 2. Rəhbərlər (Horizontal Bar)
+    if(charts.manager) charts.manager.destroy();
+    charts.manager = new Chart(document.getElementById('chartManagers'), {
+      type: 'bar',
+      data: {
+        labels: sortedManagers.slice(0, 5).map(x=>x[0]),
+        datasets: [{ label:'Müraciət', data: sortedManagers.slice(0, 5).map(x=>x[1]), backgroundColor: '#10b981', borderRadius:4 }]
+      },
+      options: { 
+          indexAxis: 'y',
+          plugins: { 
+              title: { display: true, text: 'Bölgə/Şöbə Rəhbərləri Üzrə Müraciətlər' }, 
+              legend: { display: false },
+              tooltip: createBarTooltip(),
+              datalabels: { display: false }
+          },
+          scales: { x: { beginAtZero:true, ticks:{stepSize:1} } }
+      }
+    });
+
+    const palette = ['#e11d48','#10b981','#f59e0b','#3b82f6','#8b5cf6', '#64748b', '#0f172a'];
+
+    // 3. Vəzifələr (Pie)
+    const sortedRoles = Object.entries(roles).sort((a,b)=>b[1]-a[1]);
+    if(charts.role) charts.role.destroy();
+    charts.role = new Chart(document.getElementById('chartRoles'), {
+      type: 'pie',
+      data: {
+        labels: sortedRoles.slice(0, 6).map(x=>x[0]),
+        datasets: [{ data: sortedRoles.slice(0, 6).map(x=>x[1]), backgroundColor: palette }]
+      },
+      options: { 
+          plugins: { 
+              title: { display: true, text: 'Vəzifələr Üzrə Pozuntu Payı' }, 
+              legend: { position: 'right' },
+              tooltip: createPieTooltip(),
+              datalabels: {
+                  color: '#fff',
+                  font: { weight: 'bold' },
+                  formatter: (value, ctx) => {
+                      const dataArr = ctx.dataset.data || [];
+                      const total = dataArr.reduce((a, b) => Number(a) + Number(b), 0);
+                      if (total === 0) return '';
+                      let p = Math.round((Number(value) / total) * 100);
+                      return p > 5 ? p + '%' : ''; 
+                  }
+              }
+          } 
+      }
+    });
+
+    // 4. Tənbeh Növləri (Doughnut)
     if(charts.pen) charts.pen.destroy();
     charts.pen = new Chart(document.getElementById('chartPenalty'), {
       type: 'doughnut',
       data: {
         labels: Object.keys(pens),
-        datasets: [{ data: Object.values(pens), backgroundColor: ['#e11d48','#10b981','#f59e0b','#3b82f6','#64748b'] }]
+        datasets: [{ data: Object.values(pens), backgroundColor: palette }]
       },
-      options: { plugins: {legend:{position:'bottom'}} }
+      options: { 
+          plugins: { 
+              title: { display: true, text: 'Tənbeh Növləri Üzrə Paylanma' }, 
+              legend: { position: 'right' },
+              tooltip: createPieTooltip(),
+              datalabels: {
+                  color: '#fff',
+                  font: { weight: 'bold' },
+                  formatter: (value, ctx) => {
+                      const dataArr = ctx.dataset.data || [];
+                      const total = dataArr.reduce((a, b) => Number(a) + Number(b), 0);
+                      if (total === 0) return '';
+                      let p = Math.round((Number(value) / total) * 100);
+                      return p > 5 ? p + '%' : ''; 
+                  }
+              }
+          } 
+      }
     });
+
+    renderRepeatOffenders();
+  }
+
+  // =========================================================================
+  // TƏKRARLANAN TƏNBEH VƏ İZAHAT ALAN İŞÇİLƏR MƏNTİQİ
+  // =========================================================================
+  function renderRepeatOffenders() {
+    const minCount = parseInt(document.getElementById('repeatMinCount').value, 10) || 2;
+    const typeFilter = document.getElementById('repeatTypeFilter').value;
+    const searchVal = (document.getElementById('repeatSearchInput').value || '').toLowerCase().trim();
+
+    const empMap = {};
+
+    const addRecord = (codeRaw, nameRaw, roleRaw, storeRaw, dateRaw, label, ruleId, category) => {
+      const code = String(codeRaw || '').trim();
+      const name = String(nameRaw || '').trim();
+      if (!code && !name) return;
+
+      const key = code ? code.toLowerCase() : name.toLowerCase();
+      if (!empMap[key]) {
+        empMap[key] = {
+          code: code || '-',
+          name: name || '-',
+          role: String(roleRaw || '-').trim(),
+          store: String(storeRaw || '-').trim(),
+          records: []
+        };
+      } else {
+        if (name && empMap[key].name === '-') empMap[key].name = name;
+        if (roleRaw && empMap[key].role === '-') empMap[key].role = String(roleRaw).trim();
+        if (storeRaw && empMap[key].store === '-') empMap[key].store = String(storeRaw).trim();
+      }
+
+      empMap[key].records.push({
+        date: String(dateRaw || '').trim(),
+        label: label,
+        ruleId: String(ruleId || '').trim(),
+        category: category
+      });
+    };
+
+    // 1. Təqdimatlar (İntizam tənbehləri)
+    if (typeFilter !== 'ONLY_AKT') {
+      currentRows.forEach(r => {
+        if (!r.code && !r.name) return;
+        const pen = String(r.penalty || '').trim() || 'Tənbeh seçilməyib';
+        if (typeFilter === 'ALL_PENALTIES' || typeFilter === 'COMBINED' || pen === typeFilter) {
+          addRecord(r.code, r.name, r.role, r.store, r.date, pen, r.ruleId, 'penalty');
+        }
+      });
+    }
+
+    // 2. İzahat Aktları
+    if (typeFilter === 'COMBINED' || typeFilter === 'ONLY_AKT') {
+      currentAktRows.forEach(r => {
+        if (!r.code && !r.name) return;
+        addRecord(r.code, r.name, r.role, r.store, r.date, 'İzahat Aktı', '', 'akt');
+      });
+    }
+
+    // Filtrləmə və sıralama
+    let filtered = Object.values(empMap).filter(emp => {
+      if (emp.records.length < minCount) return false;
+      if (searchVal) {
+        const match = emp.code.toLowerCase().includes(searchVal) ||
+                      emp.name.toLowerCase().includes(searchVal) ||
+                      emp.store.toLowerCase().includes(searchVal) ||
+                      emp.role.toLowerCase().includes(searchVal);
+        if (!match) return false;
+      }
+      return true;
+    });
+
+    filtered.sort((a, b) => b.records.length - a.records.length);
+    latestRepeatList = filtered;
+
+    const badge = document.getElementById('repeatResultBadge');
+    badge.innerText = `${filtered.length} işçi`;
+    badge.className = `status-badge ${filtered.length > 0 ? 'status-ready' : 'status-wait'}`;
+
+    const tbody = document.getElementById('repeatOffendersBody');
+    tbody.innerHTML = '';
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--text-muted);">Seçilmiş kriteriyalara uyğun (${minCount}+ dəfə) işçi tapılmadı.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach((emp, idx) => {
+      // Tarixə görə ardıcıl düzülməsi
+      const sortedRecs = [...emp.records].sort((a, b) => a.date.localeCompare(b.date));
+      const chipsHtml = sortedRecs.map(rec => {
+        const dStr = rec.date ? rec.date.split('-').reverse().join('.') : 'Tarixsiz';
+        const ruleStr = rec.ruleId ? ` (Bənd ${rec.ruleId})` : '';
+        let chipClass = 'history-chip';
+        if (rec.category === 'akt') chipClass += ' chip-akt';
+        else if (rec.label.toLowerCase().includes('xəbərdarlıq')) chipClass += ' chip-warn';
+        else if (rec.label.toLowerCase().includes('töhmət') || rec.label.toLowerCase().includes('xitam')) chipClass += ' chip-rep';
+        return `<span class="${chipClass}"><b>${dStr}</b>: ${rec.label}${ruleStr}</span>`;
+      }).join('');
+
+      const countBadgeClass = emp.records.length >= 3 ? 'bg-red' : 'bg-amber';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td style="font-weight:700;">${emp.code}</td>
+        <td style="font-weight:700;">${emp.name}</td>
+        <td>${emp.role}</td>
+        <td>${emp.store}</td>
+        <td style="text-align:center;"><span class="percent-badge ${countBadgeClass}" style="font-size:11px;">${emp.records.length} dəfə</span></td>
+        <td><div class="history-list">${chipsHtml}</div></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function exportRepeatOffendersExcel() {
+    if (!latestRepeatList || latestRepeatList.length === 0) {
+      alert('İxrac etmək üçün siyahıda məlumat yoxdur.');
+      return;
+    }
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('Təkrar Tənbehlər');
+
+    ws.columns = [
+      { header: '№', key: 'n', width: 6 },
+      { header: 'İ-kod', key: 'c', width: 12 },
+      { header: 'Ad Soyad', key: 'nm', width: 28 },
+      { header: 'Vəzifə', key: 'r', width: 22 },
+      { header: 'Mağaza', key: 's', width: 22 },
+      { header: 'Təkrar Sayı', key: 'cnt', width: 14 },
+      { header: 'Ardıcıl Tarixçə', key: 'hist', width: 60 }
+    ];
+
+    latestRepeatList.forEach((emp, i) => {
+      const sortedRecs = [...emp.records].sort((a, b) => a.date.localeCompare(b.date));
+      const histText = sortedRecs.map(rec => {
+        const dStr = rec.date ? rec.date.split('-').reverse().join('.') : 'Tarixsiz';
+        const ruleStr = rec.ruleId ? ` (Bənd ${rec.ruleId})` : '';
+        return `${dStr}: ${rec.label}${ruleStr}`;
+      }).join(' | ');
+
+      ws.addRow({
+        n: i + 1,
+        c: emp.code,
+        nm: emp.name,
+        r: emp.role,
+        s: emp.store,
+        cnt: emp.records.length,
+        hist: histText
+      });
+    });
+
+    const buf = await wb.xlsx.writeBuffer();
+    saveAs(new Blob([buf]), `Tekrar_Tenbehler_${new Date().toISOString().split('T')[0]}.xlsx`);
   }
 
   // =========================================================================
@@ -1094,13 +1995,25 @@
         {header:'Vəzifə',key:'r',width:20},{header:'Mağaza',key:'s',width:20},{header:'Tarix',key:'d',width:15},
         {header:'Bənd',key:'rl',width:10},{header:'Tənbeh',key:'p',width:15},{header:'Cərimə',key:'v',width:10}
       ];
-      currentRows.forEach((r,i) => ws.addRow({n:i+1,c:r.code,nm:r.name,r:r.role,s:r.store,d:r.date,rl:r.ruleId,p:r.penalty,v:r.deductionVal?r.deductionVal+r.deductionType:''}));
+      const visibleTrs = Array.from(document.querySelectorAll('#taqdimatBody tr')).filter(tr => tr.style.display !== 'none');
+      visibleTrs.forEach((tr, i) => {
+        const r = currentRows.find(x => x.fbKey === tr.dataset.key);
+        if (r) {
+          ws.addRow({n:i+1,c:r.code,nm:r.name,r:r.role,s:r.store,d:r.date,rl:r.ruleId,p:r.penalty,v:r.deductionVal?r.deductionVal+r.deductionType:''});
+        }
+      });
     } else {
       ws.columns = [
         {header:'№',key:'n',width:5},{header:'İ-kod',key:'c',width:10},{header:'Ad Soyad',key:'nm',width:25},
         {header:'Mağaza',key:'s',width:20},{header:'Tarix',key:'d',width:15},{header:'Mətn',key:'tx',width:50}
       ];
-      currentAktRows.forEach((r,i) => ws.addRow({n:i+1,c:r.code,nm:r.name,s:r.store,d:r.date,tx:r.aktText}));
+      const visibleTrs = Array.from(document.querySelectorAll('#aktBody tr')).filter(tr => tr.style.display !== 'none');
+      visibleTrs.forEach((tr, i) => {
+        const r = currentAktRows.find(x => x.fbKey === tr.dataset.key);
+        if (r) {
+          ws.addRow({n:i+1,c:r.code,nm:r.name,s:r.store,d:r.date,tx:r.aktText});
+        }
+      });
     }
 
     const buf = await wb.xlsx.writeBuffer();
