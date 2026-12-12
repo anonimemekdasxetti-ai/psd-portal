@@ -1135,44 +1135,59 @@
 
     // firebase real-time listeners
     db.ref('taqdimat_rows').on('value', s => {
-      if(isTyping) return;
       const data = s.val() || {};
       currentRows = Object.keys(data).map(k => ({...data[k], fbKey: k}));
-      renderTaqdimat();
-      
-      if (Object.keys(columnFilters).length > 0 || document.getElementById('filterText').value.trim() !== '') {
-          applyAllFilters();
+
+      if (!isEditingTable('taqdimat')) {
+          renderTaqdimat(true);
+          if (Object.keys(columnFilters).length > 0 || document.getElementById('filterText').value.trim() !== '') {
+              applyAllFilters();
+          }
       }
 
       if(activeTab==='dashboard') renderDashboard();
     });
 
     db.ref('akt_rows').on('value', s => {
-      if(isTyping) return;
       const data = s.val() || {};
       currentAktRows = Object.keys(data).map(k => ({...data[k], fbKey: k}));
-      renderAkt();
-      
-      if (Object.keys(columnFilters).length > 0 || document.getElementById('filterText').value.trim() !== '') {
-          applyAllFilters();
+
+      if (!isEditingTable('akt')) {
+          renderAkt(true);
+          if (Object.keys(columnFilters).length > 0 || document.getElementById('filterText').value.trim() !== '') {
+              applyAllFilters();
+          }
       }
 
       if(activeTab==='dashboard') renderDashboard();
     });
 
-    document.getElementById('authPasswordInput').addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') verifyAuth();
+    document.getElementById('authPasswordInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            verifyAuth();
+        }
     });
   };
 
+  function isEditingTable(tableType) {
+      const el = document.activeElement;
+      if (!el) return false;
+      if (el.tagName !== 'INPUT' && el.tagName !== 'SELECT' && el.tagName !== 'TEXTAREA') return false;
+      const bodyId = tableType === 'akt' ? '#aktBody' : '#taqdimatBody';
+      return !!el.closest(bodyId);
+  }
+
   document.addEventListener('focusin', e => {
-      if((e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') && !e.target.closest('.column-filter-popup') && e.target.id !== 'filterText' && e.target.id !== 'repeatSearchInput') {
+      if((e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') && (e.target.closest('#taqdimatBody') || e.target.closest('#aktBody'))) {
           isTyping = true;
       }
   });
   
   document.addEventListener('focusout', e => {
-      isTyping = false;
+      if (e.target.closest && (e.target.closest('#taqdimatBody') || e.target.closest('#aktBody'))) {
+          isTyping = false;
+      }
   });
 
   function switchTab(tab, btn) {
@@ -1183,7 +1198,11 @@
     document.getElementById('aktView').style.display = tab==='akt'?'block':'none';
     document.getElementById('dashboardView').style.display = tab==='dashboard'?'grid':'none';
     if(tab==='dashboard') renderDashboard();
-    else applyAllFilters();
+    else {
+      if (tab === 'taqdimat') renderTaqdimat(true);
+      else if (tab === 'akt') renderAkt(true);
+      applyAllFilters();
+    }
   }
 
   function updateBadge(id, len) {
@@ -1204,6 +1223,10 @@
   // TƏHLÜKƏSİZLİK ŞİFRƏSİ MƏNTİQİ
   // =========================================================================
   function requestAuth(actionType, params = null) {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+      }
+      isTyping = false;
       pendingAuthAction = { type: actionType, params: params };
       document.getElementById('authPasswordInput').value = "";
       document.getElementById('authError').innerText = "";
@@ -1212,6 +1235,9 @@
   }
 
   function closeAuthModal(isCancel = true) {
+      const passInput = document.getElementById('authPasswordInput');
+      if (passInput) passInput.blur();
+      isTyping = false;
       document.getElementById('authModal').classList.remove('active');
       pendingAuthAction = null;
       if (isCancel) {
@@ -1366,9 +1392,8 @@
   // =========================================================================
   // TƏQDİMAT TABLE
   // =========================================================================
-  function renderTaqdimat() {
-    const activeElem = document.activeElement;
-    if (activeElem && (activeElem.tagName === 'INPUT' || activeElem.tagName === 'SELECT' || activeElem.tagName === 'TEXTAREA') && activeElem.id !== 'filterText' && !activeElem.closest('.column-filter-popup')) {
+  function renderTaqdimat(force = false) {
+    if (!force && isEditingTable('taqdimat')) {
         return; 
     }
 
@@ -1437,7 +1462,7 @@
     newRef.set({ date: new Date().toISOString().split('T')[0], isLocked: false, deductionType: '%' });
   }
 
-  function saveTaqdimat(key, el) {
+  function saveTaqdimat(key, el, extraData = {}) {
     const tr = el.closest('tr');
     const data = {
       date: tr.querySelector('.t-date').value,
@@ -1451,6 +1476,7 @@
       penalty: tr.querySelector('.t-pen').value,
       deductionType: tr.querySelector('.t-dtype').value,
       deductionVal: tr.querySelector('.t-dval').value,
+      ...extraData
     };
     db.ref(`taqdimat_rows/${key}`).update(data);
   }
@@ -1458,9 +1484,8 @@
   // =========================================================================
   // AKT TABLE
   // =========================================================================
-  function renderAkt() {
-    const activeElem = document.activeElement;
-    if (activeElem && (activeElem.tagName === 'INPUT' || activeElem.tagName === 'SELECT' || activeElem.tagName === 'TEXTAREA') && activeElem.id !== 'filterText' && !activeElem.closest('.column-filter-popup')) {
+  function renderAkt(force = false) {
+    if (!force && isEditingTable('akt')) {
         return; 
     }
 
@@ -1523,7 +1548,7 @@
     newRef.set({ date: new Date().toISOString().split('T')[0], isLocked: false });
   }
 
-  function saveAkt(key, el) {
+  function saveAkt(key, el, extraData = {}) {
     const tr = el.closest('tr');
     const data = {
       date: tr.querySelector('.a-date').value,
@@ -1534,6 +1559,7 @@
       c1: tr.querySelector('.a-w1c').value, n1: tr.querySelector('.a-w1n').value, r1: tr.querySelector('.a-w1n').dataset.role||'',
       c2: tr.querySelector('.a-w2c').value, n2: tr.querySelector('.a-w2n').value, r2: tr.querySelector('.a-w2n').dataset.role||'',
       c3: tr.querySelector('.a-w3c').value, n3: tr.querySelector('.a-w3n').value, r3: tr.querySelector('.a-w3n').dataset.role||'',
+      ...extraData
     };
     db.ref(`akt_rows/${key}`).update(data);
   }
@@ -1665,14 +1691,19 @@
   }
 
   function closeAktModal() { 
+      const modalInput = document.getElementById('aktModalInput');
+      if (modalInput) modalInput.blur();
+      isTyping = false;
       document.getElementById('aktModal').classList.remove('active'); 
       activeAktRow = null;
   }
 
   function saveAktModal() {
     if(activeAktRow) {
-      db.ref(`akt_rows/${activeAktRow}`).update({ aktText: document.getElementById('aktModalInput').value });
+      const key = activeAktRow;
+      const val = document.getElementById('aktModalInput').value;
       closeAktModal();
+      db.ref(`akt_rows/${key}`).update({ aktText: val });
     }
   }
 
@@ -1922,19 +1953,32 @@
   // =========================================================================
   // ROW ACTIONS (Add, Lock, Delete)
   // =========================================================================
-  function addNewRowActivePage() { activeTab==='akt' ? addAktRow() : addTaqdimatRow(); }
+  function addNewRowActivePage() {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
+    isTyping = false;
+    activeTab==='akt' ? addAktRow() : addTaqdimatRow();
+  }
 
   function toggleLock(key, type) {
     const path = type==='t' ? 'taqdimat_rows' : 'akt_rows';
     const row = (type==='t' ? currentRows : currentAktRows).find(r => r.fbKey===key);
+    if (!row) return;
+
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
+    isTyping = false;
     
     if(!row.isLocked) {
         const tr = document.querySelector(`#${type === 't' ? 'taqdimatBody' : 'aktBody'} tr[data-key="${key}"]`);
         if (tr) {
-            if (type === 't') saveTaqdimat(key, tr.querySelector('.t-code'));
-            else saveAkt(key, tr.querySelector('.a-code'));
+            if (type === 't') saveTaqdimat(key, tr.querySelector('.t-code'), { isLocked: true });
+            else saveAkt(key, tr.querySelector('.a-code'), { isLocked: true });
+        } else {
+            db.ref(`${path}/${key}`).update({ isLocked: true });
         }
-        db.ref(`${path}/${key}`).update({ isLocked: true }); 
     } else {
         requestAuth('unlockRow', { path, key }); 
     }
