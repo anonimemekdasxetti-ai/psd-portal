@@ -1,0 +1,4467 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance Management 2026–2027 · Baku Electronics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-outer: #070A0F;
+    --bg-canvas: #0D121C;
+    --bg-elevated: #141B29;
+    --bg-card: rgba(22, 30, 46, 0.78);
+    --bg-card-hover: rgba(30, 41, 62, 0.96);
+    --be-red: #EC2228;
+    --be-red-dark: #B9131A;
+    --be-red-glow: rgba(236, 34, 40, 0.18);
+    --text-primary: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --c-kpi: #EC2228;
+    --c-rep: #38BDF8;
+    --c-mot: #F59E0B;
+    --c-dig: #10B981;
+    --c-ops: #A78BFA;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+  }
+
+  body {
+    background: var(--bg-outer);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* ================= TOPBAR ================= */
+  .topbar {
+    height: 58px;
+    background: rgba(10, 14, 22, 0.94);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+  }
+
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-logo {
+    height: 30px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .brand-subtitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.02em;
+  }
+
+  .topbar-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .slide-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Presenter Timer Pill */
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 2px 4px 2px 11px;
+    gap: 4px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .timer-pill:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--border-strong);
+  }
+
+  .timer-pill.running {
+    border-color: rgba(16, 185, 129, 0.48);
+    background: rgba(16, 185, 129, 0.09);
+  }
+
+  .timer-pill.warn-amber {
+    border-color: rgba(245, 158, 11, 0.55);
+    background: rgba(245, 158, 11, 0.12);
+  }
+
+  .timer-pill.warn-red {
+    border-color: rgba(236, 34, 40, 0.62);
+    background: rgba(236, 34, 40, 0.14);
+  }
+
+  .timer-toggle-btn {
+    background: transparent;
+    border: 0;
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    padding: 3px 6px 3px 0;
+  }
+
+  .timer-pill.running .timer-toggle-btn { color: #FFFFFF; }
+  .timer-pill.warn-amber .timer-toggle-btn { color: #FCD34D; }
+  .timer-pill.warn-red .timer-toggle-btn { color: #FCA5A5; }
+
+  .timer-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #64748B;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .timer-pill.running .timer-dot {
+    background: #10B981;
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.85);
+    animation: timerPulse 1.6s ease-in-out infinite;
+  }
+
+  .timer-pill.warn-amber.running .timer-dot {
+    background: #F59E0B;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
+  }
+
+  .timer-pill.warn-red.running .timer-dot {
+    background: #EC2228;
+    box-shadow: 0 0 8px rgba(236, 34, 40, 0.9);
+  }
+
+  @keyframes timerPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .timer-reset-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 0;
+    color: var(--text-muted);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 12px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.16s ease;
+  }
+
+  .timer-reset-btn.visible {
+    display: inline-flex;
+  }
+
+  .timer-reset-btn:hover {
+    background: rgba(236, 34, 40, 0.25);
+    color: #FFFFFF;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: var(--border-strong);
+  }
+
+  .nav-btn.primary {
+    background: var(--be-red);
+    border-color: var(--be-red);
+    color: #FFFFFF;
+  }
+
+  .nav-btn.primary:hover {
+    background: var(--be-red-dark);
+    border-color: var(--be-red-dark);
+  }
+
+  .nav-btn.back-accent {
+    background: rgba(236, 34, 40, 0.14);
+    border-color: rgba(236, 34, 40, 0.55);
+    color: #FCA5A5;
+  }
+
+  .nav-btn.back-accent:hover {
+    background: var(--be-red);
+    color: #FFFFFF;
+  }
+
+  /* Progress Line */
+  .progress-track {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #EC2228 0%, #FF6B6B 100%);
+    transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ================= MAIN STAGE & 3-IN-1 TRANSITION ENGINE ================= */
+  .stage {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 16px 24px;
+    min-height: 0;
+  }
+
+  .stage-deck {
+    position: relative;
+    width: 100%;
+    max-width: 1760px;
+    height: 100%;
+    border-radius: 18px;
+  }
+
+  .slide {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 88% 12%, rgba(236, 34, 40, 0.12) 0%, transparent 44%),
+                linear-gradient(155deg, #101624 0%, #0A0E17 100%);
+    border-radius: inherit;
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    will-change: transform, opacity, filter;
+  }
+
+  .slide.active {
+    display: flex;
+    flex-direction: column;
+    z-index: 3;
+  }
+
+  .slide.leaving {
+    display: flex;
+    flex-direction: column;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Directional Slide + Soft Fade & Depth Keyframes (Slow Cinematic Mode) */
+  .slide.enter-next {
+    animation: slideEnterNext 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .slide.leave-next {
+    animation: slideLeaveNext 0.85s cubic-bezier(0.38, 0, 0.2, 1) both;
+  }
+  .slide.enter-prev {
+    animation: slideEnterPrev 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .slide.leave-prev {
+    animation: slideLeavePrev 0.85s cubic-bezier(0.38, 0, 0.2, 1) both;
+  }
+  .slide.enter-zoom-in {
+    animation: slideEnterZoomIn 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .slide.leave-zoom-in {
+    animation: slideLeaveZoomIn 0.82s cubic-bezier(0.38, 0, 0.2, 1) both;
+  }
+  .slide.enter-zoom-out {
+    animation: slideEnterZoomOut 0.92s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .slide.leave-zoom-out {
+    animation: slideLeaveZoomOut 0.82s cubic-bezier(0.38, 0, 0.2, 1) both;
+  }
+
+  @keyframes slideEnterNext {
+    0%   { opacity: 0; transform: translate3d(11%, 0, 0) scale(0.955); filter: blur(4px); }
+    45%  { opacity: 0.92; filter: blur(0.6px); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  }
+  @keyframes slideLeaveNext {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+    100% { opacity: 0; transform: translate3d(-10%, 0, 0) scale(0.94); filter: blur(6px); }
+  }
+
+  @keyframes slideEnterPrev {
+    0%   { opacity: 0; transform: translate3d(-11%, 0, 0) scale(0.955); filter: blur(4px); }
+    45%  { opacity: 0.92; filter: blur(0.6px); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  }
+  @keyframes slideLeavePrev {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+    100% { opacity: 0; transform: translate3d(10%, 0, 0) scale(0.94); filter: blur(6px); }
+  }
+
+  @keyframes slideEnterZoomIn {
+    0%   { opacity: 0; transform: scale(1.075); filter: blur(5px); }
+    50%  { opacity: 0.92; filter: blur(0.8px); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  }
+  @keyframes slideLeaveZoomIn {
+    0%   { opacity: 1; transform: scale(1); filter: blur(0px); }
+    100% { opacity: 0; transform: scale(0.91); filter: blur(6px); }
+  }
+
+  @keyframes slideEnterZoomOut {
+    0%   { opacity: 0; transform: scale(0.92); filter: blur(5px); }
+    50%  { opacity: 0.92; filter: blur(0.8px); }
+    100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+  }
+  @keyframes slideLeaveZoomOut {
+    0%   { opacity: 1; transform: scale(1); filter: blur(0px); }
+    100% { opacity: 0; transform: scale(1.075); filter: blur(6px); }
+  }
+
+  /* Kept for modal entrance */
+  @keyframes slideReveal {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* 2. Staggered Card Reveal (Slow, Graceful Wave) */
+  .stagger-reveal {
+    opacity: 0;
+    animation: cardStaggerIn 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) forwards;
+    will-change: transform, opacity;
+  }
+
+  @keyframes cardStaggerIn {
+    0% {
+      opacity: 0;
+      transform: translate3d(var(--stagger-x, 0px), 34px, 0) scale(0.955);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  /* 3. Brand Neon Sweep Overlay (Slow Luminous Glide) */
+  .neon-sweep-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 35;
+  }
+
+  .neon-sweep-beam {
+    position: absolute;
+    top: -15%;
+    bottom: -15%;
+    width: 290px;
+    left: 0;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(56, 189, 248, 0.14) 22%,
+      rgba(236, 34, 40, 0.42) 48%,
+      rgba(255, 200, 204, 0.82) 51%,
+      rgba(236, 34, 40, 0.34) 56%,
+      transparent 100%
+    );
+    filter: blur(2px);
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+  }
+
+  .neon-sweep-shimmer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 460px;
+    opacity: 0;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(236, 34, 40, 0.96) 42%,
+      rgba(255, 235, 236, 1) 52%,
+      rgba(56, 189, 248, 0.78) 74%,
+      transparent 100%
+    );
+    box-shadow: 0 0 20px rgba(236, 34, 40, 0.92), 0 0 38px rgba(236, 34, 40, 0.55);
+    will-change: transform, opacity;
+  }
+
+  .neon-sweep-layer.sweep-next .neon-sweep-beam {
+    animation: neonBeamRightToLeft 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards;
+  }
+  .neon-sweep-layer.sweep-next .neon-sweep-shimmer {
+    animation: neonShimmerRightToLeft 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards;
+  }
+
+  .neon-sweep-layer.sweep-prev .neon-sweep-beam {
+    animation: neonBeamLeftToRight 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards;
+  }
+  .neon-sweep-layer.sweep-prev .neon-sweep-shimmer {
+    animation: neonShimmerLeftToRight 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards;
+  }
+
+  .neon-sweep-layer.sweep-zoom .neon-sweep-shimmer {
+    left: 50%;
+    width: 620px;
+    margin-left: -310px;
+    animation: neonShimmerZoom 1.05s cubic-bezier(0.25, 0.82, 0.32, 1) forwards;
+  }
+
+  @keyframes neonBeamRightToLeft {
+    0%   { transform: translate3d(calc(100vw + 80px), 0, 0) skewX(-12deg); opacity: 0; }
+    16%  { opacity: 0.82; }
+    76%  { opacity: 0.48; }
+    100% { transform: translate3d(-340px, 0, 0) skewX(-12deg); opacity: 0; }
+  }
+
+  @keyframes neonBeamLeftToRight {
+    0%   { transform: translate3d(-340px, 0, 0) skewX(12deg); opacity: 0; }
+    16%  { opacity: 0.82; }
+    76%  { opacity: 0.48; }
+    100% { transform: translate3d(calc(100vw + 80px), 0, 0) skewX(12deg); opacity: 0; }
+  }
+
+  @keyframes neonShimmerRightToLeft {
+    0%   { transform: translate3d(calc(100vw + 60px), 0, 0); opacity: 0; }
+    18%  { opacity: 1; }
+    82%  { opacity: 0.65; }
+    100% { transform: translate3d(-500px, 0, 0); opacity: 0; }
+  }
+
+  @keyframes neonShimmerLeftToRight {
+    0%   { transform: translate3d(-500px, 0, 0); opacity: 0; }
+    18%  { opacity: 1; }
+    82%  { opacity: 0.65; }
+    100% { transform: translate3d(calc(100vw + 60px), 0, 0); opacity: 0; }
+  }
+
+  @keyframes neonShimmerZoom {
+    0%   { transform: scaleX(0.15); opacity: 0; }
+    35%  { opacity: 1; }
+    100% { transform: scaleX(1.8); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide.enter-next, .slide.leave-next,
+    .slide.enter-prev, .slide.leave-prev,
+    .slide.enter-zoom-in, .slide.leave-zoom-in,
+    .slide.enter-zoom-out, .slide.leave-zoom-out,
+    .stagger-reveal,
+    .neon-sweep-layer .neon-sweep-beam,
+    .neon-sweep-layer .neon-sweep-shimmer {
+      animation: none !important;
+    }
+    .stagger-reveal { opacity: 1 !important; }
+  }
+
+  .slide-pad {
+    padding: 32px 48px 28px;
+  }
+
+  /* Subtle Architectural Grid Overlay */
+  .slide::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Slide Header */
+  .slide-header {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .slide-header-left {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--be-red);
+    margin-bottom: 6px;
+  }
+
+  .slide-title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 2.2vw, 34px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+
+  .slide-title .muted {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .slide-header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+
+  /* ================= SLIDE 1: BRAND-NEW EXECUTIVE COVER ================= */
+  .cover-slide {
+    padding: 0;
+    background:
+      radial-gradient(ellipse 58% 68% at 82% 50%, rgba(236, 34, 40, 0.16) 0%, transparent 66%),
+      radial-gradient(ellipse 42% 52% at 14% 84%, rgba(56, 189, 248, 0.09) 0%, transparent 62%),
+      linear-gradient(135deg, #090E18 0%, #060910 100%);
+  }
+
+  /* Bottom Colorful Waving Animation Stage (Cover Only) */
+  .cover-neon-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #coverNeonCanvas {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 2;
+  }
+
+  .wave-ambient-glow {
+    position: absolute;
+    left: -10%;
+    right: -10%;
+    bottom: -140px;
+    height: 290px;
+    background:
+      radial-gradient(ellipse 38% 75% at 22% 70%, rgba(236, 34, 40, 0.34) 0%, transparent 72%),
+      radial-gradient(ellipse 36% 75% at 52% 80%, rgba(139, 92, 246, 0.28) 0%, transparent 72%),
+      radial-gradient(ellipse 38% 75% at 80% 70%, rgba(56, 189, 248, 0.28) 0%, transparent 72%);
+    filter: blur(54px);
+    opacity: 0.78;
+    animation: bottomGlowBreath 12s ease-in-out infinite alternate;
+    z-index: 1;
+  }
+
+  @keyframes bottomGlowBreath {
+    0%   { transform: translateX(-2.5%) scaleY(0.95); opacity: 0.65; }
+    50%  { transform: translateX(2.5%) scaleY(1.08); opacity: 0.88; }
+    100% { transform: translateX(-1.5%) scaleY(1.0); opacity: 0.72; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wave-ambient-glow { animation: none !important; }
+  }
+
+  .cover-accent-rail {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    background: linear-gradient(180deg, #FF333A 0%, #EC2228 50%, #8B0D14 100%);
+    box-shadow: 0 0 22px rgba(236, 34, 40, 0.55), 0 0 48px rgba(236, 34, 40, 0.25);
+    z-index: 4;
+  }
+
+  .cover-grid {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 56px;
+    align-items: center;
+    padding: 52px 72px 48px 80px;
+    min-height: 0;
+  }
+
+  .cover-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .cover-logo-wrap {
+    margin-bottom: 44px;
+  }
+
+  .cover-logo {
+    height: 54px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.45));
+  }
+
+  .cover-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #F87171;
+    margin-bottom: 18px;
+  }
+
+  .cover-kicker::before {
+    content: "";
+    width: 28px;
+    height: 2px;
+    background: var(--be-red);
+    display: inline-block;
+  }
+
+  .cover-title {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 4.8vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    margin-bottom: 22px;
+  }
+
+  .cover-title span {
+    color: var(--be-red);
+  }
+
+  .cover-lead {
+    font-size: clamp(16px, 1.35vw, 20px);
+    color: var(--text-secondary);
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    margin-bottom: 38px;
+  }
+
+  .cover-actions {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .cta-primary {
+    background: var(--be-red);
+    color: #FFFFFF;
+    border: 0;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 32px rgba(236, 34, 40, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .cta-primary:hover {
+    background: #D5181E;
+    transform: translateY(-2px);
+    box-shadow: 0 16px 38px rgba(236, 34, 40, 0.48);
+  }
+
+  .cover-date {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* Right side Executive Metric Bento */
+  .cover-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .hero-stat {
+    background: rgba(16, 22, 36, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    padding: 28px 26px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    cursor: pointer;
+    transition: all 0.24s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 175px;
+  }
+
+  .hero-stat::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.15);
+    transition: background 0.24s ease;
+  }
+
+  .hero-stat.featured {
+    background: linear-gradient(155deg, rgba(236, 34, 40, 0.18) 0%, rgba(20, 27, 42, 0.88) 100%);
+    border-color: rgba(236, 34, 40, 0.38);
+  }
+
+  .hero-stat.featured::after {
+    background: var(--be-red);
+  }
+
+  .hero-stat:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(28, 38, 58, 0.92);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero-stat:hover::after {
+    background: var(--be-red);
+  }
+
+  .hs-num {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 3.3vw, 50px);
+    font-weight: 800;
+    line-height: 1;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 14px;
+  }
+
+  .hero-stat.featured .hs-num {
+    color: #FF5A5F;
+  }
+
+  .hs-label {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    line-height: 1.38;
+  }
+
+  .hs-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  /* ================= SLIDE 2: MÖVZULAR ================= */
+  .agenda-grid {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    align-items: stretch;
+    padding: 16px 0 12px;
+  }
+
+  .agenda-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--be-red);
+    border-radius: 18px;
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.24s ease;
+  }
+
+  .agenda-card.a2 { border-top-color: var(--c-rep); }
+  .agenda-card.a3 { border-top-color: var(--c-dig); }
+
+  .agenda-card:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-6px);
+    border-color: var(--border-strong);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+  }
+
+  .ag-num {
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.12);
+    margin-bottom: 24px;
+    transition: color 0.24s ease;
+  }
+
+  .agenda-card:hover .ag-num {
+    color: var(--be-red);
+  }
+  .agenda-card.a2:hover .ag-num { color: var(--c-rep); }
+  .agenda-card.a3:hover .ag-num { color: var(--c-dig); }
+
+  .ag-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 2.4vw, 38px);
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 14px;
+  }
+
+  .ag-desc {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .ag-foot {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .agenda-card:hover .ag-foot {
+    color: #FFFFFF;
+  }
+
+  /* ================= FILTER BAR & WORKS GRIDS ================= */
+  .toolbar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .f-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .f-pill:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+  }
+
+  .f-pill.active {
+    background: var(--be-red);
+    border-color: var(--be-red);
+    color: #FFFFFF;
+  }
+
+  .search-input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    width: 240px;
+    outline: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--be-red);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* ================= UNIFIED SCROLLABLE ETDİKLƏRİMİZ PAGE (1–48) ================= */
+  .etdiklerimiz-scroll {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+    padding-right: 10px;
+    padding-bottom: 28px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+  }
+
+  .etdiklerimiz-scroll::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  .etdiklerimiz-scroll::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 999px;
+  }
+
+  .etdiklerimiz-scroll::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.32);
+    border-radius: 999px;
+  }
+
+  .etdiklerimiz-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(236, 34, 40, 0.72);
+  }
+
+  .scroll-section {
+    margin-bottom: 34px;
+  }
+
+  .scroll-section:last-of-type {
+    margin-bottom: 8px;
+  }
+
+  .scroll-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .scroll-sec-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .scroll-sec-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--be-red);
+    box-shadow: 0 0 10px rgba(236, 34, 40, 0.65);
+    flex-shrink: 0;
+  }
+
+  .scroll-sec-dot.blue {
+    background: var(--c-rep);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+  }
+
+  .scroll-sec-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.01em;
+  }
+
+  .scroll-sec-range {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .scroll-sec-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-subtle);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .works-grid-unified {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+  }
+
+  .work-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 3.5px solid var(--be-red);
+    border-radius: 13px;
+    padding: 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 132px;
+  }
+
+  .work-card.cat-kpi { border-left-color: var(--c-kpi); }
+  .work-card.cat-rep { border-left-color: var(--c-rep); }
+  .work-card.cat-mot { border-left-color: var(--c-mot); }
+  .work-card.cat-dig { border-left-color: var(--c-dig); }
+  .work-card.cat-ops { border-left-color: var(--c-ops); }
+
+  .work-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  .wc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .wc-num {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wc-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .cat-kpi .wc-tag { background: rgba(236, 34, 40, 0.16); color: #FCA5A5; }
+  .cat-rep .wc-tag { background: rgba(56, 189, 248, 0.15); color: #7DD3FC; }
+  .cat-mot .wc-tag { background: rgba(245, 158, 11, 0.16); color: #FCD34D; }
+  .cat-dig .wc-tag { background: rgba(16, 185, 129, 0.16); color: #6EE7B7; }
+  .cat-ops .wc-tag { background: rgba(167, 139, 250, 0.16); color: #DDD6FE; }
+
+  .wc-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  /* OPS SUPPORT (33–48) inside the same scrollable page */
+  .ops-summary {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    margin-bottom: 16px;
+    padding: 15px 22px;
+    background: rgba(20, 27, 42, 0.78);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    flex-wrap: wrap;
+  }
+
+  .ops-kpi {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .ops-kpi strong {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--be-red);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ops-kpi.secondary strong {
+    color: #FFFFFF;
+  }
+
+  .ops-kpi span {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .ops-note {
+    margin-left: auto;
+    max-width: 540px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .ops-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+  }
+
+  .ops-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 3.5px solid rgba(148, 163, 184, 0.45);
+    border-radius: 13px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 118px;
+  }
+
+  .ops-card.top-vol {
+    border-left-color: var(--be-red);
+    background: linear-gradient(135deg, rgba(236, 34, 40, 0.12) 0%, rgba(22, 30, 46, 0.85) 100%);
+  }
+
+  .ops-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  .ops-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ops-num {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ops-card.top-vol .ops-num {
+    color: #F87171;
+  }
+
+  .ops-count {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ops-count small {
+    font-weight: 500;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+
+  .ops-title {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.42;
+    color: var(--text-primary);
+  }
+
+  .ops-bar {
+    height: 3px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .ops-bar-fill {
+    height: 100%;
+    background: var(--c-rep);
+    border-radius: 999px;
+  }
+
+  .ops-card.top-vol .ops-bar-fill {
+    background: var(--be-red);
+  }
+
+  .works-empty-state {
+    display: none;
+    padding: 56px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 14px;
+  }
+
+  .works-empty-state.show {
+    display: block;
+  }
+
+  .scroll-top-btn {
+    position: absolute;
+    right: 34px;
+    bottom: 24px;
+    z-index: 20;
+    background: rgba(15, 22, 36, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .scroll-top-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .scroll-top-btn:hover {
+    background: var(--be-red);
+    border-color: var(--be-red);
+  }
+
+  /* ================= SLIDE 6: 2027 PLANLARIMIZ ================= */
+  .plans-stack {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .plan-row {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-left: 5px solid var(--be-red);
+    border-radius: 16px;
+    padding: 30px 36px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+
+  .plan-row.p2 { border-left-color: var(--c-rep); }
+  .plan-row.p3 { border-left-color: var(--c-dig); }
+
+  .plan-row:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-strong);
+    transform: translateX(8px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .plan-num {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--be-red);
+    min-width: 56px;
+  }
+
+  .plan-row.p2 .plan-num { color: var(--c-rep); }
+  .plan-row.p3 .plan-num { color: var(--c-dig); }
+
+  .plan-body {
+    flex: 1;
+  }
+
+  .plan-body h3 {
+    font-family: var(--font-display);
+    font-size: clamp(22px, 1.9vw, 28px);
+    font-weight: 800;
+    color: #FFFFFF;
+    margin-bottom: 6px;
+  }
+
+  .plan-body p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .plan-chevron {
+    font-size: 22px;
+    color: var(--text-muted);
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .plan-row:hover .plan-chevron {
+    color: #FFFFFF;
+    transform: translateX(5px);
+  }
+
+  /* ================= SUB-SLIDES (SIMULATORS) ================= */
+  .sub-cards-3 {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .info-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 3.5px solid var(--be-red);
+    border-radius: 14px;
+    padding: 22px 24px;
+  }
+
+  .info-panel.b2 { border-top-color: var(--c-rep); }
+  .info-panel.b3 { border-top-color: var(--c-dig); }
+
+  .info-panel h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 10px;
+  }
+
+  .info-panel p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  .sim-box {
+    position: relative;
+    z-index: 5;
+    background: rgba(18, 25, 40, 0.86);
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    padding: 24px 28px;
+  }
+
+  .sim-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 16px;
+  }
+
+  .sim-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    align-items: end;
+  }
+
+  .sim-field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 7px;
+  }
+
+  .sim-field input, .sim-field select {
+    width: 100%;
+    background: rgba(10, 14, 22, 0.9);
+    border: 1px solid var(--border-strong);
+    color: #FFFFFF;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .sim-field input:focus, .sim-field select:focus {
+    border-color: var(--be-red);
+  }
+
+  .sim-output {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #6EE7B7;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================= SLIDE 7: ÜMUMİ PORTAL (19 BÖLMƏ) ================= */
+  .portal-grid {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .portal-col {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--be-red);
+    border-radius: 16px;
+    padding: 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .portal-col.c2 { border-top-color: var(--c-rep); }
+  .portal-col.c3 { border-top-color: var(--c-dig); }
+  .portal-col.c4 { border-top-color: var(--c-mot); }
+
+  .pcol-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pcol-head h3 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+
+  .pcol-count {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pcol-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow-y: auto;
+  }
+
+  .pcol-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .pcol-item span.arr {
+    color: var(--text-muted);
+    font-size: 14px;
+    transition: transform 0.18s ease, color 0.18s ease;
+  }
+
+  .pcol-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-strong);
+  }
+
+  .pcol-item:hover span.arr {
+    color: #FFFFFF;
+    transform: translateX(3px);
+  }
+
+  /* ================= SLIDE 8: İSTƏKLƏRİMİZ ================= */
+  .reqs-grid {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .req-col {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 4px solid var(--be-red);
+    border-radius: 16px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .req-col.r2 { border-top-color: var(--c-rep); }
+  .req-col.r3 { border-top-color: var(--c-dig); }
+  .req-col.r4 { border-top-color: var(--c-mot); }
+
+  .req-cat {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .req-item {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+  }
+
+  .req-item.dec-approved {
+    border-color: rgba(16, 185, 129, 0.42);
+    background: linear-gradient(155deg, rgba(16, 185, 129, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+  }
+
+  .req-item.dec-discussing {
+    border-color: rgba(245, 158, 11, 0.42);
+    background: linear-gradient(155deg, rgba(245, 158, 11, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  }
+
+  .req-item.dec-next {
+    border-color: rgba(56, 189, 248, 0.42);
+    background: linear-gradient(155deg, rgba(56, 189, 248, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  }
+
+  .req-item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .req-item-top {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+  }
+
+  .req-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(236, 34, 40, 0.16);
+    border: 1px solid rgba(236, 34, 40, 0.45);
+    color: #FCA5A5;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .req-text {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.44;
+    color: #FFFFFF;
+  }
+
+  .req-item-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .req-detail-hint {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .req-status-btn {
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .req-status-btn:hover {
+    filter: brightness(1.14);
+    transform: scale(1.03);
+  }
+
+  .req-st-pending {
+    background: rgba(148, 163, 184, 0.12);
+    color: #CBD5E1;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+  }
+
+  .req-st-approved {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6EE7B7;
+    border: 1px solid rgba(16, 185, 129, 0.52);
+  }
+
+  .req-st-discussing {
+    background: rgba(245, 158, 11, 0.18);
+    color: #FCD34D;
+    border: 1px solid rgba(245, 158, 11, 0.52);
+  }
+
+  .req-st-next {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.52);
+  }
+
+  /* Live Decision Summary Bar in Slide 6 Header */
+  .req-summary-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .req-sum-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .req-sum-reset {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .req-sum-reset:hover {
+    background: rgba(236, 34, 40, 0.18);
+    border-color: rgba(236, 34, 40, 0.45);
+    color: #FCA5A5;
+  }
+
+  /* Live Decision Picker inside Detail Modal */
+  .modal-decision-box {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .modal-decision-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  .modal-decision-opts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .modal-dec-btn {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-align: center;
+  }
+
+  .modal-dec-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+  }
+
+  .modal-dec-btn.active.req-st-pending   { background: rgba(148, 163, 184, 0.22); border-color: rgba(148, 163, 184, 0.65); color: #FFFFFF; }
+  .modal-dec-btn.active.req-st-approved  { background: rgba(16, 185, 129, 0.22);  border-color: rgba(16, 185, 129, 0.75);  color: #6EE7B7; }
+  .modal-dec-btn.active.req-st-discussing{ background: rgba(245, 158, 11, 0.22);  border-color: rgba(245, 158, 11, 0.75);  color: #FCD34D; }
+  .modal-dec-btn.active.req-st-next      { background: rgba(56, 189, 248, 0.22);  border-color: rgba(56, 189, 248, 0.75);  color: #7DD3FC; }
+
+  /* ================= SLIDE 9: YEKUN ================= */
+  .end-slide {
+    background:
+      radial-gradient(ellipse 55% 65% at 50% 45%, rgba(236, 34, 40, 0.18) 0%, transparent 65%),
+      linear-gradient(155deg, #0D121E 0%, #070A11 100%);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 48px;
+  }
+
+  .end-box {
+    position: relative;
+    z-index: 5;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .end-logo {
+    height: 56px;
+    width: auto;
+    margin-bottom: 36px;
+    filter: drop-shadow(0 6px 20px rgba(0, 0, 0, 0.45));
+  }
+
+  .end-line {
+    width: 48px;
+    height: 3px;
+    background: var(--be-red);
+    border-radius: 99px;
+    margin-bottom: 24px;
+  }
+
+  .end-title {
+    font-family: var(--font-display);
+    font-size: clamp(44px, 4.8vw, 68px);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin-bottom: 14px;
+  }
+
+  .end-sub {
+    font-size: 19px;
+    color: var(--text-secondary);
+    margin-bottom: 36px;
+  }
+
+  .end-foot {
+    margin-top: 40px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ================= MODAL ================= */
+  .detail-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.82);
+    backdrop-filter: blur(8px);
+    z-index: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .detail-modal.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 640px;
+    background: #111827;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 4px solid var(--be-red);
+    border-radius: 18px;
+    padding: 28px 32px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
+    animation: slideReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  .modal-close {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
+    color: #FFFFFF;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .modal-close:hover {
+    background: var(--be-red);
+    border-color: var(--be-red);
+  }
+
+  .modal-body {
+    font-size: 15.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .modal-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .meta-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .meta-box .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .meta-box .val {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    line-height: 1.35;
+  }
+
+
+  /* ================= END SLIDE ACTIONS ================= */
+  .end-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cta-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(8px);
+  }
+
+  .cta-secondary .star-ico {
+    color: #FCD34D;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .cta-secondary:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(252, 211, 77, 0.55);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ================= RATING POPUP MODAL ================= */
+  .rating-modal-card {
+    width: 100%;
+    max-width: 780px;
+    max-height: 88vh;
+    background: #0F1624;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 4px solid var(--be-red);
+    border-radius: 18px;
+    padding: 26px 30px 22px;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    animation: slideReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rating-summary-bar {
+    display: none;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .rating-summary-bar.visible {
+    display: grid;
+  }
+
+  .rs-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rs-box .lbl {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .rs-box .val {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rating-form-box {
+    background: rgba(22, 30, 46, 0.72);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .rating-form-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 14px;
+  }
+
+  .rating-input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .rating-name-input {
+    width: 100%;
+    background: rgba(9, 13, 22, 0.92);
+    border: 1px solid var(--border-strong);
+    color: #FFFFFF;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.18s ease;
+    user-select: text;
+  }
+
+  .rating-name-input:focus {
+    border-color: var(--be-red);
+  }
+
+  .rating-name-input::placeholder {
+    color: #64748B;
+  }
+
+  .rating-stars-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stars-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .star-btn {
+    background: transparent;
+    border: 0;
+    padding: 4px 3px;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.14s ease;
+  }
+
+  .star-btn:hover {
+    transform: translateY(-2px) scale(1.1);
+  }
+
+  .star-btn svg {
+    width: 24px;
+    height: 24px;
+    fill: rgba(148, 163, 184, 0.22);
+    stroke: rgba(148, 163, 184, 0.45);
+    stroke-width: 1.4;
+    transition: fill 0.14s ease, stroke 0.14s ease, filter 0.14s ease;
+  }
+
+  .star-btn.lit svg {
+    fill: #FBBF24;
+    stroke: #FDE68A;
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.45));
+  }
+
+  .star-btn span {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .star-btn.lit span {
+    color: #FDE68A;
+  }
+
+  .live-score-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 150px;
+    justify-content: flex-end;
+  }
+
+  .live-score-num {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .st-empty   { background: rgba(148, 163, 184, 0.12); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.22); }
+  .st-ugursuz { background: rgba(236, 34, 40, 0.18);  color: #FCA5A5; border: 1px solid rgba(236, 34, 40, 0.45); }
+  .st-zeif    { background: rgba(249, 115, 22, 0.18); color: #FDBA74; border: 1px solid rgba(249, 115, 22, 0.45); }
+  .st-orta    { background: rgba(245, 158, 11, 0.18); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .st-yaxsi   { background: rgba(56, 189, 248, 0.18); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .st-super   { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.48); }
+
+  .rating-error {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #FCA5A5;
+    margin-top: 10px;
+    display: none;
+  }
+
+  .rating-error.show {
+    display: block;
+  }
+
+  .rating-list-wrap {
+    flex: 1;
+    min-height: 120px;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: rgba(9, 13, 22, 0.65);
+  }
+
+  .rating-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  .rating-table th {
+    position: sticky;
+    top: 0;
+    background: #141C2D;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    z-index: 2;
+  }
+
+  .rating-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+
+  .rating-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .rating-table tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .row-stars-mini {
+    color: #FBBF24;
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin-right: 8px;
+  }
+
+  .row-score-txt {
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row-del-btn {
+    background: transparent;
+    border: 0;
+    color: #64748B;
+    font-size: 15px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .row-del-btn:hover {
+    color: #FCA5A5;
+    background: rgba(236, 34, 40, 0.16);
+  }
+
+  .rating-empty {
+    padding: 32px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  .rating-note-row {
+    margin-top: 12px;
+  }
+
+  .rating-note-input {
+    width: 100%;
+    background: rgba(9, 13, 22, 0.78);
+    border: 1px solid var(--border-subtle);
+    color: #FFFFFF;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.18s ease;
+    user-select: text;
+  }
+
+  .rating-note-input:focus {
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  .rating-note-input::placeholder {
+    color: #64748B;
+  }
+
+  .row-note-sub {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .rating-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .rating-footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-export-csv {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.48);
+    color: #6EE7B7;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+  }
+
+  .btn-export-csv:hover {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(16, 185, 129, 0.8);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+  }
+
+  .btn-export-csv:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-clear-votes {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-clear-votes:hover {
+    color: #FCA5A5;
+    border-color: rgba(236, 34, 40, 0.45);
+    background: rgba(236, 34, 40, 0.1);
+  }
+
+  .btn-clear-votes.confirming {
+    color: #FFFFFF;
+    background: var(--be-red);
+    border-color: var(--be-red);
+  }
+
+  .btn-vote-submit {
+    background: var(--be-red);
+    color: #FFFFFF;
+    border: 0;
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s ease, transform 0.18s ease;
+  }
+
+  .btn-vote-submit:hover {
+    background: var(--be-red-dark);
+    transform: translateY(-1px);
+  }
+
+  .btn-finish-rating {
+    background: #FFFFFF;
+    color: #0A0E17;
+    border: 0;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .btn-finish-rating:hover {
+    background: #E2E8F0;
+    transform: translateY(-1px);
+  }
+
+  /* ================= BOTTOM BAR (HIDDEN IN FULLSCREEN) ================= */
+  .bottom-bar {
+    height: 46px;
+    background: #0A0E16;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 18px;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+
+  .dot-nav {
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 7px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .dot-nav:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #FFFFFF;
+  }
+
+  .dot-nav.active {
+    background: rgba(236, 34, 40, 0.18);
+    border-color: rgba(236, 34, 40, 0.55);
+    color: #FFFFFF;
+  }
+
+  /* FULLSCREEN RULES: hide bottom sheet bar while keeping rounded presentation frame */
+  body.is-fullscreen .bottom-bar {
+    display: none !important;
+  }
+  :fullscreen .bottom-bar {
+    display: none !important;
+  }
+  @media (display-mode: fullscreen) {
+    .bottom-bar {
+      display: none !important;
+    }
+  }
+
+  body.is-fullscreen .stage {
+    padding: 16px 24px !important;
+  }
+  :fullscreen .stage {
+    padding: 16px 24px !important;
+  }
+  @media (display-mode: fullscreen) {
+    .stage {
+      padding: 16px 24px !important;
+    }
+  }
+
+  body.is-fullscreen .stage-deck {
+    max-width: 100% !important;
+    border-radius: 20px !important;
+  }
+  :fullscreen .stage-deck {
+    max-width: 100% !important;
+    border-radius: 20px !important;
+  }
+  @media (display-mode: fullscreen) {
+    .stage-deck {
+      max-width: 100% !important;
+      border-radius: 20px !important;
+    }
+  }
+
+  body.is-fullscreen .slide {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65) !important;
+  }
+  :fullscreen .slide {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--border-subtle) !important;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65) !important;
+  }
+  @media (display-mode: fullscreen) {
+    .slide {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      border-radius: 20px !important;
+      border: 1px solid var(--border-subtle) !important;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65) !important;
+    }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 1340px) {
+    .works-grid-unified, .ops-grid { grid-template-columns: repeat(3, 1fr); }
+    .cover-grid { grid-template-columns: 1fr 0.9fr; padding: 36px 48px; gap: 36px; }
+  }
+  @media (max-width: 1024px) {
+    .slide-pad { padding: 22px 24px; }
+    .cover-grid { grid-template-columns: 1fr; overflow-y: auto; }
+    .agenda-grid, .portal-grid, .reqs-grid, .ops-grid, .works-grid-unified { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .works-grid-unified, .ops-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Clean Focused Detail Modal -->
+  <div class="detail-modal" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" id="modalEyebrow">ETDİKLƏRİMİZ</div>
+          <h3 class="modal-title" id="modalTitle">Başlıq</h3>
+        </div>
+        <button class="modal-close" onclick="closeDetailModal()" aria-label="Bağla">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-meta" id="modalMetaGrid"></div>
+      <div id="modalExtra"></div>
+    </div>
+  </div>
+
+  <!-- Presentation Rating Modal -->
+  <div class="detail-modal" id="ratingModal" onclick="if(event.target===this) finishRatingModal()">
+    <div class="rating-modal-card">
+      <div class="modal-header" style="margin-bottom:14px; padding-bottom:14px;">
+        <div>
+          <div class="eyebrow">QİYMƏTLƏNDİRMƏ · 1–10 ULDUZ</div>
+          <h3 class="modal-title">Ümumi təqdimatı qiymətləndirin</h3>
+        </div>
+        <button class="modal-close" onclick="finishRatingModal()" aria-label="Bağla">✕</button>
+      </div>
+
+      <div class="rating-summary-bar" id="ratingSummaryBar">
+        <div class="rs-box">
+          <span class="lbl">Ümumi səs sayı</span>
+          <span class="val" id="rsTotalCount">0</span>
+        </div>
+        <div class="rs-box">
+          <span class="lbl">Orta qiymət</span>
+          <span class="val" id="rsAvgScore">0.0 / 10</span>
+        </div>
+        <div class="rs-box">
+          <span class="lbl">Ümumi status</span>
+          <span class="val" id="rsAvgStatus">—</span>
+        </div>
+      </div>
+
+      <div class="rating-form-box">
+        <div class="rating-form-top">
+          <div class="rating-input-group">
+            <label for="voterNameInput">Ad, Soyad</label>
+            <input type="text" id="voterNameInput" class="rating-name-input" placeholder="Ad və soyadınızı yazın..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRating();}">
+          </div>
+          <button type="button" class="btn-vote-submit" onclick="submitRating()">Səs ver</button>
+        </div>
+
+        <div class="rating-stars-row">
+          <div class="stars-picker" id="starsPicker" onmouseleave="previewStars(selectedRating)"></div>
+          <div class="live-score-wrap">
+            <span class="live-score-num" id="liveScoreNum">0 / 10</span>
+            <span class="status-pill st-empty" id="liveStatusPill">Ulduz seçin</span>
+          </div>
+        </div>
+        <div class="rating-note-row">
+          <input type="text" id="voterNoteInput" class="rating-note-input" placeholder="Qısa rəy və ya təklif (istəyə bağlı)..." autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitRating();}">
+        </div>
+        <div class="rating-error" id="ratingError"></div>
+      </div>
+
+      <div class="rating-list-wrap" id="ratingListWrap">
+        <div class="rating-empty">Hələ səsvermə edilməyib. İlk qiymətləndirməni əlavə edin.</div>
+      </div>
+
+      <div class="rating-footer">
+        <button type="button" class="btn-clear-votes" id="clearVotesBtn" onclick="clearAllRatings()" style="visibility:hidden;">Siyahını təmizlə</button>
+        <div class="rating-footer-right">
+          <button type="button" class="btn-export-csv" id="exportRatingsBtn" onclick="exportRatingsCSV()" disabled>↓ Excel / CSV yüklə</button>
+          <button type="button" class="btn-finish-rating" onclick="finishRatingModal()">Sonlandır</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <img class="topbar-logo be-logo-img" alt="Baku Electronics">
+      <span class="brand-divider"></span>
+      <span class="brand-subtitle">Performance Management · 2026–2027</span>
+    </div>
+    <div class="topbar-center">
+      <span class="slide-pill" id="slideCounter">1 / 7</span>
+      <div class="timer-pill" id="timerPill">
+        <button type="button" class="timer-toggle-btn" id="presenterTimerBtn" onclick="togglePresenterTimer()" title="Təqdimatçı taymeri · Başlat / Dayandır (T)">
+          <span class="timer-dot"></span>
+          <span id="timerDisplay">00:00</span>
+        </button>
+        <button type="button" class="timer-reset-btn" id="timerResetBtn" onclick="resetPresenterTimer(event)" title="Taymeri sıfırla">↺</button>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="nav-btn back-accent" id="topBackBtn" onclick="returnToParent()" style="display:none;">← Planlara qayıt</button>
+      <button class="nav-btn" onclick="prevSlide()">← Əvvəlki</button>
+      <button class="nav-btn primary" onclick="nextSlide()">Növbəti →</button>
+      <button class="nav-btn" id="fsBtn" onclick="toggleFullscreen()">Tam ekran</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width: 12.5%;"></div>
+  </div>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <div class="stage-deck" id="stageDeck">
+      <div class="neon-sweep-layer" id="neonSweepLayer" aria-hidden="true">
+        <div class="neon-sweep-beam"></div>
+        <div class="neon-sweep-shimmer"></div>
+      </div>
+
+    <!-- SLIDE 1 (DOM 0): NEW ARCHITECTURAL EXECUTIVE COVER -->
+    <section class="slide cover-slide active" data-title="Giriş">
+      <div class="cover-neon-stage" aria-hidden="true">
+        <div class="wave-ambient-glow"></div>
+        <canvas id="coverNeonCanvas"></canvas>
+      </div>
+      <div class="cover-accent-rail"></div>
+      <div class="cover-grid">
+        <div class="cover-left">
+          <div class="cover-logo-wrap">
+            <img class="cover-logo be-logo-img" alt="Baku Electronics">
+          </div>
+          <div class="cover-kicker">Pərakəndə Satış Departamenti · Performance Management</div>
+          <h1 class="cover-title">2026 nəticələri<br><span>və 2027 planları</span></h1>
+          <p class="cover-lead">Etdiklərimiz &nbsp;·&nbsp; Planlarımız &nbsp;·&nbsp; İstəklərimiz</p>
+          <div class="cover-actions">
+            <button class="cta-primary" onclick="startPresentation()">Təqdimata başla <span>→</span></button>
+            <span class="cover-date">Dekabr 2026</span>
+          </div>
+        </div>
+
+        <div class="cover-right">
+          <div class="hero-stat featured" onclick="openEtdiklerimiz('all', false)">
+            <div class="hs-num">48</div>
+            <div>
+              <div class="hs-label">Görülən iş və əməliyyat istiqaməti</div>
+              <div class="hs-sub">KPI, hesabatlılıq, motivasiya və rəqəmsal alətlər</div>
+            </div>
+          </div>
+          <div class="hero-stat" onclick="openEtdiklerimiz('all', true)">
+            <div class="hs-num">12 245</div>
+            <div>
+              <div class="hs-label">Mağaza müraciəti</div>
+              <div class="hs-sub">Yanvar – Noyabr 2026 əməliyyat dəstəyi</div>
+            </div>
+          </div>
+          <div class="hero-stat" onclick="goToSlide(6)">
+            <div class="hs-num">19</div>
+            <div>
+              <div class="hs-label">Ümumi portal bölməsi</div>
+              <div class="hs-sub">2027-ci ildə vahid korporativ platforma</div>
+            </div>
+          </div>
+          <div class="hero-stat" onclick="goToSlide(7)">
+            <div class="hs-num">8</div>
+            <div>
+              <div class="hs-label">Rəhbərlikdən istək</div>
+              <div class="hs-sub">Sahə işi, hədəf bölgüsü, kadr və resurslar</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 (DOM 1): MÖVZULAR -->
+    <section class="slide slide-pad" data-title="Mövzular">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">İCMAL</div>
+          <h2 class="slide-title">Mövzular</h2>
+        </div>
+      </div>
+
+      <div class="agenda-grid">
+        <div class="agenda-card a1" onclick="openEtdiklerimiz('all', false)">
+          <div>
+            <div class="ag-num">01</div>
+            <h3 class="ag-title">Etdiklərimiz</h3>
+            <p class="ag-desc">KPI bonus sisteminə keçid, aylıq və kampaniya hesabatları, motivasiya alətləri, HTML platformalar və 12 245 gündəlik mağaza müraciəti.</p>
+          </div>
+          <div class="ag-foot">
+            <span>48 istiqamət</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="agenda-card a2" onclick="goToSlide(3)">
+          <div>
+            <div class="ag-num">02</div>
+            <h3 class="ag-title">Planlarımız</h3>
+            <p class="ag-desc">2027-ci il üzrə günlük–aylıq KPI izləmə sistemi, Bonus əmsalları aləti və 19 bölmədən ibarət vahid Ümumi Portal layihəsi.</p>
+          </div>
+          <div class="ag-foot">
+            <span>3 strateji layihə</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="agenda-card a3" onclick="goToSlide(7)">
+          <div>
+            <div class="ag-num">03</div>
+            <h3 class="ag-title">İstəklərimiz</h3>
+            <p class="ag-desc">Sahə ziyarətləri, yerində təlimlər, günlük hədəf və əmsal bölgüsü, kadr proseslərində iştirak və əməliyyat resursları üzrə təkliflər.</p>
+          </div>
+          <div class="ag-foot">
+            <span>8 təklif</span>
+            <span>→</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 (DOM 2): ETDİKLƏRİMİZ — BÜTÜN 48 İŞ BİR SƏHİFƏDƏ (SCROLL) -->
+    <section class="slide slide-pad" id="etdiklerimizSlide" data-title="Etdiklərimiz">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">01 · ETDİKLƏRİMİZ · 1–48</div>
+          <h2 class="slide-title">Görülən işlər və əməliyyat dəstəyi <span class="muted">— 48 istiqamət</span></h2>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="filter-pills" id="etdFilterPills">
+          <button class="f-pill active" data-cat="all" onclick="filterAllWorks('all', this)">Hamısı (48)</button>
+          <button class="f-pill" data-cat="kpi" onclick="filterAllWorks('kpi', this)">KPI və bonus (7)</button>
+          <button class="f-pill" data-cat="rep" onclick="filterAllWorks('rep', this)">Hesabat (11)</button>
+          <button class="f-pill" data-cat="mot" onclick="filterAllWorks('mot', this)">Motivasiya (6)</button>
+          <button class="f-pill" data-cat="dig" onclick="filterAllWorks('dig', this)">Rəqəmsal alət (6)</button>
+          <button class="f-pill" data-cat="ops" onclick="filterAllWorks('ops', this)">Əməliyyat (2)</button>
+          <button class="f-pill" data-cat="req" onclick="filterAllWorks('req', this)">Mağaza müraciətləri (16)</button>
+        </div>
+        <input type="text" id="etdSearchInput" class="search-input" placeholder="Axtarış..." oninput="searchAllWorks(this.value)">
+      </div>
+
+      <div class="etdiklerimiz-scroll" id="etdiklerimizScroll" onscroll="onEtdScroll()">
+        <div class="scroll-section" id="worksSectionBlock">
+          <div class="scroll-sec-head">
+            <div class="scroll-sec-title-wrap">
+              <span class="scroll-sec-dot"></span>
+              <h3 class="scroll-sec-title">Görülən işlər</h3>
+              <span class="scroll-sec-range">01 – 32</span>
+            </div>
+            <span class="scroll-sec-badge" id="worksCountBadge">32 iş</span>
+          </div>
+          <div class="works-grid-unified" id="worksGridAll"></div>
+        </div>
+
+        <div class="scroll-section" id="opsSectionBlock">
+          <div class="scroll-sec-head">
+            <div class="scroll-sec-title-wrap">
+              <span class="scroll-sec-dot blue"></span>
+              <h3 class="scroll-sec-title">Gündəlik əməliyyat dəstəyi</h3>
+              <span class="scroll-sec-range">33 – 48</span>
+            </div>
+            <span class="scroll-sec-badge" id="opsCountBadge">16 istiqamət</span>
+          </div>
+
+          <div class="ops-summary">
+            <div class="ops-kpi">
+              <strong>12 245</strong>
+              <span>müraciət</span>
+            </div>
+            <div class="ops-kpi secondary">
+              <strong>11 ay</strong>
+              <span>Yanvar – Noyabr 2026</span>
+            </div>
+            <p class="ops-note">Say yalnız Performance Management qrupuna gələn maillərdir; işçilərə ayrıca göndərilən müraciətlər daxil edilməyib.</p>
+          </div>
+
+          <div class="ops-grid" id="opsGrid"></div>
+        </div>
+
+        <div class="works-empty-state" id="worksEmptyState">Axtarış üzrə nəticə tapılmadı.</div>
+      </div>
+
+      <button type="button" class="scroll-top-btn" id="scrollTopBtn" onclick="scrollEtdToTop()">↑ Yuxarı</button>
+    </section>
+
+    <!-- SLIDE 4 (DOM 3): 2027 PLANLARIMIZ -->
+    <section class="slide slide-pad" data-title="2027 Planlarımız">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">02 · PLANLARIMIZ</div>
+          <h2 class="slide-title">2027-ci il üçün planlarımız</h2>
+        </div>
+      </div>
+
+      <div class="plans-stack">
+        <div class="plan-row p1" onclick="openSubSlide(4, 3)">
+          <div class="plan-num">01</div>
+          <div class="plan-body">
+            <h3>KPI izləmə HTML</h3>
+            <p>Günlük, həftəlik və aylıq KPI nəticələrinin izlənməsi</p>
+          </div>
+          <div class="plan-chevron">→</div>
+        </div>
+
+        <div class="plan-row p2" onclick="openSubSlide(5, 3)">
+          <div class="plan-num">02</div>
+          <div class="plan-body">
+            <h3>Bonus əmsalları HTML</h3>
+            <p>Bonus əmsallarının təyin edilməsi üçün alət</p>
+          </div>
+          <div class="plan-chevron">→</div>
+        </div>
+
+        <div class="plan-row p3" onclick="goToSlide(6)">
+          <div class="plan-num">03</div>
+          <div class="plan-body">
+            <h3>Ümumi portal</h3>
+            <p>Qaydalar, hesabat və nəticələr, İK müraciətləri və keçidlər bir platformada — 19 bölmə</p>
+          </div>
+          <div class="plan-chevron">→</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-SLIDE (DOM 4): KPI İZLƏMƏ HTML -->
+    <section class="slide slide-pad" data-subslide="true" data-title="KPI izləmə HTML">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">02 · PLANLARIMIZ · 01</div>
+          <h2 class="slide-title">KPI izləmə HTML</h2>
+        </div>
+        <div class="slide-header-right">
+          <button class="nav-btn" onclick="openSubSlide(5, 3)">Bonus əmsalları →</button>
+        </div>
+      </div>
+
+      <div class="sub-cards-3">
+        <div class="info-panel b1">
+          <h3>Günlük izləmə</h3>
+          <p>Mağaza və satış məsləhətçisi səviyyəsində günlük hədəf icrası, Traffic, çek sayı (TC) və Conversion Rate dinamikası.</p>
+        </div>
+        <div class="info-panel b2">
+          <h3>Həftəlik analitika</h3>
+          <p>Həftəlik satış trendləri, kateqoriya payları, ATV və UPT dəyişimi üzrə operativ müqayisə.</p>
+        </div>
+        <div class="info-panel b3">
+          <h3>Aylıq MTD / YTD</h3>
+          <p>Ay sonu icra proqnozu (Forecast), LFL göstəriciləri və əvvəlki ilin eyni dövrü ilə avtomatik tutuşdurma.</p>
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <div class="sim-title">KPI hədəf icra simulyasiyası</div>
+        <div class="sim-grid-3">
+          <div class="sim-field">
+            <label>Aylıq hədəf (AZN)</label>
+            <input type="number" id="kpiTargetIn" value="500000" oninput="calcKpiSim()">
+          </div>
+          <div class="sim-field">
+            <label>Faktiki satış (AZN)</label>
+            <input type="number" id="kpiActualIn" value="465000" oninput="calcKpiSim()">
+          </div>
+          <div class="sim-field">
+            <label>İcra faizi</label>
+            <div id="kpiSimOut" class="sim-output">93.0% · Keçid zonası</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-SLIDE (DOM 5): BONUS ƏMSALLARI HTML -->
+    <section class="slide slide-pad" data-subslide="true" data-title="Bonus əmsalları HTML">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">02 · PLANLARIMIZ · 02</div>
+          <h2 class="slide-title">Bonus əmsalları HTML</h2>
+        </div>
+        <div class="slide-header-right">
+          <button class="nav-btn" onclick="goToSlide(6)">Ümumi portal →</button>
+        </div>
+      </div>
+
+      <div style="position:relative; z-index:5; display:grid; grid-template-columns:1fr 1fr; gap:24px; flex:1; align-items:stretch;">
+        <div class="sim-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="sim-title">Alətin əsas funksionallığı</div>
+            <ul style="list-style:none; display:flex; flex-direction:column; gap:14px; font-size:15px; color:var(--text-secondary); line-height:1.5;">
+              <li style="padding-left:18px; position:relative;"><span style="position:absolute; left:0; color:var(--be-red);">—</span> Mağaza kateqoriyası və vəzifə üzrə (MM, MSM, BSM, SM) əmsalların avtomatik hesablanması</li>
+              <li style="padding-left:18px; position:relative;"><span style="position:absolute; left:0; color:var(--be-red);">—</span> Büdcə limitinə uyğun Bonus/Sales nisbətinin əvvəlcədən modelləşdirilməsi</li>
+              <li style="padding-left:18px; position:relative;"><span style="position:absolute; left:0; color:var(--be-red);">—</span> Təsdiqlənmiş əmsalların mağaza kalkulyatorlarına sürətli ötürülməsi</li>
+              <li style="padding-left:18px; position:relative;"><span style="position:absolute; left:0; color:var(--be-red);">—</span> Müxtəlif icra ssenarilərində (90%, 100%, 110%+) bonus fondunun proqnozlaşdırılması</li>
+            </ul>
+          </div>
+          <div style="border-left:3px solid var(--be-red); padding-left:14px; font-size:13.5px; color:var(--text-muted);">
+            Məqsəd: əmsal təyinatında şəffaflığı artırmaq və hesablama müddətini minimuma endirmək.
+          </div>
+        </div>
+
+        <div class="sim-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div class="sim-title">Bonus əmsalı ssenari hesablama</div>
+            <div style="display:flex; flex-direction:column; gap:14px;">
+              <div class="sim-field">
+                <label>Vəzifə</label>
+                <select id="roleSelect" onchange="calcBonusSim()">
+                  <option value="1.0">Satış Məsləhətçisi (SM)</option>
+                  <option value="1.25">Baş Satış Məsləhətçisi (BSM)</option>
+                  <option value="1.5">Mağaza Satış Meneceri (MSM)</option>
+                  <option value="1.8">Mağaza Müdiri (MM)</option>
+                </select>
+              </div>
+              <div class="sim-field">
+                <label>Hədəf icra faizi (%)</label>
+                <input type="number" id="achInput" value="105" oninput="calcBonusSim()">
+              </div>
+              <div class="sim-field">
+                <label>Baza bonus məbləği (AZN)</label>
+                <input type="number" id="baseBonusInput" value="600" oninput="calcBonusSim()">
+              </div>
+            </div>
+          </div>
+          <div id="bonusSimResult" class="sim-output" style="margin-top:16px;">
+            Hesablanan bonus: 630 AZN · Əmsal: 1.05x
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 (DOM 6): ÜMUMİ PORTAL (19 BÖLMƏ) -->
+    <section class="slide slide-pad" data-title="Ümumi portal">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">02 · PLANLARIMIZ · ÜMUMİ PORTAL</div>
+          <h2 class="slide-title">Ümumi portal: hər şey bir yerdə <span class="muted">— 19 bölmə</span></h2>
+        </div>
+      </div>
+
+      <div class="portal-grid">
+        <div class="portal-col c1">
+          <div class="pcol-head"><h3>Qaydalar və təlimatlar</h3><span class="pcol-count">6</span></div>
+          <ul class="pcol-list">
+            <li class="pcol-item" onclick="openPortalPreview('Davranış qaydaları', 'Korporativ etika, müştəri xidməti və komanda daxili ünsiyyət standartları.')"><span>Davranış qaydaları</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Satış sahəsində duruş qaydaları', 'Satış zalında əməkdaşların yerləşməsi, qarşılama və aktiv satış standartları.')"><span>Satış sahəsində duruş qaydaları</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Merçendayzer qaydaları', 'Vitrin düzülüşü, qiymət etiketləri və brend zonalarının tərtibat qaydaları.')"><span>Merçendayzer qaydaları</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Vəzifə təlimatları', 'MM, MSM, BSM, SM, xəzinədar və anbardar üzrə rəsmi vəzifə öhdəlikləri.')"><span>Vəzifə təlimatları</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Bonus hesablanma qaydası', 'KPI əmsalları, hədəf hədləri və fərdi bonus hesablama metodologiyası.')"><span>Bonus hesablanma qaydası</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Kimə nəyə görə müraciət etməli', 'Şöbələr üzrə məsul şəxslər və müraciət yönləndirmə matrisi.')"><span>Kimə nəyə görə müraciət etməli</span><span class="arr">→</span></li>
+          </ul>
+        </div>
+
+        <div class="portal-col c2">
+          <div class="pcol-head"><h3>Hesabat və nəticələr</h3><span class="pcol-count">4</span></div>
+          <ul class="pcol-list">
+            <li class="pcol-item" onclick="openPortalPreview('Ayın işçiləri', 'Hər ay üzrə ən yüksək nəticə göstərən əməkdaşların reytinq siyahısı.')"><span>Ayın işçiləri</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Ayın ənləri', 'Müxtəlif KPI nominasiyaları üzrə fərqlənən mağaza və əməkdaşlar.')"><span>Ayın ənləri</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Store points', '32 mağaza üzrə aylıq və MTD/YTD xal cədvəli.')"><span>Store points</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('FSM məlumatları', 'Xüsusi brend və satış yarışmaları üzrə canlı nəticələr.')"><span>FSM məlumatları</span><span class="arr">→</span></li>
+          </ul>
+        </div>
+
+        <div class="portal-col c3">
+          <div class="pcol-head"><h3>Kommunikasiya və İK</h3><span class="pcol-count">7</span></div>
+          <ul class="pcol-list">
+            <li class="pcol-item" onclick="openPortalPreview('Kommunikasiyalar', 'Baş ofis və mağazalar arasında rəsmi elan və bildiriş axını.')"><span>Kommunikasiyalar</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Kampaniyalar', 'Aktiv aksiya, endirim və hədiyyəlik məhsul şərtləri.')"><span>Kampaniyalar</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Ad günləri', 'Komanda üzvlərinin doğum günü təqvimi və təbrik bölməsi.')"><span>Ad günləri</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Daxili vakansiyalar', 'Şirkət daxilində karyera yüksəlişi və açıq vakansiya elanları.')"><span>Daxili vakansiyalar</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Saatlıq icazə', 'Rəqəmsal saatlıq icazə müraciəti və təsdiq izləmə forması.')"><span>Saatlıq icazə</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Məzuniyyət müraciəti', 'İllik məzuniyyət qrafiki və onlayn müraciət modulu.')"><span>Məzuniyyət müraciəti</span><span class="arr">→</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Əvəzgün müraciəti', 'Əvəzgün və bayram istirahəti günlərinin rəsmiləşdirilməsi.')"><span>Əvəzgün müraciəti</span><span class="arr">→</span></li>
+          </ul>
+        </div>
+
+        <div class="portal-col c4">
+          <div class="pcol-head"><h3>Keçidlər</h3><span class="pcol-count">2</span></div>
+          <ul class="pcol-list">
+            <li class="pcol-item" onclick="window.open('https://www.bakuelectronics.az', '_blank')"><span>bakuelectronics.az</span><span class="arr">↗</span></li>
+            <li class="pcol-item" onclick="openPortalPreview('Uyumsoft', 'Daxili ERP, stok və əməliyyat sisteminə birbaşa keçid.')"><span>Uyumsoft</span><span class="arr">↗</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 (DOM 7): İSTƏKLƏRİMİZ (8 İSTƏK + CANLI QƏRAR STATUSU) -->
+    <section class="slide slide-pad" data-title="İstəklərimiz">
+      <div class="slide-header">
+        <div class="slide-header-left">
+          <div class="eyebrow">03 · İSTƏKLƏRİMİZ</div>
+          <h2 class="slide-title">Rəhbərlikdən 8 istəyimiz</h2>
+        </div>
+        <div class="slide-header-right">
+          <div class="req-summary-strip" id="reqSummaryStrip"></div>
+        </div>
+      </div>
+
+      <div class="reqs-grid" id="reqsGrid"></div>
+    </section>
+
+    <!-- SLIDE 7 (DOM 8): YEKUN -->
+    <section class="slide end-slide" data-title="Yekun">
+      <div class="end-box">
+        <img class="end-logo be-logo-img" alt="Baku Electronics">
+        <div class="end-line"></div>
+        <h2 class="end-title">Təşəkkür edirik</h2>
+        <p class="end-sub">Suallarınız və rəyləriniz üçün hazırıq.</p>
+        <div class="end-actions">
+          <button class="cta-primary" onclick="goToSlide(0)">Əvvələ qayıt</button>
+          <button class="cta-secondary" onclick="openRatingModal()"><span class="star-ico">★</span> Ümumi təqdimatı qiymətləndirin</button>
+        </div>
+        <p class="end-foot">Performance Management qrupu · Pərakəndə Satış Departamenti</p>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- Bottom Sheet Navigation (automatically hidden in fullscreen) -->
+  <footer class="bottom-bar" id="bottomDots"></footer>
+
+<script>
+  const BE_LOGO_LIGHT = "data:image/png;base64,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";
+  document.querySelectorAll('.be-logo-img').forEach(img => { img.src = BE_LOGO_LIGHT; });
+
+  const WORKS_1_18 = [
+    { n: '01', cat: 'kpi', tag: 'KPI və bonus', text: 'Hədəf azaltma müraciətləri standart formaya salınaraq mağazalara təqdim edildi', status: 'Tamamlanıb', impact: 'Standart prosedur və şəffaf müraciət axını' },
+    { n: '02', cat: 'kpi', tag: 'KPI və bonus', text: '1 apreldən KPI bonus sisteminə keçid edildi; hədəf və əmsallar ayın son günü göndərilir (əvvəl 7-si göndərilirdi)', status: 'Tamamlanıb', impact: '7 gün vaxt qazancı · Ayın ilk günündən aydınlıq' },
+    { n: '03', cat: 'kpi', tag: 'KPI və bonus', text: 'Forecast və qalıqlar iyuna qədər mail ilə; iyuldan bonus kalkulyatoru üçün HTML fayl hazırlandı, nəticələr istənilən zaman izlənə bilir', status: 'Tamamlanıb', impact: 'Real-vaxt izləmə və yüksək motivasiya' },
+    { n: '04', cat: 'kpi', tag: 'KPI və bonus', text: 'Region mağazalarında KPI bonus sistemi və bonus kalkulyatoru yerində izah edildi', status: 'Tamamlanıb', impact: 'Region heyətinin tam məlumatlandırılması' },
+    { n: '05', cat: 'kpi', tag: 'KPI və bonus', text: 'MM, MSM, BSM və SM-lərin aylıq hədəf razılaşması üçün təlimat və format hazırlandı', status: 'Tamamlanıb', impact: 'Bütün vəzifələr üzrə vahid razılaşma formatı' },
+    { n: '06', cat: 'kpi', tag: 'KPI və bonus', text: 'Yeni işçilər üçün bonus hesablanma təlimatı hazırlandı; rəhbərlik və təlim şöbəsi ilə paylaşıldı', status: 'Tamamlanıb', impact: 'Adaptasiya müddətinin qısaldılması' },
+    { n: '07', cat: 'kpi', tag: 'KPI və bonus', text: 'Satış heyətinin və BSM əvəzetməsi üçün əməliyyatçıların aylıq bonus hesablanması təmin edildi', status: 'Tamamlanıb', impact: 'Dəqiq və vaxtında aylıq hesablama' },
+    { n: '08', cat: 'rep', tag: 'Hesabat', text: 'Aylıq Traffic–TC–CR hesabatının göndərilməsi təmin edildi, HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'Müştəri axını və konversiya analitikası' },
+    { n: '09', cat: 'rep', tag: 'Hesabat', text: 'RED kampaniyalarında gündəlik nəticələr paylaşıldı; RED 1-dən bütün KPI-lar üçün HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'Kampaniya dövründə operativ nəzarət' },
+    { n: '10', cat: 'rep', tag: 'Hesabat', text: 'Hər həftənin 1-ci günü həftəlik Dummy satış hesabatı rəhbərliyə təqdim edildi; aylıq Dummy üçün HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'Həftəlik nəzarət və aylıq vizual hesabat' },
+    { n: '11', cat: 'rep', tag: 'Hesabat', text: 'Weekly/MTD/YTD hesabatı rəhbərliyə həftəlik göndərildi; noyabrdan aylıq göndərilir', status: 'Tamamlanıb', impact: 'Dövr üzrə müqayisəli performans izləmə' },
+    { n: '12', cat: 'rep', tag: 'Hesabat', text: 'İyul ayından ay bağlanış hesabatı rəhbərliyə göndərilir', status: 'Tamamlanıb', impact: 'Aylıq yekun maliyyə və KPI xülasəsi' },
+    { n: '13', cat: 'rep', tag: 'Hesabat', text: '2024-cü ildən bütün RA nəticələri üçün HTML fayl hazırlandı və rəhbərliklə paylaşıldı', status: 'Tamamlanıb', impact: 'Retail Audit tarixçəsinin rəqəmsallaşdırılması' },
+    { n: '14', cat: 'rep', tag: 'Hesabat', text: 'TOP 5 mağaza toplantısı üçün Scoreboard faylı hazırlandı və aylıq mağazalarla paylaşıldı', status: 'Tamamlanıb', impact: 'Mağazalararası sağlam rəqabət mühiti' },
+    { n: '15', cat: 'rep', tag: 'Hesabat', text: 'Disiplin tutulmalarının hesabatı hazırlandı', status: 'Tamamlanıb', impact: 'İntizam və bonus uyğunluğuna nəzarət' },
+    { n: '16', cat: 'rep', tag: 'Hesabat', text: 'METAFOR faylı hər ay təmin edildi', status: 'Tamamlanıb', impact: 'Aylıq sistem sinxronizasiyası' },
+    { n: '17', cat: 'rep', tag: 'Hesabat', text: 'Hədəf düzəlişi, azaldılması və bölgüsü müraciətlərinin həlli təmin edildi', status: 'Tamamlanıb', impact: 'Ədalətli və əsaslandırılmış hədəf bölgüsü' },
+    { n: '18', cat: 'rep', tag: 'Hesabat', text: 'Conversion Rate sorğuları cavablandırıldı; bütün məlumatlar üçün HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'CR göstəriciləri üzrə vahid məlumat bazası' }
+  ];
+
+  const WORKS_19_32 = [
+    { n: '19', cat: 'mot', tag: 'Motivasiya', text: 'Ayın işçisi qaydası yeniləndi; 11 ayın nəticələri üçün HTML fayl hazırlandı və mağazalarla paylaşıldı', status: 'Tamamlanıb', impact: '11 aylıq qaliblər bazası və yenilənmiş meyarlar' },
+    { n: '20', cat: 'mot', tag: 'Motivasiya', text: 'BE Talks görüşləri (MXN, Kommersiya) şöbəmiz tərəfindən təşkil edildi', status: 'Tamamlanıb', impact: 'Şöbələrarası kommunikasiya və təcrübə mübadiləsi' },
+    { n: '21', cat: 'mot', tag: 'Motivasiya', text: 'Store point hesablanma qaydası mayda dəyişdi, HTML fayl hazırlandı; MTD/YTD nəticələr hər ay paylaşıldı', status: 'Tamamlanıb', impact: 'Yenilənmiş xal sistemi və aylıq reytinq' },
+    { n: '22', cat: 'mot', tag: 'Motivasiya', text: 'Maydan hər ay 32 mağaza və bölgə müdirləri ilə S/M Point paylaşıldı; oktyabrdan HTML fayl hazırlandı', status: 'Tamamlanıb', impact: '32 mağaza üzrə fərdi SM xal şəffaflığı' },
+    { n: '23', cat: 'mot', tag: 'Motivasiya', text: 'Ayın Ənləri üçün HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'Nominasiya qaliblərinin rəqəmsal təqdimatı' },
+    { n: '24', cat: 'mot', tag: 'Motivasiya', text: 'Yoshiro HA (2), Yoshiro KEA, Yoshiro RAC və Vivo FSM (2) üçün 6 HTML fayl hazırlandı və paylaşıldı', status: 'Tamamlanıb', impact: '6 müstəqil satış yarışması platforması' },
+    { n: '25', cat: 'dig', tag: 'Rəqəmsal alət', text: 'PSD App: Analitik şöbə ilə sistem hazırlanıb test edildi; uğursuz olduğu üçün apreldən dayandırıldı', status: 'Dayandırılıb', impact: 'HTML həllərinə keçid üçün təcrübə bazası' },
+    { n: '26', cat: 'dig', tag: 'Rəqəmsal alət', text: 'Mağaza ziyarətlərinin monitorinqi üçün nəzarət forması hazırlandı; nəticələr hər ay dashboard ilə rəhbərliyə təqdim edilir', status: 'Tamamlanıb', impact: 'Sahə nəzarətinin strukturlaşdırılması' },
+    { n: '27', cat: 'dig', tag: 'Rəqəmsal alət', text: 'Kampaniya və hədiyyəlik məhsulların izlənməsi üçün HTML fayl hazırlandı, test üçün paylaşıldı', status: 'Test mərhələsində', impact: 'Hədiyyəlik fondun və kampaniyaların uçotu' },
+    { n: '28', cat: 'dig', tag: 'Rəqəmsal alət', text: 'İntizam tənbehi sənədlərinin izlənməsi və avtomatik hazırlanması üçün HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'Sənədləşmə vaxtının azaldılması' },
+    { n: '29', cat: 'dig', tag: 'Rəqəmsal alət', text: '6 şöbənin dəyərləndirilməsi sorğusu üçün HTML fayl hazırlandı (mağaza rəhbərləri, BSM, əməliyyatçılar)', status: 'Tamamlanıb', impact: 'Daxili xidmət keyfiyyətinin qiymətləndirilməsi' },
+    { n: '30', cat: 'dig', tag: 'Rəqəmsal alət', text: 'Mağazalar və baş ofis arasında kommunikasiya üçün HTML fayl hazırlandı', status: 'Tamamlanıb', impact: 'Mərkəzləşdirilmiş məlumat ötürülməsi' },
+    { n: '31', cat: 'ops', tag: 'Əməliyyat', text: 'Dürüst həmkar xətti Anonim əməkdaş xəttinə çevrildi; şikayətlər qəbul edilir, ötürülür və izlənir', status: 'Aktivdir', impact: 'Təhlükəsiz və anonim rəy mexanizmi' },
+    { n: '32', cat: 'ops', tag: 'Əməliyyat', text: 'Həftəlik cədvəl (anbardar, AXİ, xəzinə, əməliyyat) oktyabra qədər şöbəmiz tərəfindən hazırlandı', status: 'İcra olunub', impact: 'Növbə planlamasının fasiləsiz təminatı' }
+  ];
+
+  const OPS_33_48 = [
+    { n: '33', title: 'Məzuniyyət planlamalarının təşkili və nəzarəti', val: 793, unit: 'müraciət', top: false },
+    { n: '34', title: 'Təsərrüfat sifarişlərinin təmin edilməsi', val: 88, unit: 'müraciət', top: false },
+    { n: '35', title: 'Xəzinədar, anbardar, əməliyyatçı, MSM və BSM İ-Kod tanıtımı', val: 2126, unit: 'tanıtım', top: true },
+    { n: '36', title: 'Saatlıq icazə müraciətlərinin icrası', val: 878, unit: 'müraciət', top: true },
+    { n: '37', title: 'Əvəzgün və bayram istirahətlərinin təşkili', val: 1308, unit: 'müraciət', top: true },
+    { n: '38', title: 'Əlavə iş saatı, davamiyyət və iş cədvəli', val: 806, unit: 'müraciət', top: false },
+    { n: '39', title: 'Xitam və işdən azadolma proseslərinin icrası', val: 387, unit: 'müraciət', top: false },
+    { n: '40', title: 'Transfer, təyinat və yeni əməkdaş prosesləri', val: 117, unit: 'müraciət', top: false },
+    { n: '41', title: 'Ezam və dəstək kadrın təşkili', val: 153, unit: 'müraciət', top: false },
+    { n: '42', title: 'İzahat və hadisələr üzrə yazışmalar', val: 159, unit: 'müraciət', top: false },
+    { n: '43', title: 'Ərizələrin qəbulu və yönləndirilməsi', val: 244, unit: 'müraciət', top: false },
+    { n: '44', title: 'İT, Outlook və İKT tələbləri', val: 134, unit: 'müraciət', top: false },
+    { n: '45', title: 'POS terminal və texniki problemlər', val: 96, unit: 'müraciət', top: false },
+    { n: '46', title: 'Əmək haqqı və maaş kartı məsələləri', val: 61, unit: 'müraciət', top: false },
+    { n: '47', title: 'Təlim və imtahanların təşkili', val: 62, unit: 'müraciət', top: false },
+    { n: '48', title: 'Uniforma təminatı', val: 65, unit: 'müraciət', top: false }
+  ];
+
+  const ALL_WORKS = [...WORKS_1_18, ...WORKS_19_32];
+  let curEtdCat = 'all', curEtdQuery = '';
+
+  function fmtNum(n) {
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  function renderEtdiklerimiz() {
+    const worksBlock = document.getElementById('worksSectionBlock');
+    const opsBlock = document.getElementById('opsSectionBlock');
+    const worksGrid = document.getElementById('worksGridAll');
+    const opsGrid = document.getElementById('opsGrid');
+    const emptyState = document.getElementById('worksEmptyState');
+    const worksBadge = document.getElementById('worksCountBadge');
+    const opsBadge = document.getElementById('opsCountBadge');
+
+    // Filter 1–32
+    const showWorksSection = curEtdCat !== 'req';
+    const filteredWorks = showWorksSection ? ALL_WORKS.filter(item => {
+      const catOk = curEtdCat === 'all' || item.cat === curEtdCat;
+      const qOk = !curEtdQuery
+        || item.text.toLowerCase().includes(curEtdQuery)
+        || item.tag.toLowerCase().includes(curEtdQuery)
+        || item.n.includes(curEtdQuery);
+      return catOk && qOk;
+    }) : [];
+
+    // Filter 33–48
+    const showOpsSection = curEtdCat === 'all' || curEtdCat === 'req';
+    const filteredOps = showOpsSection ? OPS_33_48.filter(item => {
+      return !curEtdQuery
+        || item.title.toLowerCase().includes(curEtdQuery)
+        || item.n.includes(curEtdQuery)
+        || String(item.val).includes(curEtdQuery);
+    }) : [];
+
+    // Render 1–32
+    if (filteredWorks.length > 0) {
+      worksBlock.style.display = 'block';
+      worksBadge.textContent = `${filteredWorks.length} iş`;
+      worksGrid.innerHTML = filteredWorks.map(item => `
+        <div class="work-card cat-${item.cat}" onclick='openWorkModal(${JSON.stringify(item).replace(/'/g, "&#39;")})'>
+          <div class="wc-top">
+            <span class="wc-num">${item.n}</span>
+            <span class="wc-tag">${item.tag}</span>
+          </div>
+          <p class="wc-text">${item.text}</p>
+        </div>
+      `).join('');
+    } else {
+      worksBlock.style.display = 'none';
+      worksGrid.innerHTML = '';
+    }
+
+    // Render 33–48
+    if (filteredOps.length > 0) {
+      opsBlock.style.display = 'block';
+      opsBadge.textContent = `${filteredOps.length} istiqamət`;
+      const maxVal = Math.max(...OPS_33_48.map(i => i.val));
+      opsGrid.innerHTML = filteredOps.map(item => {
+        const pct = Math.max(6, Math.round((item.val / maxVal) * 100));
+        return `
+          <div class="ops-card ${item.top ? 'top-vol' : ''}" onclick="openOpsModal('${item.n}', '${item.title}', '${fmtNum(item.val)} ${item.unit}')">
+            <div class="ops-top">
+              <span class="ops-num">${item.n}</span>
+              <span class="ops-count">${fmtNum(item.val)} <small>${item.unit}</small></span>
+            </div>
+            <div class="ops-title">${item.title}</div>
+            <div class="ops-bar"><div class="ops-bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      opsBlock.style.display = 'none';
+      opsGrid.innerHTML = '';
+    }
+
+    const totalShown = filteredWorks.length + filteredOps.length;
+    emptyState.classList.toggle('show', totalShown === 0);
+  }
+
+  function filterAllWorks(cat, btn) {
+    curEtdCat = cat;
+    document.querySelectorAll('#etdFilterPills .f-pill').forEach(b => {
+      b.classList.toggle('active', b === btn || (!btn && b.getAttribute('data-cat') === cat));
+    });
+    renderEtdiklerimiz();
+    const sc = document.getElementById('etdiklerimizScroll');
+    if (sc) sc.scrollTop = 0;
+    onEtdScroll();
+  }
+
+  function searchAllWorks(val) {
+    curEtdQuery = val.toLowerCase().trim();
+    renderEtdiklerimiz();
+  }
+
+  function onEtdScroll() {
+    const sc = document.getElementById('etdiklerimizScroll');
+    const btn = document.getElementById('scrollTopBtn');
+    if (!sc || !btn) return;
+    btn.classList.toggle('visible', sc.scrollTop > 220);
+  }
+
+  function scrollEtdToTop() {
+    const sc = document.getElementById('etdiklerimizScroll');
+    if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openEtdiklerimiz(cat, scrollToOps) {
+    curEtdCat = cat || 'all';
+    curEtdQuery = '';
+    const inp = document.getElementById('etdSearchInput');
+    if (inp) inp.value = '';
+    document.querySelectorAll('#etdFilterPills .f-pill').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-cat') === curEtdCat);
+    });
+    renderEtdiklerimiz();
+    goToSlide(2);
+    const sc = document.getElementById('etdiklerimizScroll');
+    if (sc) {
+      if (scrollToOps) {
+        setTimeout(() => {
+          const opsEl = document.getElementById('opsSectionBlock');
+          if (opsEl) sc.scrollTo({ top: Math.max(0, opsEl.offsetTop - 8), behavior: 'smooth' });
+        }, 60);
+      } else {
+        sc.scrollTop = 0;
+        onEtdScroll();
+      }
+    }
+  }
+
+  // Forward mouse wheel anywhere on the Etdiklərimiz slide smoothly into the scrollable area
+  document.addEventListener('wheel', (e) => {
+    if (currentSlide !== 2) return;
+    if (document.getElementById('detailModal').classList.contains('open')) return;
+    if (document.getElementById('ratingModal').classList.contains('open')) return;
+    const sc = document.getElementById('etdiklerimizScroll');
+    if (!sc) return;
+    if (!sc.contains(e.target)) {
+      sc.scrollTop += e.deltaY;
+    }
+  }, { passive: true });
+
+  /* ================= REQUESTS LIVE DECISION SYSTEM (PERSISTENT) ================= */
+  const REQ_DECISION_KEY = 'be_pm_2026_2027_req_decisions_v1';
+  const REQ_STATUS_ORDER = ['pending', 'approved', 'discussing', 'next'];
+  const REQ_STATUS_META = {
+    pending:    { label: 'Gözləmədə',      icon: '○', cls: 'req-st-pending' },
+    approved:   { label: 'Təsdiqləndi',    icon: '✓', cls: 'req-st-approved' },
+    discussing: { label: 'Müzakirədə',     icon: '•', cls: 'req-st-discussing' },
+    next:       { label: 'Növbəti mərhələ', icon: '→', cls: 'req-st-next' }
+  };
+
+  const REQ_GROUPS = [
+    {
+      cls: 'r1',
+      cat: 'Sahə ilə iş',
+      items: [
+        {
+          id: 1,
+          title: 'Mağaza ziyarətlərinə getmək',
+          desc: 'Sahədə real vəziyyəti yerində görmək, mağaza komandaları ilə birbaşa ünsiyyət qurmaq və əməliyyat boşluqlarını operativ həll etmək.',
+          impact: 'Sahədə operativ diaqnostika və birbaşa dəstək'
+        },
+        {
+          id: 2,
+          title: 'Mağazalarda KPI və bonus hesablanma təlimlərinin təşkili',
+          desc: 'Satış heyətinin motivasiyasını artırmaq üçün bonus mexanizmini və KPI hədəflərinə çatma yollarını yerində praktiki izah etmək.',
+          impact: 'Heyətin KPI anlayışının və motivasiyasının artması'
+        }
+      ]
+    },
+    {
+      cls: 'r2',
+      cat: 'Hədəf və əmsallar',
+      items: [
+        {
+          id: 3,
+          title: 'Daily targetlərin bizim tərəfimizdən bölünməsi',
+          desc: 'Mağaza dinamikası, həftəsonu və kampaniya günləri nəzərə alınaraq günlük hədəflərin daha real və balanslı bölünməsi.',
+          impact: 'Real günlük planlama və icra dəqiqliyi'
+        },
+        {
+          id: 4,
+          title: 'Əmsalların tərəfimizdən hazırlanıb rəhbərliyə təqdim edilməsi',
+          desc: 'Mövcud performans datalarına əsaslanaraq bonus əmsallarının şöbəmiz tərəfindən hesablanıb təsdiq üçün təqdim olunması.',
+          impact: 'Data-əsaslı əmsal təyini və vaxt qənaəti'
+        }
+      ]
+    },
+    {
+      cls: 'r3',
+      cat: 'Kadr prosesləri',
+      items: [
+        {
+          id: 5,
+          title: 'SM-lərin işə qəbulunda iştirakımız',
+          desc: 'Satış məsləhətçilərinin seçim mərhələsində satış və KPI yönümlü namizədlərin dəyərləndirilməsində iştirak.',
+          impact: 'Hədəf yönümlü satış kadrlarının seçimi'
+        },
+        {
+          id: 6,
+          title: 'PDS-lərdə iştirak etmək',
+          desc: 'Performans Dəyərləndirmə Sisteminin (PDS) iclaslarında obyektiv KPI göstəriciləri ilə iştirak etmək.',
+          impact: 'Obyektiv performans qiymətləndirməsi'
+        }
+      ]
+    },
+    {
+      cls: 'r4',
+      cat: 'Resurslar',
+      items: [
+        {
+          id: 7,
+          title: 'İş saatının 08:00-dan başlanması (yalnız performans tərəfi)',
+          desc: 'Səhər hesabatlarının və günlük hədəf məlumatlarının mağazalar açılmadan əvvəl hazır olması üçün performans komandasının 08:00 qrafikinə keçidi.',
+          impact: 'Mağazalar açılmadan günlük KPI-ların hazır olması'
+        },
+        {
+          id: 8,
+          title: 'Şöbə üçün təlim büdcəsi',
+          desc: 'Komandanın analitika, rəqəmsal alətlər və idarəetmə bacarıqlarının inkişafı üçün illik təlim büdcəsinin ayrılması.',
+          impact: 'Analitika və rəqəmsal alət bacarıqlarının güclənməsi'
+        }
+      ]
+    }
+  ];
+
+  let reqDecisions = {};
+  let activeModalReqId = null;
+
+  function loadReqDecisions() {
+    try {
+      const raw = localStorage.getItem(REQ_DECISION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') reqDecisions = parsed;
+      }
+    } catch (e) {}
+  }
+
+  function saveReqDecisions() {
+    try {
+      localStorage.setItem(REQ_DECISION_KEY, JSON.stringify(reqDecisions));
+    } catch (e) {}
+  }
+
+  function getReqStatus(id) {
+    const st = reqDecisions[String(id)];
+    return REQ_STATUS_META[st] ? st : 'pending';
+  }
+
+  function findReqById(id) {
+    for (const g of REQ_GROUPS) {
+      for (const it of g.items) {
+        if (it.id === id) return { ...it, cat: g.cat };
+      }
+    }
+    return null;
+  }
+
+  function setReqStatus(id, statusKey) {
+    if (!REQ_STATUS_META[statusKey]) return;
+    if (statusKey === 'pending') delete reqDecisions[String(id)];
+    else reqDecisions[String(id)] = statusKey;
+    saveReqDecisions();
+    renderRequestsBoard();
+    if (activeModalReqId === id && document.getElementById('detailModal').classList.contains('open')) {
+      renderModalReqDecisionPicker(id);
+    }
+  }
+
+  function cycleReqStatus(id) {
+    const cur = getReqStatus(id);
+    const nextIdx = (REQ_STATUS_ORDER.indexOf(cur) + 1) % REQ_STATUS_ORDER.length;
+    setReqStatus(id, REQ_STATUS_ORDER[nextIdx]);
+  }
+
+  function resetAllReqDecisions() {
+    reqDecisions = {};
+    saveReqDecisions();
+    renderRequestsBoard();
+  }
+
+  function renderRequestsBoard() {
+    const grid = document.getElementById('reqsGrid');
+    const strip = document.getElementById('reqSummaryStrip');
+    if (!grid || !strip) return;
+
+    const counts = { approved: 0, discussing: 0, next: 0, pending: 0 };
+    REQ_GROUPS.forEach(g => g.items.forEach(it => { counts[getReqStatus(it.id)]++; }));
+
+    const hasDecisions = (counts.approved + counts.discussing + counts.next) > 0;
+    strip.innerHTML = `
+      <span class="req-sum-chip req-st-approved">✓ ${counts.approved} Təsdiqləndi</span>
+      <span class="req-sum-chip req-st-discussing">• ${counts.discussing} Müzakirədə</span>
+      <span class="req-sum-chip req-st-next">→ ${counts.next} Növbəti</span>
+      ${hasDecisions ? '<button type="button" class="req-sum-reset" onclick="resetAllReqDecisions()" title="Bütün qərar statuslarını sıfırla">↺ Sıfırla</button>' : ''}
+    `;
+
+    grid.innerHTML = REQ_GROUPS.map(group => `
+      <div class="req-col ${group.cls}">
+        <div class="req-cat">${group.cat}</div>
+        ${group.items.map(item => {
+          const stKey = getReqStatus(item.id);
+          const st = REQ_STATUS_META[stKey];
+          const decCls = stKey !== 'pending' ? `dec-${stKey}` : '';
+          return `
+            <div class="req-item ${decCls}" onclick="openReqDetail(${item.id})">
+              <div class="req-item-top">
+                <span class="req-num">${item.id}</span>
+                <p class="req-text">${item.title}</p>
+              </div>
+              <div class="req-item-foot">
+                <span class="req-detail-hint">Ətraflı →</span>
+                <button type="button" class="req-status-btn ${st.cls}"
+                        onclick="event.stopPropagation(); cycleReqStatus(${item.id})"
+                        title="Qərar statusunu dəyişmək üçün klikləyin">
+                  <span>${st.icon}</span><span>${st.label}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `).join('');
+  }
+
+  function renderModalReqDecisionPicker(id) {
+    const cur = getReqStatus(id);
+    const extra = document.getElementById('modalExtra');
+    if (!extra) return;
+    extra.innerHTML = `
+      <div class="modal-decision-box">
+        <div class="modal-decision-lbl">Canlı qərar statusu (iclas zamanı qeyd edin)</div>
+        <div class="modal-decision-opts">
+          ${REQ_STATUS_ORDER.map(key => {
+            const m = REQ_STATUS_META[key];
+            const isAct = key === cur ? 'active' : '';
+            return `<button type="button" class="modal-dec-btn ${m.cls} ${isAct}" onclick="setReqStatus(${id}, '${key}')">${m.icon} ${m.label}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  /* ================= MODAL ================= */
+  function openWorkModal(item) {
+    activeModalReqId = null;
+    document.getElementById('modalEyebrow').textContent = `01 · ETDİKLƏRİMİZ · BƏND ${item.n}`;
+    document.getElementById('modalTitle').textContent = `${item.tag}`;
+    document.getElementById('modalBody').textContent = item.text;
+    document.getElementById('modalMetaGrid').innerHTML = `
+      <div class="meta-box"><div class="lbl">Kateqoriya</div><div class="val">${item.tag}</div></div>
+      <div class="meta-box"><div class="lbl">Status</div><div class="val" style="color:#6EE7B7;">${item.status}</div></div>
+      <div class="meta-box"><div class="lbl">Nəticə</div><div class="val">${item.impact}</div></div>
+    `;
+    document.getElementById('modalExtra').innerHTML = '';
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function openOpsModal(num, title, count) {
+    activeModalReqId = null;
+    document.getElementById('modalEyebrow').textContent = `GÜNDƏLİK ƏMƏLİYYAT DƏSTƏYİ · ${num}`;
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = `2026-cı ilin Yanvar–Noyabr ayları ərzində Performance Management qrupunun rəsmi mail xətti vasitəsilə bu istiqamət üzrə ${count} qəbul edilmiş və icrası təmin edilmişdir.`;
+    document.getElementById('modalMetaGrid').innerHTML = `
+      <div class="meta-box"><div class="lbl">İcra həcmi</div><div class="val" style="color:#F87171;">${count}</div></div>
+      <div class="meta-box"><div class="lbl">Dövr</div><div class="val">Yan–Noy 2026</div></div>
+      <div class="meta-box"><div class="lbl">Ümumi baza</div><div class="val">12 245 müraciət</div></div>
+    `;
+    document.getElementById('modalExtra').innerHTML = '';
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function openPortalPreview(title, desc) {
+    activeModalReqId = null;
+    document.getElementById('modalEyebrow').textContent = '2027 PLANLARIMIZ · ÜMUMİ PORTAL';
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').textContent = desc;
+    document.getElementById('modalMetaGrid').innerHTML = `
+      <div class="meta-box"><div class="lbl">Platforma</div><div class="val">Ümumi portal (19 bölmə)</div></div>
+      <div class="meta-box"><div class="lbl">İstifadəçi</div><div class="val">Bütün mağaza heyəti</div></div>
+      <div class="meta-box"><div class="lbl">Planlanan il</div><div class="val" style="color:#6EE7B7;">2027</div></div>
+    `;
+    document.getElementById('modalExtra').innerHTML = '';
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function openReqDetail(id) {
+    const item = findReqById(id);
+    if (!item) return;
+    activeModalReqId = id;
+    document.getElementById('modalEyebrow').textContent = `03 · İSTƏKLƏRİMİZ · 0${item.id} · ${item.cat.toUpperCase()}`;
+    document.getElementById('modalTitle').textContent = item.title;
+    document.getElementById('modalBody').textContent = item.desc;
+    document.getElementById('modalMetaGrid').innerHTML = `
+      <div class="meta-box"><div class="lbl">Gözlənilən təsir</div><div class="val" style="color:#6EE7B7;">${item.impact}</div></div>
+      <div class="meta-box"><div class="lbl">Təşəbbüskar</div><div class="val">Performance Management</div></div>
+      <div class="meta-box"><div class="lbl">Dövr</div><div class="val">2027</div></div>
+    `;
+    renderModalReqDecisionPicker(id);
+    document.getElementById('detailModal').classList.add('open');
+  }
+
+  function closeDetailModal() {
+    activeModalReqId = null;
+    document.getElementById('detailModal').classList.remove('open');
+  }
+
+  /* ================= SIMULATORS ================= */
+  function calcKpiSim() {
+    const t = Number(document.getElementById('kpiTargetIn').value) || 1;
+    const a = Number(document.getElementById('kpiActualIn').value) || 0;
+    const pct = (a / t) * 100;
+    const out = document.getElementById('kpiSimOut');
+    if (pct >= 100) {
+      out.style.color = '#6EE7B7';
+      out.style.borderColor = 'rgba(16, 185, 129, 0.55)';
+      out.style.background = 'rgba(16, 185, 129, 0.14)';
+      out.textContent = `${pct.toFixed(1)}% · Hədəf icra olundu`;
+    } else if (pct >= 90) {
+      out.style.color = '#FCD34D';
+      out.style.borderColor = 'rgba(245, 158, 11, 0.55)';
+      out.style.background = 'rgba(245, 158, 11, 0.14)';
+      out.textContent = `${pct.toFixed(1)}% · Keçid zonası (90%+)`;
+    } else {
+      out.style.color = '#FCA5A5';
+      out.style.borderColor = 'rgba(236, 34, 40, 0.55)';
+      out.style.background = 'rgba(236, 34, 40, 0.14)';
+      out.textContent = `${pct.toFixed(1)}% · Risk zonası (<90%)`;
+    }
+  }
+
+  function calcBonusSim() {
+    const roleMult = Number(document.getElementById('roleSelect').value) || 1;
+    const ach = Number(document.getElementById('achInput').value) || 0;
+    const base = Number(document.getElementById('baseBonusInput').value) || 0;
+    const achMult = ach < 90 ? 0 : (ach / 100);
+    const total = Math.round(base * roleMult * achMult);
+    document.getElementById('bonusSimResult').textContent =
+      `Hesablanan bonus: ${fmtNum(total)} AZN · Əmsal: ${(roleMult * achMult).toFixed(2)}x`;
+  }
+
+  /* ================= NAVIGATION ENGINE ================= */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const SUB_INDICES = new Set();
+  slides.forEach((s, i) => { if (s.hasAttribute('data-subslide')) SUB_INDICES.add(i); });
+  const MAIN_INDICES = slides.map((_, i) => i).filter(i => !SUB_INDICES.has(i));
+
+  let currentSlide = 0;
+  let parentSlideIdx = 3;
+
+  const slideCounter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const topBackBtn = document.getElementById('topBackBtn');
+  const bottomDots = document.getElementById('bottomDots');
+  const fsBtn = document.getElementById('fsBtn');
+
+  MAIN_INDICES.forEach((domIdx, pos) => {
+    const btn = document.createElement('button');
+    btn.className = 'dot-nav' + (domIdx === 0 ? ' active' : '');
+    btn.setAttribute('data-dom', domIdx);
+    btn.textContent = `${pos + 1}. ${slides[domIdx].getAttribute('data-title')}`;
+    btn.onclick = () => goToSlide(domIdx);
+    bottomDots.appendChild(btn);
+  });
+
+  const TRANSITION_CLASSES = [
+    'leaving', 'enter-next', 'leave-next', 'enter-prev', 'leave-prev',
+    'enter-zoom-in', 'leave-zoom-in', 'enter-zoom-out', 'leave-zoom-out'
+  ];
+  let slideTransTimer = null;
+  let staggerCleanupTimer = null;
+  let sweepCleanupTimer = null;
+
+  function triggerNeonSweep(mode) {
+    const layer = document.getElementById('neonSweepLayer');
+    if (!layer) return;
+    if (sweepCleanupTimer) { clearTimeout(sweepCleanupTimer); sweepCleanupTimer = null; }
+    layer.classList.remove('sweep-next', 'sweep-prev', 'sweep-zoom');
+    void layer.offsetWidth; // restart CSS animation cleanly
+    const sweepCls = (mode === 'zoom-in' || mode === 'zoom-out') ? 'sweep-zoom' : (mode === 'prev' ? 'sweep-prev' : 'sweep-next');
+    layer.classList.add(sweepCls);
+    sweepCleanupTimer = setTimeout(() => {
+      layer.classList.remove('sweep-next', 'sweep-prev', 'sweep-zoom');
+      sweepCleanupTimer = null;
+    }, 1220);
+  }
+
+  function clearStaggerFromSlide(slideEl) {
+    if (!slideEl) return;
+    slideEl.querySelectorAll('.stagger-reveal').forEach(el => {
+      el.classList.remove('stagger-reveal');
+      el.style.removeProperty('--stagger-delay');
+      el.style.removeProperty('--stagger-x');
+    });
+  }
+
+  function getStaggerTargets(slideEl) {
+    if (!slideEl) return [];
+    const targets = [];
+    const addSel = (sel, limit) => {
+      const nodes = Array.from(slideEl.querySelectorAll(sel));
+      const slice = limit ? nodes.slice(0, limit) : nodes;
+      slice.forEach(n => {
+        if (n.offsetParent !== null && !targets.includes(n)) targets.push(n);
+      });
+    };
+
+    if (slideEl.classList.contains('cover-slide')) {
+      addSel('.cover-logo-wrap, .cover-kicker, .cover-title, .cover-lead, .cover-actions');
+      addSel('.hero-stat', 4);
+    } else if (slideEl.classList.contains('end-slide')) {
+      addSel('.end-logo, .end-line, .end-title, .end-sub, .end-actions, .end-foot');
+    } else if (slideEl.id === 'etdiklerimizSlide') {
+      addSel('.slide-header, .toolbar');
+      addSel('#worksSectionBlock .scroll-sec-head');
+      addSel('#worksGridAll .work-card', 12);
+      if (targets.length <= 3) {
+        addSel('#opsSectionBlock .scroll-sec-head, #opsSectionBlock .ops-summary');
+        addSel('#opsGrid .ops-card', 8);
+      }
+    } else {
+      addSel('.slide-header');
+      addSel('.agenda-card, .plan-row, .info-panel, .sim-box, .portal-col, .req-col');
+    }
+    return targets;
+  }
+
+  function triggerStaggerReveal(slideEl, mode) {
+    if (!slideEl) return;
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    if (staggerCleanupTimer) { clearTimeout(staggerCleanupTimer); staggerCleanupTimer = null; }
+    slides.forEach(clearStaggerFromSlide);
+
+    const targets = getStaggerTargets(slideEl);
+    if (!targets.length) return;
+
+    const xShift = mode === 'prev' ? '-34px' : (mode === 'next' ? '34px' : '0px');
+    const stepMs = targets.length > 8 ? 62 : 115;
+    const baseDelay = mode === 'initial' ? 90 : 180;
+
+    targets.forEach((el, idx) => {
+      el.style.setProperty('--stagger-delay', `${baseDelay + idx * stepMs}ms`);
+      el.style.setProperty('--stagger-x', xShift);
+      el.classList.add('stagger-reveal');
+    });
+
+    const totalWait = baseDelay + (targets.length * stepMs) + 900;
+    staggerCleanupTimer = setTimeout(() => {
+      clearStaggerFromSlide(slideEl);
+      staggerCleanupTimer = null;
+    }, totalWait);
+  }
+
+  function updateChrome() {
+    const isSub = SUB_INDICES.has(currentSlide);
+    topBackBtn.style.display = isSub ? 'inline-flex' : 'none';
+
+    if (isSub) {
+      slideCounter.textContent = `Planlarımız · ${slides[currentSlide].getAttribute('data-title')}`;
+      const pPos = MAIN_INDICES.indexOf(parentSlideIdx);
+      progressFill.style.width = `${((pPos + 1) / MAIN_INDICES.length) * 100}%`;
+    } else {
+      const mPos = MAIN_INDICES.indexOf(currentSlide);
+      slideCounter.textContent = `${mPos + 1} / ${MAIN_INDICES.length}`;
+      progressFill.style.width = `${((mPos + 1) / MAIN_INDICES.length) * 100}%`;
+    }
+
+    const activeMain = isSub ? parentSlideIdx : currentSlide;
+    bottomDots.querySelectorAll('.dot-nav').forEach(b => {
+      b.classList.toggle('active', Number(b.getAttribute('data-dom')) === activeMain);
+    });
+    if (window.syncCoverNeon) window.syncCoverNeon();
+  }
+
+  function updateUI(prevIdx, mode) {
+    if (slideTransTimer) {
+      clearTimeout(slideTransTimer);
+      slideTransTimer = null;
+    }
+
+    // Reset all stale transition classes immediately (handles rapid clicking)
+    slides.forEach(s => s.classList.remove(...TRANSITION_CLASSES));
+
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasPrev = (typeof prevIdx === 'number' && prevIdx >= 0 && prevIdx < slides.length && prevIdx !== currentSlide);
+
+    if (!hasPrev || reduced) {
+      slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+      updateChrome();
+      if (!reduced && mode === 'initial') {
+        triggerStaggerReveal(slides[currentSlide], 'initial');
+      }
+      return;
+    }
+
+    const dir = mode || (currentSlide > prevIdx ? 'next' : 'prev');
+    const outSlide = slides[prevIdx];
+    const inSlide = slides[currentSlide];
+
+    slides.forEach((s, i) => {
+      if (i !== currentSlide) s.classList.remove('active');
+    });
+
+    void outSlide.offsetWidth;
+    void inSlide.offsetWidth;
+    outSlide.classList.add('leaving', `leave-${dir}`);
+    inSlide.classList.add('active', `enter-${dir}`);
+
+    updateChrome();
+    triggerNeonSweep(dir);
+    triggerStaggerReveal(inSlide, dir);
+
+    slideTransTimer = setTimeout(() => {
+      outSlide.classList.remove('leaving', `leave-${dir}`);
+      inSlide.classList.remove(`enter-${dir}`);
+      slideTransTimer = null;
+    }, 1000);
+  }
+
+  function goToSlide(idx, explicitMode) {
+    if (idx < 0 || idx >= slides.length) return;
+    if (idx === currentSlide) return;
+    const prevIdx = currentSlide;
+    if (!SUB_INDICES.has(idx)) parentSlideIdx = idx;
+    currentSlide = idx;
+    const mode = explicitMode || (idx > prevIdx ? 'next' : 'prev');
+    updateUI(prevIdx, mode);
+  }
+
+  function openSubSlide(targetIdx, parentIdx, explicitMode) {
+    if (targetIdx === currentSlide) return;
+    const prevIdx = currentSlide;
+    parentSlideIdx = parentIdx;
+    currentSlide = targetIdx;
+    const mode = explicitMode || (SUB_INDICES.has(prevIdx) ? (targetIdx > prevIdx ? 'next' : 'prev') : 'zoom-in');
+    updateUI(prevIdx, mode);
+  }
+
+  function returnToParent() {
+    goToSlide(parentSlideIdx, 'zoom-out');
+  }
+
+  function nextSlide() {
+    if (SUB_INDICES.has(currentSlide)) {
+      if (currentSlide === 4) { openSubSlide(5, 3, 'next'); return; }
+      if (currentSlide === 5) { goToSlide(6, 'next'); return; }
+      returnToParent();
+      return;
+    }
+    const pos = MAIN_INDICES.indexOf(currentSlide);
+    if (pos < MAIN_INDICES.length - 1) goToSlide(MAIN_INDICES[pos + 1], 'next');
+  }
+
+  function prevSlide() {
+    if (SUB_INDICES.has(currentSlide)) {
+      if (currentSlide === 5) { openSubSlide(4, 3, 'prev'); return; }
+      returnToParent();
+      return;
+    }
+    const pos = MAIN_INDICES.indexOf(currentSlide);
+    if (pos > 0) goToSlide(MAIN_INDICES[pos - 1], 'prev');
+  }
+
+  /* ================= FULLSCREEN ENGINE (API + F11 DETECTION) ================= */
+  function syncFullscreenState() {
+    const apiFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    const mediaFs = Boolean(window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches);
+    const f11Fs = (window.innerHeight >= screen.height - 6 && window.innerWidth >= screen.width - 6);
+    const isFs = apiFs || mediaFs || f11Fs;
+    document.body.classList.toggle('is-fullscreen', isFs);
+    if (bottomDots) bottomDots.style.display = isFs ? 'none' : '';
+    if (fsBtn) fsBtn.textContent = isFs ? 'Tam ekrandan çıx' : 'Tam ekran';
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.mozFullScreenElement) {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+    }
+  }
+
+  document.addEventListener('fullscreenchange', syncFullscreenState);
+  document.addEventListener('webkitfullscreenchange', syncFullscreenState);
+  document.addEventListener('mozfullscreenchange', syncFullscreenState);
+  document.addEventListener('MSFullscreenChange', syncFullscreenState);
+  if (window.matchMedia) {
+    const fsMql = window.matchMedia('(display-mode: fullscreen)');
+    if (fsMql.addEventListener) fsMql.addEventListener('change', syncFullscreenState);
+  }
+  window.addEventListener('resize', syncFullscreenState);
+
+  document.addEventListener('keydown', (e) => {
+    const ratingOpen = document.getElementById('ratingModal').classList.contains('open');
+    if (e.key === 'Escape') {
+      if (ratingOpen) { closeRatingModal(); return; }
+      closeDetailModal();
+      return;
+    }
+    if (ratingOpen) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    else if (currentSlide === 2 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault();
+      const sc = document.getElementById('etdiklerimizScroll');
+      if (sc) sc.scrollBy({ top: e.key === 'ArrowDown' ? 180 : -180, behavior: 'smooth' });
+    }
+    else if (e.key === 'Home') { goToSlide(0); }
+    else if (e.key === 'End') { goToSlide(MAIN_INDICES[MAIN_INDICES.length - 1]); }
+    else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+    else if (e.key.toLowerCase() === 't') { togglePresenterTimer(); }
+  });
+
+  /* ================= COVER BOTTOM COLORFUL WAVING ANIMATION ================= */
+  (function initCoverNeon() {
+    const canvas = document.getElementById('coverNeonCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let rafId = null;
+    let t = 0;
+
+    // 5 richly layered colorful waves anchored cleanly along the bottom of the screen
+    const waves = [
+      {
+        yRatio: 0.865,
+        amp1: 28, amp2: 14, amp3: 7,
+        freq1: 2.6, freq2: 5.1, freq3: 8.2,
+        speed1: 0.72, speed2: -0.48, speed3: 0.95,
+        phase: 0.0,
+        strokeStops: ['#EC2228', '#FF5A6E', '#F43F5E', '#EC2228'],
+        fillTop: 'rgba(236, 34, 40, 0.24)',
+        fillMid: 'rgba(244, 63, 94, 0.08)',
+        glow: 'rgba(236, 34, 40, 0.85)',
+        lineWidth: 2.2
+      },
+      {
+        yRatio: 0.892,
+        amp1: 24, amp2: 15, amp3: 6,
+        freq1: 3.2, freq2: 6.0, freq3: 9.0,
+        speed1: -0.62, speed2: 0.54, speed3: -0.82,
+        phase: 1.4,
+        strokeStops: ['#38BDF8', '#22D3EE', '#818CF8', '#38BDF8'],
+        fillTop: 'rgba(56, 189, 248, 0.20)',
+        fillMid: 'rgba(34, 211, 238, 0.06)',
+        glow: 'rgba(56, 189, 248, 0.82)',
+        lineWidth: 1.9
+      },
+      {
+        yRatio: 0.915,
+        amp1: 22, amp2: 12, amp3: 5,
+        freq1: 2.9, freq2: 4.7, freq3: 7.5,
+        speed1: 0.56, speed2: 0.38, speed3: -0.74,
+        phase: 2.8,
+        strokeStops: ['#A855F7', '#EC4899', '#EC2228', '#A855F7'],
+        fillTop: 'rgba(168, 85, 247, 0.19)',
+        fillMid: 'rgba(236, 72, 153, 0.06)',
+        glow: 'rgba(192, 132, 252, 0.78)',
+        lineWidth: 1.8
+      },
+      {
+        yRatio: 0.936,
+        amp1: 18, amp2: 10, amp3: 5,
+        freq1: 3.7, freq2: 6.4, freq3: 10.1,
+        speed1: -0.78, speed2: -0.42, speed3: 0.65,
+        phase: 4.1,
+        strokeStops: ['#10B981', '#38BDF8', '#6366F1', '#10B981'],
+        fillTop: 'rgba(16, 185, 129, 0.16)',
+        fillMid: 'rgba(56, 189, 248, 0.04)',
+        glow: 'rgba(52, 211, 153, 0.72)',
+        lineWidth: 1.5
+      },
+      {
+        yRatio: 0.956,
+        amp1: 15, amp2: 9, amp3: 4,
+        freq1: 4.1, freq2: 7.2, freq3: 11.0,
+        speed1: 0.88, speed2: -0.58, speed3: 0.92,
+        phase: 5.3,
+        strokeStops: ['#F59E0B', '#FB7185', '#EC2228', '#F59E0B'],
+        fillTop: 'rgba(245, 158, 11, 0.15)',
+        fillMid: 'rgba(251, 113, 133, 0.04)',
+        glow: 'rgba(251, 191, 36, 0.72)',
+        lineWidth: 1.4
+      }
+    ];
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function computeWaveY(wave, nx, time) {
+      const base = h * wave.yRatio;
+      const scale = Math.min(1.15, Math.max(0.65, h / 820));
+      return base
+        + Math.sin(nx * Math.PI * wave.freq1 + time * wave.speed1 + wave.phase) * (wave.amp1 * scale)
+        + Math.cos(nx * Math.PI * wave.freq2 + time * wave.speed2 + wave.phase * 1.3) * (wave.amp2 * scale)
+        + Math.sin(nx * Math.PI * wave.freq3 + time * wave.speed3 + wave.phase * 0.7) * (wave.amp3 * scale);
+    }
+
+    function drawWave(wave, time) {
+      const step = Math.max(10, Math.floor(w / 110));
+      const pts = [];
+      for (let x = -step; x <= w + step; x += step) {
+        pts.push([x, computeWaveY(wave, x / (w || 1), time)]);
+      }
+
+      // 1. Soft translucent colorful wave body fading smoothly into bottom edge
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      ctx.lineTo(w + step, h + 10);
+      ctx.lineTo(-step, h + 10);
+      ctx.closePath();
+
+      const fillGrad = ctx.createLinearGradient(0, h * (wave.yRatio - 0.08), 0, h);
+      fillGrad.addColorStop(0, wave.fillTop);
+      fillGrad.addColorStop(0.55, wave.fillMid);
+      fillGrad.addColorStop(1, 'rgba(6, 9, 16, 0)');
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+
+      // 2. Crisp glowing colorful neon crest line
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i][0], pts[i][1]);
+      }
+      const strokeGrad = ctx.createLinearGradient(0, 0, w, 0);
+      const stops = wave.strokeStops;
+      for (let s = 0; s < stops.length; s++) {
+        strokeGrad.addColorStop(s / (stops.length - 1), stops[s]);
+      }
+      ctx.strokeStyle = strokeGrad;
+      ctx.lineWidth = wave.lineWidth;
+      ctx.shadowColor = wave.glow;
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame() {
+      if (!w || !h) resize();
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < waves.length; i++) {
+        drawWave(waves[i], t);
+      }
+    }
+
+    function frame() {
+      if (currentSlide !== 0) {
+        rafId = null;
+        return;
+      }
+      t += 0.016;
+      renderFrame();
+      rafId = requestAnimationFrame(frame);
+    }
+
+    window.syncCoverNeon = function() {
+      if (currentSlide === 0) {
+        resize();
+        if (prefersReduced) {
+          renderFrame();
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(frame);
+        }
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      if (currentSlide === 0) {
+        resize();
+        if (prefersReduced) renderFrame();
+      }
+    });
+    resize();
+    if (prefersReduced) renderFrame();
+    else rafId = requestAnimationFrame(frame);
+  })();
+
+  /* ================= PRESENTATION RATING SYSTEM (PERSISTENT) ================= */
+  const RATING_STORAGE_KEY = 'be_pm_2026_2027_presentation_ratings_v1';
+  let ratingsData = [];
+  let selectedRating = 0;
+  let clearConfirmPending = false;
+
+  function loadRatings() {
+    try {
+      const raw = localStorage.getItem(RATING_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) ratingsData = parsed;
+      }
+    } catch (e) {}
+  }
+
+  function saveRatings() {
+    try {
+      localStorage.setItem(RATING_STORAGE_KEY, JSON.stringify(ratingsData));
+    } catch (e) {}
+  }
+
+  function getRatingStatus(score) {
+    const s = Number(score);
+    if (!s || s < 1) return { label: 'Ulduz seçin', cls: 'st-empty' };
+    if (s <= 2) return { label: 'Uğursuz', cls: 'st-ugursuz' };
+    if (s <= 4) return { label: 'Zəif', cls: 'st-zeif' };
+    if (s <= 6) return { label: 'Orta', cls: 'st-orta' };
+    if (s <= 8) return { label: 'Yaxşı', cls: 'st-yaxsi' };
+    return { label: 'Super', cls: 'st-super' };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function initStarsPicker() {
+    const picker = document.getElementById('starsPicker');
+    if (!picker) return;
+    let markup = '';
+    for (let i = 1; i <= 10; i++) {
+      markup += `
+        <button type="button" class="star-btn" data-star="${i}"
+                onmouseenter="previewStars(${i})"
+                onclick="selectStar(${i})"
+                aria-label="${i} ulduz">
+          <svg viewBox="0 0 24 24"><path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z"/></svg>
+          <span>${i}</span>
+        </button>
+      `;
+    }
+    picker.innerHTML = markup;
+  }
+
+  function previewStars(val) {
+    const btns = document.querySelectorAll('#starsPicker .star-btn');
+    btns.forEach(btn => {
+      const n = Number(btn.getAttribute('data-star'));
+      btn.classList.toggle('lit', n <= val);
+    });
+    const st = getRatingStatus(val);
+    document.getElementById('liveScoreNum').textContent = `${val} / 10`;
+    const pill = document.getElementById('liveStatusPill');
+    pill.textContent = st.label;
+    pill.className = `status-pill ${st.cls}`;
+  }
+
+  function selectStar(val) {
+    selectedRating = val;
+    previewStars(val);
+    hideRatingError();
+  }
+
+  function showRatingError(msg) {
+    const el = document.getElementById('ratingError');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  function hideRatingError() {
+    const el = document.getElementById('ratingError');
+    el.textContent = '';
+    el.classList.remove('show');
+  }
+
+  function renderRatingsTable() {
+    const wrap = document.getElementById('ratingListWrap');
+    const summaryBar = document.getElementById('ratingSummaryBar');
+    const clearBtn = document.getElementById('clearVotesBtn');
+    const exportBtn = document.getElementById('exportRatingsBtn');
+
+    clearConfirmPending = false;
+    clearBtn.classList.remove('confirming');
+    clearBtn.textContent = 'Siyahını təmizlə';
+
+    if (!ratingsData.length) {
+      summaryBar.classList.remove('visible');
+      clearBtn.style.visibility = 'hidden';
+      if (exportBtn) exportBtn.disabled = true;
+      wrap.innerHTML = '<div class="rating-empty">Hələ səsvermə edilməyib. İlk qiymətləndirməni əlavə edin.</div>';
+      return;
+    }
+
+    const total = ratingsData.length;
+    const avg = ratingsData.reduce((acc, r) => acc + Number(r.rating), 0) / total;
+    const avgStatus = getRatingStatus(Math.round(avg));
+
+    document.getElementById('rsTotalCount').textContent = total;
+    document.getElementById('rsAvgScore').textContent = `${avg.toFixed(1)} / 10`;
+    document.getElementById('rsAvgStatus').innerHTML = `<span class="status-pill ${avgStatus.cls}">${avgStatus.label}</span>`;
+    summaryBar.classList.add('visible');
+    clearBtn.style.visibility = 'visible';
+    if (exportBtn) exportBtn.disabled = false;
+
+    const rowsHtml = ratingsData.map((r, idx) => {
+      const st = getRatingStatus(r.rating);
+      const starsStr = '★'.repeat(r.rating) + '☆'.repeat(10 - r.rating);
+      const noteHtml = r.note ? `<span class="row-note-sub">${escapeHtml(r.note)}</span>` : '';
+      return `
+        <tr>
+          <td style="width:42px; color:var(--text-muted); font-weight:700;">${idx + 1}</td>
+          <td style="font-weight:600;">${escapeHtml(r.name)}${noteHtml}</td>
+          <td style="white-space:nowrap;">
+            <span class="row-stars-mini">${starsStr}</span>
+            <span class="row-score-txt">${r.rating}/10</span>
+          </td>
+          <td style="width:120px; text-align:right;">
+            <span class="status-pill ${st.cls}">${st.label}</span>
+          </td>
+          <td style="width:38px; text-align:right;">
+            <button type="button" class="row-del-btn" onclick="deleteRating(${idx})" title="Sıranı sil">×</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    wrap.innerHTML = `
+      <table class="rating-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Ad, Soyad / Rəy</th>
+            <th>Qiymətləndirmə</th>
+            <th style="text-align:right;">Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+  }
+
+  function submitRating() {
+    const nameInput = document.getElementById('voterNameInput');
+    const noteInput = document.getElementById('voterNoteInput');
+    const name = nameInput.value.trim();
+    const note = noteInput ? noteInput.value.trim() : '';
+    if (!name) {
+      showRatingError('Zəhmət olmasa Ad və Soyad daxil edin.');
+      nameInput.focus();
+      return false;
+    }
+    if (!selectedRating || selectedRating < 1 || selectedRating > 10) {
+      showRatingError('Zəhmət olmasa 1–10 arası ulduz seçin.');
+      return false;
+    }
+
+    hideRatingError();
+    ratingsData.push({
+      name: name,
+      rating: selectedRating,
+      note: note,
+      createdAt: new Date().toISOString()
+    });
+    saveRatings();
+    renderRatingsTable();
+
+    // Reset form for next voter while keeping all previous votes visible in the list
+    nameInput.value = '';
+    if (noteInput) noteInput.value = '';
+    selectedRating = 0;
+    previewStars(0);
+    nameInput.focus();
+    const wrap = document.getElementById('ratingListWrap');
+    wrap.scrollTop = wrap.scrollHeight;
+    return true;
+  }
+
+  function csvCell(val) {
+    const str = String(val == null ? '' : val).replace(/\r?\n/g, ' ');
+    if (/[",;\n]/.test(str)) return '"' + str.replace(/"/g, '""') + '"';
+    return str;
+  }
+
+  function exportRatingsCSV() {
+    const name = document.getElementById('voterNameInput').value.trim();
+    if (name && selectedRating >= 1 && selectedRating <= 10) {
+      submitRating();
+    }
+    if (!ratingsData.length) {
+      showRatingError('İxrac etmək üçün ən azı 1 səsvermə olmalıdır.');
+      return;
+    }
+
+    const total = ratingsData.length;
+    const avg = ratingsData.reduce((acc, r) => acc + Number(r.rating), 0) / total;
+    const avgStatus = getRatingStatus(Math.round(avg)).label;
+
+    const lines = [];
+    lines.push(['#', 'Ad Soyad', 'Qiymət (1-10)', 'Status', 'Rəy / Təklif', 'Tarix'].map(csvCell).join(','));
+
+    ratingsData.forEach((r, idx) => {
+      const st = getRatingStatus(r.rating).label;
+      let dt = '';
+      try {
+        dt = r.createdAt ? new Date(r.createdAt).toLocaleString('az-AZ') : '';
+      } catch (e) {
+        dt = r.createdAt || '';
+      }
+      lines.push([idx + 1, r.name, r.rating, st, r.note || '', dt].map(csvCell).join(','));
+    });
+
+    lines.push('');
+    lines.push(['YEKUN', `Ümumi səs sayı: ${total}`, avg.toFixed(1), avgStatus, '', ''].map(csvCell).join(','));
+
+    const csvContent = '\uFEFF' + lines.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `Teqdimat_Qiymetlendirme_${stamp}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    const btn = document.getElementById('exportRatingsBtn');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Yükləndi';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+  }
+
+  function deleteRating(index) {
+    ratingsData.splice(index, 1);
+    saveRatings();
+    renderRatingsTable();
+  }
+
+  function clearAllRatings() {
+    const btn = document.getElementById('clearVotesBtn');
+    if (!clearConfirmPending) {
+      clearConfirmPending = true;
+      btn.classList.add('confirming');
+      btn.textContent = 'Əminsiniz? Bəli, sil';
+      return;
+    }
+    ratingsData = [];
+    saveRatings();
+    renderRatingsTable();
+  }
+
+  function openRatingModal() {
+    loadRatings();
+    renderRatingsTable();
+    hideRatingError();
+    previewStars(selectedRating);
+    document.getElementById('ratingModal').classList.add('open');
+    setTimeout(() => {
+      const inp = document.getElementById('voterNameInput');
+      if (inp) inp.focus();
+    }, 60);
+  }
+
+  function closeRatingModal() {
+    document.getElementById('ratingModal').classList.remove('open');
+    clearConfirmPending = false;
+  }
+
+  function finishRatingModal() {
+    const name = document.getElementById('voterNameInput').value.trim();
+    if (name && selectedRating >= 1 && selectedRating <= 10) {
+      submitRating();
+    }
+    closeRatingModal();
+  }
+
+  /* ================= PRESENTER TIMER (TOPBAR) ================= */
+  let timerSeconds = 0;
+  let timerRunning = false;
+  let timerInterval = null;
+
+  function formatTimer(sec) {
+    const mins = Math.floor(sec / 60);
+    const secs = sec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function updateTimerUI() {
+    const pill = document.getElementById('timerPill');
+    const disp = document.getElementById('timerDisplay');
+    const resetBtn = document.getElementById('timerResetBtn');
+    if (!pill || !disp) return;
+
+    disp.textContent = formatTimer(timerSeconds);
+    pill.classList.toggle('running', timerRunning);
+    pill.classList.toggle('warn-amber', timerSeconds >= 900 && timerSeconds < 1500);
+    pill.classList.toggle('warn-red', timerSeconds >= 1500);
+    if (resetBtn) resetBtn.classList.toggle('visible', timerSeconds > 0);
+  }
+
+  function startPresenterTimer() {
+    if (timerRunning) return;
+    timerRunning = true;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      updateTimerUI();
+    }, 1000);
+    updateTimerUI();
+  }
+
+  function startPresentation() {
+    startPresenterTimer();
+    nextSlide();
+  }
+
+  function togglePresenterTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+      updateTimerUI();
+    } else {
+      startPresenterTimer();
+    }
+  }
+
+  function resetPresenterTimer(e) {
+    if (e) e.stopPropagation();
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerRunning = false;
+    timerSeconds = 0;
+    updateTimerUI();
+  }
+
+  loadReqDecisions();
+  renderRequestsBoard();
+  initStarsPicker();
+  loadRatings();
+  renderEtdiklerimiz();
+  updateTimerUI();
+  calcKpiSim();
+  calcBonusSim();
+  syncFullscreenState();
+  updateUI(null, 'initial');
+</script>
+</body>
+</html>
