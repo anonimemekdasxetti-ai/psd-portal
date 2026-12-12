@@ -69,7 +69,7 @@
     /* HEADER & BANNER */
     .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .brand-group { display: flex; align-items: center; gap: 12px; }
-    .brand-logo-img { height: 32px; cursor: pointer; }
+    .brand-logo-img { height: 32px; cursor: default; user-select: none; }
     .portal-title { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; color: var(--text-dark); border-left: 3px solid var(--be-red); padding-left: 10px; display: flex; flex-direction: column; line-height: 1.1; }
     .portal-subtitle { font-size: 9px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
 
@@ -606,8 +606,7 @@
   <!-- HEADER -->
   <div class="top-header">
     <div class="brand-group">
-      <img id="appLogoImg" class="brand-logo-img" src="" alt="Baku Electronics" onclick="document.getElementById('logoFileInput').click()">
-      <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="uploadLogoFile(this)">
+      <img id="appLogoImg" class="brand-logo-img" src="" alt="Baku Electronics">
       <div class="portal-title">
         İNTİZAM TƏNBEHİ VƏ AKT PORTALI
         <span class="portal-subtitle">PƏRAKƏNDƏ SATIŞ DEPARTAMENTİ <span style="color: var(--be-red); margin-left: 6px; font-weight: 800;">| PERFORMANCE MANAGEMENT</span></span>
@@ -954,6 +953,14 @@
            <input type="file" id="fileNorm" accept=".xlsx, .xls" style="display:none;" onchange="uploadNorm(this)">
         </div>
       </div>
+      <div class="settings-item">
+        <label>4. Portal Logosu <span id="stLogo" class="status-badge status-wait">Standart</span></label>
+        <div class="file-input-wrapper">
+           <button class="file-btn" onclick="document.getElementById('logoFileInput').click()">Şəkil Seç</button>
+           <span id="nameLogo">Fayl seçilməyib</span>
+           <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="uploadLogoFile(this)">
+        </div>
+      </div>
     </div>
     <div class="action-row" style="justify-content: flex-end; margin-top: 18px; margin-bottom: 0;">
       <button class="btn btn-outline" onclick="closeSettingsModal()">Bağla</button>
@@ -1126,7 +1133,13 @@
     }
 
     db.ref('databases/appLogo').on('value', snap => {
-      document.getElementById('appLogoImg').src = snap.val() || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='40'><rect width='180' height='40' fill='%23e11d48' rx='5'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-size='12'>Baku Electronics</text></svg>";
+      const val = snap.val();
+      document.getElementById('appLogoImg').src = val || "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='40'><rect width='180' height='40' fill='%23e11d48' rx='5'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-weight='bold' font-size='12'>Baku Electronics</text></svg>";
+      const stLogo = document.getElementById('stLogo');
+      if (stLogo) {
+        if (val) { stLogo.className = 'status-badge status-ready'; stLogo.innerText = 'Yüklənib'; }
+        else { stLogo.className = 'status-badge status-wait'; stLogo.innerText = 'Standart'; }
+      }
     });
 
     db.ref('databases/rulesData').on('value', s => { rulesData = s.val()||[]; updateBadge('stRules', rulesData.length); buildDatalists(); });
@@ -1247,6 +1260,10 @@
           document.getElementById('nameRegions').innerText = "Fayl seçilməyib";
           document.getElementById('fileNorm').value = "";
           document.getElementById('nameNorm').innerText = "Fayl seçilməyib";
+          const logoEl = document.getElementById('logoFileInput');
+          if (logoEl) logoEl.value = "";
+          const nameLogoEl = document.getElementById('nameLogo');
+          if (nameLogoEl) nameLogoEl.innerText = "Fayl seçilməyib";
       }
   }
 
@@ -1274,6 +1291,8 @@
               db.ref(`${action.params.path}/${action.params.key}`).remove();
           } else if (action.type === 'uploadFile') {
               processFileUpload(action.params.inputEl, action.params.fileType);
+          } else if (action.type === 'uploadLogo') {
+              processLogoUpload(action.params.inputEl);
           }
       }
   }
@@ -1282,9 +1301,22 @@
   // FILE UPLOADS
   // =========================================================================
   function uploadLogoFile(input) {
-    const file = input.files[0]; if(!file) return;
+    if (!input.files[0]) return;
+    const nameLogoEl = document.getElementById('nameLogo');
+    if (nameLogoEl) nameLogoEl.innerText = input.files[0].name;
+    requestAuth('uploadLogo', { inputEl: input });
+  }
+
+  function processLogoUpload(input) {
+    const file = input.files[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = e => db.ref('databases/appLogo').set(e.target.result);
+    reader.onload = e => {
+      db.ref('databases/appLogo').set(e.target.result);
+      input.value = "";
+      const nameLogoEl = document.getElementById('nameLogo');
+      if (nameLogoEl) nameLogoEl.innerText = "Fayl seçilməyib";
+      alert('Portal logosu uğurla yeniləndi!');
+    };
     reader.readAsDataURL(file);
   }
 
