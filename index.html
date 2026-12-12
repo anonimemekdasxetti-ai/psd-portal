@@ -378,17 +378,150 @@
     .modal-close-x:hover { background: #f1f5f9; color: var(--text-dark); }
     
     /* Edit Akt Document Modal Specific */
-    .modal-body.document-view {
-      background: #fff;
-      border: 1px solid #ccc;
-      padding: 40px;
-      border-radius: 4px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      color: #000;
-      max-height: 60vh;
-      overflow-y: auto;
+    #aktModal .modal-content {
+      width: 95%;
+      max-width: 650px;
+      display: flex;
+      flex-direction: column;
+      max-height: 94vh;
     }
-    .modal-body textarea.edit-mode { width: 100%; height: 200px; padding: 12px; border: 1px solid var(--input-border); border-radius: 8px; font-size: 13px; line-height: 1.5; resize: none; background: var(--input-bg); color: var(--text-dark); outline: none; transition: background 0.3s, color 0.3s, border-color 0.3s;}
+    #aktModal .modal-content.a4-preview-mode {
+      width: 96vw;
+      max-width: 880px;
+      height: 94vh;
+      padding: 14px 20px;
+    }
+    #aktModal .modal-header {
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    #aktModal .action-row {
+      flex-shrink: 0;
+    }
+    .akt-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .akt-zoom-controls {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 3px 6px;
+    }
+    .akt-zoom-controls.show {
+      display: inline-flex;
+    }
+    .akt-zoom-icon {
+      display: inline-flex;
+      align-items: center;
+      color: var(--be-red);
+      margin: 0 2px;
+    }
+    .akt-zoom-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text-dark);
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .akt-zoom-btn:hover {
+      background: var(--be-red);
+      color: #fff;
+      border-color: var(--be-red);
+    }
+    .akt-zoom-btn:active {
+      transform: scale(0.95);
+    }
+    .akt-zoom-level {
+      min-width: 44px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      padding: 3px 4px;
+      border-radius: 5px;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+    .akt-zoom-level:hover {
+      background: #e2e8f0;
+    }
+    body.dark-mode .akt-zoom-controls {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    body.dark-mode .akt-zoom-btn {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+    body.dark-mode .akt-zoom-btn:hover {
+      background: #fb7185;
+      border-color: #fb7185;
+      color: #fff;
+    }
+    body.dark-mode .akt-zoom-level {
+      color: #f8fafc;
+    }
+    body.dark-mode .akt-zoom-level:hover {
+      background: #334155;
+    }
+    .modal-body.document-view {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      padding: 14px;
+      border-radius: 8px;
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      align-items: flex-start;
+    }
+    body.dark-mode .modal-body.document-view {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    .a4-scale-wrap {
+      position: relative;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      padding: 2.5cm 1.5cm 2.5cm 3cm;
+      background: #fff !important;
+      color: #000 !important;
+      box-sizing: border-box;
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.2);
+      transform-origin: top left;
+      font-family: 'Times New Roman', Times, serif !important;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    .a4-sheet * {
+      font-family: 'Times New Roman', Times, serif !important;
+      color: #000 !important;
+      line-height: 1.5;
+    }
+    .modal-body.edit-view {
+      padding: 4px 0;
+    }
+    .modal-body textarea.edit-mode { width: 100%; height: 240px; padding: 12px; border: 1px solid var(--input-border); border-radius: 8px; font-size: 13px; line-height: 1.5; resize: vertical; background: var(--input-bg); color: var(--text-dark); outline: none; transition: background 0.3s, color 0.3s, border-color 0.3s;}
     .modal-body textarea.edit-mode:focus { border-color: var(--be-red); background: var(--popup-bg); }
 
     /* INFO MODAL */
@@ -852,18 +985,31 @@
 </div>
 
 <!-- POPUP MODAL FOR AKT TEXT -->
-<div class="modal-overlay" id="aktModal">
-  <div class="modal-content" style="max-width: 800px; width: 95%;">
+<div class="modal-overlay" id="aktModal" onclick="if(event.target===this) closeAktModal()">
+  <div class="modal-content" id="aktModalContent">
     <div class="modal-header">
       <span>Akt Sənədi</span>
-      <button class="modal-close-x" onclick="closeAktModal()">✕</button>
+      <div class="akt-header-right">
+        <div class="akt-zoom-controls" id="aktZoomControls" title="Yaxınlaşdır / Uzaqlaşdır">
+          <span class="akt-zoom-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <button type="button" class="akt-zoom-btn" onclick="zoomAkt(-0.2)" title="Kiçilt (-)">−</button>
+          <span class="akt-zoom-level" id="aktZoomLevel" onclick="resetAktZoom()" title="Standart ölçüyə qaytar">100%</span>
+          <button type="button" class="akt-zoom-btn" onclick="zoomAkt(0.2)" title="Böyüt (+)">+</button>
+        </div>
+        <button class="modal-close-x" onclick="closeAktModal()">✕</button>
+      </div>
     </div>
-    <div class="modal-body" id="aktModalBody" style="background: #fff; padding: 0; min-height: 400px; border-radius: 4px; overflow-y: auto;">
+    <div class="modal-body" id="aktModalBody">
       <!-- İçərik dinamik olaraq JS vasitəsilə bura yüklənəcək (Read/Edit modları) -->
     </div>
-    <div class="action-row" style="justify-content: flex-end; margin-top: 16px; margin-bottom: 0;">
+    <div class="action-row" style="justify-content: flex-end; margin-top: 12px; margin-bottom: 0;">
       <button class="btn btn-outline" id="aktModalCancelBtn" onclick="closeAktModal()">Bağla</button>
-      <button class="btn btn-primary" id="aktModalActionBtn" onclick="toggleAktEditMode()">Düzəliş et</button>
+      <button class="btn btn-primary" id="aktModalActionBtn">Düzəliş et</button>
     </div>
   </div>
 </div>
@@ -1393,34 +1539,128 @@
   }
 
   // =========================================================================
-  // AKT MODAL (A4 PREVIEW & EDIT MODE)
+  // AKT MODAL (A4 PREVIEW & EDIT MODE + ZOOM)
   // =========================================================================
+  let aktBaseScale = 1;
+  let aktZoomFactor = 1;
+  let aktSheetNaturalW = 0;
+  let aktSheetNaturalH = 0;
+
+  function applyAktZoom() {
+    const modalBody = document.getElementById('aktModalBody');
+    const wrap = modalBody.querySelector('.a4-scale-wrap');
+    const sheet = modalBody.querySelector('.a4-sheet');
+    const levelEl = document.getElementById('aktZoomLevel');
+    if (!wrap || !sheet || aktSheetNaturalW <= 0 || aktSheetNaturalH <= 0) return;
+
+    const finalScale = aktBaseScale * aktZoomFactor;
+    sheet.style.transform = `scale(${finalScale})`;
+    wrap.style.width = `${Math.ceil(aktSheetNaturalW * finalScale)}px`;
+    wrap.style.height = `${Math.ceil(aktSheetNaturalH * finalScale)}px`;
+    if (levelEl) levelEl.innerText = `${Math.round(aktZoomFactor * 100)}%`;
+  }
+
+  function fitAktA4Sheet() {
+    const modalBody = document.getElementById('aktModalBody');
+    const wrap = modalBody.querySelector('.a4-scale-wrap');
+    const sheet = modalBody.querySelector('.a4-sheet');
+    if (!wrap || !sheet) return;
+
+    sheet.style.transform = 'none';
+    aktSheetNaturalW = sheet.offsetWidth;
+    aktSheetNaturalH = Math.max(sheet.offsetHeight, sheet.scrollHeight);
+
+    const availW = modalBody.clientWidth - 28;
+    const availH = modalBody.clientHeight - 28;
+    if (availW <= 0 || availH <= 0 || aktSheetNaturalW <= 0 || aktSheetNaturalH <= 0) return;
+
+    aktBaseScale = Math.min(availW / aktSheetNaturalW, availH / aktSheetNaturalH, 1);
+    applyAktZoom();
+  }
+
+  function zoomAkt(delta) {
+    if (isAktEditMode) return;
+    aktZoomFactor = Math.round(Math.min(2.6, Math.max(0.6, aktZoomFactor + delta)) * 100) / 100;
+    applyAktZoom();
+  }
+
+  function resetAktZoom() {
+    if (isAktEditMode) return;
+    aktZoomFactor = 1;
+    fitAktA4Sheet();
+  }
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('aktModal').classList.contains('active') && !isAktEditMode) {
+      fitAktA4Sheet();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const aktModalEl = document.getElementById('aktModal');
+    if (!aktModalEl.classList.contains('active')) return;
+    if (e.key === 'Escape') {
+      closeAktModal();
+    } else if (!isAktEditMode) {
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomAkt(0.2);
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        zoomAkt(-0.2);
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetAktZoom();
+      }
+    }
+  });
+
+  document.getElementById('aktModalBody').addEventListener('wheel', (e) => {
+    if (!isAktEditMode && e.ctrlKey) {
+      e.preventDefault();
+      zoomAkt(e.deltaY < 0 ? 0.2 : -0.2);
+    }
+  }, { passive: false });
+
   function openAktModal(key, text) {
     activeAktRow = key;
-    isAktEditMode = !text; 
-    renderAktModalContent(key, text);
+    isAktEditMode = !text;
+    aktZoomFactor = 1;
     document.getElementById('aktModal').classList.add('active');
+    renderAktModalContent(key, text);
   }
 
   function renderAktModalContent(key, text) {
+    const modalContent = document.getElementById('aktModalContent');
     const modalBody = document.getElementById('aktModalBody');
     const actionBtn = document.getElementById('aktModalActionBtn');
+    const zoomControls = document.getElementById('aktZoomControls');
     
     if (isAktEditMode) {
+      if (zoomControls) zoomControls.classList.remove('show');
+      modalContent.classList.remove('a4-preview-mode');
       modalBody.classList.remove('document-view');
-      modalBody.style.padding = '12px';
+      modalBody.classList.add('edit-view');
       modalBody.innerHTML = `<textarea id="aktModalInput" class="edit-mode" placeholder="Hadisənin təfərrüatlarını yazın...">${text}</textarea>`;
       actionBtn.innerText = "Yadda Saxla";
       actionBtn.onclick = saveAktModal;
     } else {
+      aktZoomFactor = 1;
+      if (zoomControls) zoomControls.classList.add('show');
+      modalContent.classList.add('a4-preview-mode');
+      modalBody.classList.remove('edit-view');
       modalBody.classList.add('document-view');
       const row = currentAktRows.find(r => r.fbKey === key);
-      modalBody.innerHTML = getAktHTML(row);
+      modalBody.innerHTML = `<div class="a4-scale-wrap"><div class="a4-sheet">${getAktHTML(row)}</div></div>`;
       actionBtn.innerText = "Düzəliş et";
       actionBtn.onclick = () => {
         isAktEditMode = true;
         renderAktModalContent(key, row.aktText || '');
       };
+      requestAnimationFrame(() => {
+        fitAktA4Sheet();
+        setTimeout(fitAktA4Sheet, 60);
+      });
     }
   }
 
