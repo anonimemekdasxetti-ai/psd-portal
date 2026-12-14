@@ -1315,32 +1315,64 @@
     }
 
     .avatar {
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: #FEE2E2;
       color: #E30613;
       font-weight: 700;
-      font-size: 11.5px;
+      font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid rgba(227, 6, 19, 0.16);
+    }
+
+    .avatar.has-photo {
+      background: #F8FAFC;
+      border: 1.5px solid rgba(227, 6, 19, 0.32);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    }
+
+    .avatar img,
+    .spotlight-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      border-radius: 50%;
     }
 
     .exec-card .avatar {
       background: #E30613;
       color: #FFFFFF;
-      width: 36px;
-      height: 36px;
-      font-size: 13px;
+      width: 44px;
+      height: 44px;
+      font-size: 13.5px;
+      border: 2px solid #E30613;
+    }
+
+    .exec-card .avatar.has-photo {
+      background: #FFFFFF;
+      border: 2px solid #E30613;
+      box-shadow: 0 3px 10px rgba(227, 6, 19, 0.25);
     }
 
     .deputy-card .avatar {
       background: #111827;
       color: #FFFFFF;
-      width: 34px;
-      height: 34px;
+      width: 42px;
+      height: 42px;
+      border: 2px solid #111827;
+    }
+
+    .deputy-card .avatar.has-photo {
+      background: #FFFFFF;
+      border: 2px solid #111827;
     }
 
     .person-info {
@@ -1824,19 +1856,24 @@
     }
 
     .spotlight-avatar {
-      width: 72px;
-      height: 72px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: linear-gradient(135deg, #E30613 0%, #F97316 100%);
       color: #FFFFFF;
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
       box-shadow: 0 0 24px rgba(227, 6, 19, 0.7), inset 0 0 10px rgba(255, 255, 255, 0.35);
-      border: 2px solid rgba(255, 255, 255, 0.5);
+      border: 2.5px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .spotlight-avatar.has-photo {
+      background: #FFFFFF;
     }
 
     .spotlight-name {
@@ -3030,6 +3067,8 @@
       AUTO_SYNC_INTERVAL_MS: 15000,
       LOCAL_CACHE_KEY: 'be_portal_unified_cache_v3',
       LOCAL_VERSION_KEY: 'be_portal_unified_version_v3',
+      PHOTO_FOLDERS: ['Struktur photo', 'photos'],
+      PHOTO_EXTENSIONS: ['png', 'jpg', 'webp', 'jpeg'],
       SHEETS: {
         STORES: '1 vərəq',
         PSD: 'PSD_Struktur',
@@ -3067,7 +3106,10 @@
       lastPayloadHash: '',
       syncTimerId: null,
       globalSearchResults: [],
-      globalSearchActiveIdx: -1
+      globalSearchActiveIdx: -1,
+      photoCache: {},
+      detectedPhotoFolder: '',
+      detectedPhotoExt: ''
     };
 
     var SECTION_CONFIG = {
@@ -3738,7 +3780,8 @@
           position: cleanCell(row[3]) || '-',
           phone: normalizePhoneSpaces(cleanCell(row[4])) || '-',
           extPhone: cleanCell(row[5]) || '-',
-          email: extractEmailClean(row[6])
+          email: extractEmailClean(row[6]),
+          photo: cleanCell(row[7]) || ''
         });
       }
       return employees;
@@ -4809,6 +4852,148 @@
       };
     }
 
+    function getEmpPhotoKey(emp) {
+      var ip = (emp && emp.extPhone && emp.extPhone !== '-' && emp.extPhone !== '—') ? emp.extPhone.toString().trim() : '';
+      var name = (emp && emp.fullName) ? emp.fullName.toString().trim() : '';
+      return ip + '|' + name;
+    }
+
+    function normalizeDirectPhotoUrl(raw) {
+      if (!raw || raw === '-') return '';
+      var s = raw.toString().trim();
+      var driveMatch = s.match(/\/d\/([a-zA-Z0-9_-]{15,})/) || s.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+      if (driveMatch && s.indexOf('drive.google.com') !== -1) {
+        return 'https://lh3.googleusercontent.com/d/' + driveMatch[1] + '=w240';
+      }
+      return s;
+    }
+
+    function buildPhotoCandidateUrls(emp) {
+      var urls = [];
+      function pushUnique(u) {
+        if (u && urls.indexOf(u) === -1) urls.push(u);
+      }
+
+      // 1) Google Sheet H sütununda birbaşa foto linki / fayl adı varsa
+      if (emp && emp.photo && emp.photo !== '-') {
+        var direct = normalizeDirectPhotoUrl(emp.photo);
+        if (direct) {
+          if (/^(https?:|data:|\/)/i.test(direct) || direct.indexOf('/') !== -1) {
+            pushUnique(direct);
+          } else {
+            PORTAL_CONFIG.PHOTO_FOLDERS.forEach(function(folder) {
+              pushUnique(encodeURIComponent(folder) + '/' + encodeURIComponent(direct));
+            });
+          }
+        }
+      }
+
+      // 2) Qovluq adları (ilk uğurlu qovluğu və formatı önə çəkirik ki, qalan fotolar 1 sorğuda açılsın)
+      var folders = PORTAL_CONFIG.PHOTO_FOLDERS.slice();
+      if (state.detectedPhotoFolder) {
+        folders = [state.detectedPhotoFolder].concat(folders.filter(function(f) { return f !== state.detectedPhotoFolder; }));
+      }
+      var exts = PORTAL_CONFIG.PHOTO_EXTENSIONS.slice();
+      if (state.detectedPhotoExt) {
+        exts = [state.detectedPhotoExt].concat(exts.filter(function(e) { return e !== state.detectedPhotoExt; }));
+      }
+
+      // 3) Fayl adları: İP nömrəsi varsa nömrə, yoxdursa (və ya ehtiyat üçün) Ad Soyad
+      var ip = (emp && emp.extPhone) ? emp.extPhone.toString().trim() : '';
+      var hasIp = Boolean(ip && ip !== '-' && ip !== '—');
+      var fullName = (emp && emp.fullName) ? emp.fullName.toString().replace(/\s+/g, ' ').trim() : '';
+
+      var baseNames = [];
+      if (hasIp) baseNames.push(ip);
+      if (fullName) baseNames.push(fullName);
+
+      baseNames.forEach(function(base) {
+        exts.forEach(function(ext) {
+          folders.forEach(function(folder) {
+            pushUnique(encodeURIComponent(folder) + '/' + encodeURIComponent(base + '.' + ext));
+          });
+        });
+      });
+
+      return urls;
+    }
+
+    function applyPhotoToElement(el, imgUrl, altName) {
+      if (!el || !imgUrl) return;
+      el.innerHTML = '';
+      el.classList.add('has-photo');
+      var img = document.createElement('img');
+      img.src = imgUrl;
+      img.alt = altName || '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      el.appendChild(img);
+    }
+
+    function attachEmployeeAvatarPhoto(avatarEl, emp) {
+      if (!avatarEl || !emp) return;
+      var key = getEmpPhotoKey(emp);
+      var cached = state.photoCache[key];
+
+      if (cached) {
+        if (cached.status === 'ok' && cached.url) {
+          applyPhotoToElement(avatarEl, cached.url, emp.fullName);
+        }
+        return;
+      }
+
+      var candidates = buildPhotoCandidateUrls(emp);
+      if (candidates.length === 0) {
+        state.photoCache[key] = { status: 'none' };
+        return;
+      }
+
+      var idx = 0;
+      var isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+
+      function tryNext() {
+        if (idx >= candidates.length) {
+          state.photoCache[key] = { status: 'none' };
+          return;
+        }
+        var url = candidates[idx++];
+        var probe = new Image();
+        if (isHttp) probe.crossOrigin = 'anonymous';
+
+        probe.onload = function() {
+          state.photoCache[key] = { status: 'ok', url: url, img: probe };
+          // İlk tapılan qovluğu və formatı yadda saxla (növbəti kartlar dərhal 1 sorğu ilə yüklənsin)
+          try {
+            var decoded = decodeURIComponent(url);
+            var slashIdx = decoded.indexOf('/');
+            if (slashIdx !== -1) {
+              var fName = decoded.substring(0, slashIdx);
+              if (PORTAL_CONFIG.PHOTO_FOLDERS.indexOf(fName) !== -1) {
+                state.detectedPhotoFolder = fName;
+              }
+            }
+            var dotIdx = decoded.lastIndexOf('.');
+            if (dotIdx !== -1) {
+              var extName = decoded.substring(dotIdx + 1).toLowerCase();
+              if (PORTAL_CONFIG.PHOTO_EXTENSIONS.indexOf(extName) !== -1) {
+                state.detectedPhotoExt = extName;
+              }
+            }
+          } catch (e) {}
+
+          applyPhotoToElement(avatarEl, url, emp.fullName);
+        };
+
+        probe.onerror = function() {
+          tryNext();
+        };
+
+        probe.src = url;
+      }
+
+      tryNext();
+    }
+
     function createV5PersonCard(emp, deptLabel, cardType) {
       var cleanMail = parseCleanEmail(emp.email);
       var validMail = isValidEmail(emp.email);
@@ -4829,7 +5014,8 @@
           role: emp.position || '-',
           phone: phoneTxt,
           ip: ipTxt,
-          email: validMail ? cleanMail : '—'
+          email: validMail ? cleanMail : '—',
+          empObj: emp
         });
       });
 
@@ -4839,6 +5025,7 @@
       var avatar = document.createElement('div');
       avatar.className = 'avatar';
       avatar.textContent = getInitials(emp.fullName);
+      attachEmployeeAvatarPhoto(avatar, emp);
 
       var info = document.createElement('div');
       info.className = 'person-info';
@@ -5206,7 +5393,10 @@
 
       var modal = document.getElementById('spotlightModal');
       document.getElementById('spDept').textContent = '🔥 ' + (data.dept || 'Pərakəndə Satış Departamenti');
-      document.getElementById('spAvatar').textContent = getInitials(data.name);
+      var spAvEl = document.getElementById('spAvatar');
+      spAvEl.classList.remove('has-photo');
+      spAvEl.textContent = getInitials(data.name);
+      attachEmployeeAvatarPhoto(spAvEl, data.empObj || { fullName: data.name, extPhone: data.ip, photo: data.photo || '' });
       document.getElementById('spName').textContent = data.name || '-';
       document.getElementById('spRole').textContent = data.role || '-';
       document.getElementById('spPhone').textContent = data.phone || '—';
@@ -5298,6 +5488,8 @@
           ctx.font = '12px Arial, sans-serif';
           ctx.fillText('İdarəetmə və Kommunikasiya Sxemi • ' + ((hasDual ? 1 : 0) + stdCount) + ' Şöbə Bölməsi / ' + model.totalCount + ' Əməkdaş', 82, 52);
 
+          var canDrawPdfPhotos = (window.location.protocol === 'http:' || window.location.protocol === 'https:');
+
           function drawPdfCard(x, y, w, h, emp, accentType) {
             pdfRoundRect(ctx, x, y, w, h, 8, '#FFFFFF', '#CBD5E1', 1.2);
             if (accentType === 'exec') {
@@ -5311,16 +5503,47 @@
               ctx.fillRect(x + 1, y + 1, 4, h - 2);
             }
 
-            var avBg = accentType === 'exec' ? '#E30613' : (accentType === 'deputy' ? '#111827' : '#FEE2E2');
-            var avFg = (accentType === 'exec' || accentType === 'deputy') ? '#FFFFFF' : '#E30613';
-            ctx.beginPath();
-            ctx.arc(x + 24, y + 24, 14, 0, Math.PI * 2);
-            ctx.fillStyle = avBg;
-            ctx.fill();
-            ctx.fillStyle = avFg;
-            ctx.font = 'bold 11px Arial, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(getInitials(emp.fullName), x + 24, y + 28);
+            var avCx = x + 24, avCy = y + 24, avR = 15;
+            var cachedPhoto = canDrawPdfPhotos ? state.photoCache[getEmpPhotoKey(emp)] : null;
+            var drewPhoto = false;
+
+            if (cachedPhoto && cachedPhoto.status === 'ok' && cachedPhoto.img && cachedPhoto.img.complete && cachedPhoto.img.naturalWidth > 0) {
+              try {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                var iw = cachedPhoto.img.naturalWidth;
+                var ih = cachedPhoto.img.naturalHeight;
+                var side = Math.min(iw, ih);
+                var sx = (iw - side) / 2;
+                var sy = 0;
+                ctx.drawImage(cachedPhoto.img, sx, sy, side, side, avCx - avR, avCy - avR, avR * 2, avR * 2);
+                ctx.restore();
+                ctx.beginPath();
+                ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+                ctx.strokeStyle = accentType === 'deputy' ? '#111827' : '#E30613';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+                drewPhoto = true;
+              } catch (photoErr) {
+                drewPhoto = false;
+              }
+            }
+
+            if (!drewPhoto) {
+              var avBg = accentType === 'exec' ? '#E30613' : (accentType === 'deputy' ? '#111827' : '#FEE2E2');
+              var avFg = (accentType === 'exec' || accentType === 'deputy') ? '#FFFFFF' : '#E30613';
+              ctx.beginPath();
+              ctx.arc(avCx, avCy, 14, 0, Math.PI * 2);
+              ctx.fillStyle = avBg;
+              ctx.fill();
+              ctx.fillStyle = avFg;
+              ctx.font = 'bold 11px Arial, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(getInitials(emp.fullName), avCx, avCy + 4);
+            }
 
             ctx.textAlign = 'left';
             ctx.fillStyle = '#111827';
@@ -5734,7 +5957,8 @@
                 role: emp.position,
                 phone: emp.phone || '—',
                 ip: emp.extPhone || '—',
-                email: parseCleanEmail(emp.email) || '—'
+                email: parseCleanEmail(emp.email) || '—',
+                empObj: emp
               });
             }
           });
