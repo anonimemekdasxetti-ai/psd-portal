@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kick-off 2027 · Admin · Baku Electronics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+  :root {
+    --bg-app: #0A0805;
+    --bg-sidebar: #0F0C07;
+    --bg-surface: #16110A;
+    --bg-hover: rgba(246, 212, 118, 0.07);
+    --bg-active: rgba(217, 167, 56, 0.16);
+    --bg-input: #0B0905;
+
+    --gold-bright: #FFF1B8;
+    --gold-light: #F2CB6B;
+    --gold: #D9A738;
+    --gold-btn: linear-gradient(135deg, #F5D26B 0%, #CFA02A 100%);
+
+    --text-main: #FAF7F0;
+    --text-soft: #CFC5B4;
+    --text-muted: #8C806B;
+
+    --border: rgba(240, 200, 100, 0.12);
+    --border-focus: rgba(246, 216, 123, 0.52);
+
+    --green: #10B981;
+    --red: #E11D48;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; width: 100%; }
+
+  body {
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= CLEAN TOPBAR ================= */
+  .topbar {
+    height: 56px;
+    background: var(--bg-sidebar);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    flex-shrink: 0;
+    z-index: 50;
+  }
+
+  .tb-left { display: flex; align-items: center; gap: 12px; }
+  .tb-logo { height: 26px; width: auto; display: block; }
+  .tb-sep { width: 1px; height: 18px; background: var(--border); }
+  .tb-label { font-size: 13px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.03em; }
+
+  .tb-right { display: flex; align-items: center; gap: 10px; }
+
+  .sync-status {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; font-weight: 600; color: var(--text-muted);
+    padding: 0 8px;
+  }
+  .sync-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .sync-status.saving .sync-dot { background: var(--gold-bright); transform: scale(1.3); }
+  .sync-status.saving { color: var(--gold-bright); }
+  .sync-status.offline .sync-dot { background: #F59E0B; }
+  .sync-status.offline { color: #FCD34D; }
+  .m-cloud-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.34);
+    color: #6EE7B7; white-space: nowrap; flex-shrink: 0;
+  }
+  .m-cloud-tag.local-only {
+    background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.34);
+    color: #FCD34D;
+  }
+  .cloud-status-box {
+    background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .cloud-status-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px;
+  }
+  .cloud-help { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  .btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-focus); }
+
+  .btn-gold {
+    background: var(--gold-btn);
+    border-color: transparent;
+    color: #161004;
+    font-weight: 700;
+  }
+  .btn-gold:hover { filter: brightness(1.07); background: var(--gold-btn); border-color: transparent; color: #161004; }
+
+  .btn-ghost { border-color: transparent; color: var(--text-soft); padding: 7px 10px; }
+  .btn-ghost:hover { background: var(--bg-hover); color: #FFFFFF; border-color: transparent; }
+
+  .btn-danger-ghost { border-color: transparent; color: var(--text-muted); padding: 7px 10px; }
+  .btn-danger-ghost:hover { background: rgba(225, 29, 72, 0.14); color: #FDA4AF; }
+  .btn-danger-ghost.confirming { background: var(--red); color: #FFFFFF; }
+
+  /* Dropdown Menu */
+  .menu-wrap { position: relative; }
+  .menu-pop {
+    position: absolute; top: calc(100% + 8px); right: 0; width: 220px;
+    background: #17120A; border: 1px solid var(--border-focus); border-radius: 12px;
+    padding: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+    display: none; flex-direction: column; gap: 2px; z-index: 200;
+  }
+  .menu-pop.open { display: flex; }
+  .menu-item {
+    background: transparent; border: 0; color: var(--text-soft); text-align: left;
+    padding: 9px 12px; border-radius: 8px; font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 9px;
+  }
+  .menu-item:hover { background: var(--bg-hover); color: #FFFFFF; }
+  .menu-item.danger { color: #FDA4AF; }
+  .menu-item.danger:hover { background: rgba(225, 29, 72, 0.16); color: #FFFFFF; }
+  .menu-div { height: 1px; background: var(--border); margin: 4px 6px; }
+
+  /* ================= 2-COLUMN LAYOUT ================= */
+  .layout {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 320px 1fr;
+  }
+
+  /* LEFT SIDEBAR */
+  .sidebar {
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sb-top {
+    padding: 14px 14px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sb-search {
+    flex: 1;
+    min-width: 0;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    outline: none;
+  }
+  .sb-search:focus { border-color: var(--border-focus); }
+  .sb-search::placeholder { color: var(--text-muted); }
+
+  .sb-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 10px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(217, 167, 56, 0.25) transparent;
+  }
+  .sb-list::-webkit-scrollbar { width: 5px; }
+  .sb-list::-webkit-scrollbar-thumb { background: rgba(217, 167, 56, 0.25); border-radius: 99px; }
+
+  .pg-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 12px 10px 5px;
+  }
+  .pg-label:first-child { padding-top: 4px; }
+
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    margin-bottom: 2px;
+    border: 1px solid transparent;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .card-row:hover { background: var(--bg-hover); }
+  .card-row.active {
+    background: var(--bg-active);
+    border-color: rgba(246, 216, 123, 0.34);
+  }
+
+  .cr-num {
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    min-width: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-row.active .cr-num { color: var(--gold-bright); }
+
+  .cr-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-row.active .cr-title { color: #FFFFFF; font-weight: 600; }
+
+  .cr-badge {
+    font-size: 11px;
+    color: var(--gold-light);
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .cr-move {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .card-row:hover .cr-move,
+  .card-row.active .cr-move { display: inline-flex; }
+
+  .mv-btn {
+    background: transparent; border: 0; color: var(--text-muted);
+    width: 20px; height: 20px; border-radius: 5px; font-size: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .mv-btn:hover { background: rgba(255, 240, 190, 0.14); color: var(--gold-bright); }
+  .mv-btn:disabled { opacity: 0.22; cursor: default; }
+
+  .sb-foot {
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  /* RIGHT EDITOR */
+  .editor-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 28px 40px 48px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(217, 167, 56, 0.25) transparent;
+  }
+  .editor-wrap::-webkit-scrollbar { width: 6px; }
+  .editor-wrap::-webkit-scrollbar-thumb { background: rgba(217, 167, 56, 0.25); border-radius: 99px; }
+
+  .editor-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .ed-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ed-meta { font-size: 12.5px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.04em; }
+  .ed-actions { display: flex; align-items: center; gap: 6px; }
+
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+  .inp, .sel, .txt {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .inp:focus, .sel:focus, .txt:focus { border-color: var(--border-focus); }
+  .inp::placeholder, .txt::placeholder { color: #6B614F; }
+
+  .inp-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    padding: 13px 16px;
+  }
+
+  .sel option { background: #16110A; color: #FFFFFF; }
+  .txt { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+  /* EDITABLE CATEGORY COMBOBOX (TYPE OR PICK) */
+  .combo-wrap { position: relative; display: flex; align-items: center; }
+  .combo-wrap .inp { padding-right: 38px; }
+  .combo-toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 7px; border: 0;
+    background: transparent; color: var(--text-muted); font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: background 0.14s ease, color 0.14s ease, transform 0.16s ease;
+  }
+  .combo-toggle:hover { background: var(--bg-hover); color: var(--gold-bright); }
+  .combo-wrap.open .combo-toggle { color: var(--gold-bright); transform: translateY(-50%) rotate(180deg); }
+  .combo-menu {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 180;
+    background: #17120A; border: 1px solid var(--border-focus); border-radius: 11px;
+    padding: 5px; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.82);
+    max-height: 240px; overflow-y: auto; display: none; flex-direction: column; gap: 2px;
+    scrollbar-width: thin; scrollbar-color: rgba(217, 167, 56, 0.25) transparent;
+  }
+  .combo-wrap.open .combo-menu { display: flex; }
+  .combo-opt {
+    background: transparent; border: 0; color: var(--text-soft); text-align: left;
+    padding: 8px 11px; border-radius: 8px; font-family: var(--font-body);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .combo-opt:hover { background: var(--bg-hover); color: #FFFFFF; }
+  .combo-opt.selected { background: var(--bg-active); color: var(--gold-bright); font-weight: 600; }
+  .combo-tag {
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--text-muted); flex-shrink: 0;
+  }
+  .combo-opt.selected .combo-tag { color: var(--gold-light); }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* FILES AREA (SIMPLE & COMPACT) */
+  .files-block {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+
+  .files-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .files-head span { font-size: 12.5px; font-weight: 700; color: var(--text-soft); }
+
+  .upload-bar {
+    border: 1.5px dashed rgba(246, 212, 118, 0.28);
+    border-radius: 12px;
+    background: rgba(217, 167, 56, 0.04);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .upload-bar:hover, .upload-bar.dragover {
+    border-color: var(--gold-light);
+    background: rgba(217, 167, 56, 0.1);
+  }
+  .ub-left { display: flex; align-items: center; gap: 12px; }
+  .ub-ico { font-size: 22px; }
+  .ub-title { font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+  .ub-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  .link-drawer {
+    display: none;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 10px;
+  }
+  .link-drawer.open { display: grid; }
+
+  /* MULTI-WINDOW LAYOUT SELECTOR BAR */
+  .layout-bar {
+    background: linear-gradient(135deg, rgba(217, 167, 56, 0.11) 0%, rgba(22, 17, 10, 0.92) 100%);
+    border: 1px solid rgba(246, 216, 123, 0.34);
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .lb-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .lb-title { font-size: 12.5px; font-weight: 700; color: var(--gold-bright); }
+  .lb-sub { font-size: 11.5px; color: var(--text-muted); }
+  .lb-pills { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .lb-pill {
+    background: rgba(255, 240, 190, 0.05);
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .lb-pill:hover { background: rgba(246, 212, 118, 0.14); color: var(--gold-bright); border-color: var(--border-focus); }
+  .lb-pill.active {
+    background: var(--gold-btn);
+    border-color: transparent;
+    color: #161004;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(217, 167, 56, 0.28);
+  }
+
+  .media-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .media-row {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+  .media-row.is-muted-item { opacity: 0.48; border-style: dashed; }
+  .m-chk { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+  .m-slot-tag {
+    font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: rgba(217, 167, 56, 0.15); border: 1px solid rgba(246, 216, 123, 0.32);
+    color: var(--gold-light); white-space: nowrap; flex-shrink: 0;
+  }
+  .m-thumb {
+    width: 40px; height: 40px; border-radius: 7px;
+    background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; font-size: 18px; flex-shrink: 0; cursor: pointer;
+  }
+  .m-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .m-info { flex: 1; min-width: 0; }
+  .m-name { font-size: 13px; font-weight: 600; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .m-acts { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+  .quiet-check {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12.5px; color: var(--text-muted); cursor: pointer; align-self: flex-start;
+  }
+  .quiet-check input { accent-color: var(--gold); width: 15px; height: 15px; cursor: pointer; }
+
+  /* ================= MODALS ================= */
+  .modal-ovl {
+    position: fixed; inset: 0; background: rgba(5, 4, 2, 0.85); backdrop-filter: blur(10px);
+    z-index: 900; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-ovl.open { display: flex; }
+
+  .modal-card {
+    width: 100%; max-width: 540px; background: #151009; border: 1px solid var(--border-focus);
+    border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85); max-height: 90vh; overflow-y: auto;
+  }
+
+  /* Large Showcase Preview Modal */
+  .pv-card {
+    width: 94vw; max-width: 1500px; height: 90vh; background: #100C06;
+    border: 1px solid var(--border-focus); border-top: 3px solid var(--gold);
+    border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 36px 96px rgba(0, 0, 0, 0.9);
+  }
+  .pv-head {
+    padding: 14px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .pv-tabs {
+    padding: 9px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; flex-shrink: 0;
+  }
+  .pv-tab {
+    background: transparent; border: 1px solid var(--border); color: var(--text-soft);
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pv-tab.active { background: var(--gold-btn); color: #161004; border-color: transparent; font-weight: 700; }
+  .pv-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: #070503; }
+  .pv-multi-grid {
+    flex: 1; min-height: 0; padding: 14px; display: grid; gap: 12px;
+    overflow-y: auto; background: #060402;
+  }
+  .pv-pane {
+    position: relative; min-height: 0; min-width: 0;
+    background: #0B0804; border: 1px solid rgba(246, 212, 118, 0.24);
+    border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .pv-pane-badge {
+    position: absolute; top: 9px; left: 9px; z-index: 12;
+    font-size: 11px; font-weight: 700; color: var(--gold-bright);
+    background: rgba(12, 9, 5, 0.78); border: 1px solid rgba(246, 212, 118, 0.34);
+    padding: 3px 9px; border-radius: 999px; backdrop-filter: blur(6px); pointer-events: none;
+  }
+  .pv-pane-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .pv-pane-body video, .pv-pane-body img { width: 100%; height: 100%; object-fit: contain; display: block; background: #040302; }
+  .pv-pane-body iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .pv-frame { width: 100%; height: 100%; border: 0; display: block; background: #0B0804; }
+  .pv-frame.white { background: #FFFFFF; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 20px; right: 22px; z-index: 9500;
+    background: #1B150B; border: 1px solid var(--border-focus); color: var(--gold-bright);
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; overflow-y: auto; }
+    .sidebar { max-height: 300px; border-right: 0; border-bottom: 1px solid var(--border); }
+    .editor-wrap { padding: 20px; }
+    .row-2, .link-drawer { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="toast" id="toast">✓ Yadda saxlanıldı</div>
+  <input type="file" id="backupIn" accept=".json" style="display:none;" onchange="importBackup(this)">
+
+  <!-- COVER SETTINGS MODAL -->
+  <div class="modal-ovl" id="coverModal" onclick="if(event.target===this) closeCoverModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-family:var(--font-display);font-size:17px;">Giriş Səhifəsi</h3>
+        <button class="btn btn-ghost" onclick="closeCoverModal()">✕</button>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Başlıq (Ağ)</label><input class="inp" id="mTitleMain"></div>
+        <div class="field"><label>İl / Vurğu (Qızılı)</label><input class="inp" id="mTitleGold"></div>
+      </div>
+      <div class="field"><label>Şüar</label><input class="inp" id="mTitleSub"></div>
+      <div class="field"><label>Üst sətir</label><input class="inp" id="mKicker"></div>
+      <div class="field"><label>Alt xülasə</label><input class="inp" id="mLead"></div>
+      <div class="row-2">
+        <div class="field"><label>Nişan</label><input class="inp" id="mBadge"></div>
+        <div class="field"><label>Tarix</label><input class="inp" id="mDate"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+        <button class="btn" onclick="closeCoverModal()">Bağla</button>
+        <button class="btn btn-gold" onclick="saveCoverMeta()">Yadda saxla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOUD SETTINGS MODAL (FIREBASE + OPTIONAL CLOUDINARY) -->
+  <div class="modal-ovl" id="cloudModal" onclick="if(event.target===this) closeCloudModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-family:var(--font-display);font-size:17px;">☁ Bulud Sinxronizasiyası</h3>
+        <button class="btn btn-ghost" onclick="closeCloudModal()">✕</button>
+      </div>
+
+      <div class="cloud-status-box">
+        <div class="cloud-status-row">
+          <span style="color:var(--text-muted);">Firebase Layihəsi</span>
+          <strong style="color:var(--gold-bright);">psd-tenbehler · kickoff2027/</strong>
+        </div>
+        <div class="cloud-status-row">
+          <span style="color:var(--text-muted);">Bağlantı vəziyyəti</span>
+          <strong id="cloudConnBadge" style="color:#6EE7B7;">Yoxlanılır...</strong>
+        </div>
+        <div class="cloud-status-row">
+          <span style="color:var(--text-muted);">Buludda saxlanan fayllar</span>
+          <strong id="cloudFilesStats" style="color:#FFF;">0 / 0</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" onclick="syncAllLocalFilesToCloud(true)">↑ Yerli faylları buluda yüklə</button>
+        <button type="button" class="btn" onclick="pullStateFromCloud(true)">↓ Buluddan yenilə</button>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:2px 0;"></div>
+
+      <div class="field">
+        <label style="color:var(--gold-light);">Böyük videolar (25–100 MB) üçün pulsuz Cloudinary (istəyə bağlı)</label>
+        <p class="cloud-help">25 MB-a qədər bütün şəkil, PDF, PPTX, HTML, Word və videolar avtomatik olaraq Firebase bazasına pulsuz yüklənir. Daha iri videolar üçün YouTube (Unlisted) linki əlavə edə və ya pulsuz Cloudinary məlumatlarınızı daxil edə bilərsiniz.</p>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>Cloudinary Cloud Name</label><input class="inp" id="clCloudName" placeholder="məs: dxyz12345"></div>
+        <div class="field"><label>Unsigned Upload Preset</label><input class="inp" id="clPreset" placeholder="məs: kickoff_unsigned"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:4px;">
+        <button class="btn" onclick="closeCloudModal()">Bağla</button>
+        <button class="btn btn-gold" onclick="saveCloudConfig()">Yadda saxla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LARGE WINDOW PREVIEW MODAL -->
+  <div class="modal-ovl" id="pvModal" onclick="if(event.target===this) closePreview()">
+    <div class="pv-card">
+      <div class="pv-head">
+        <h3 style="font-family:var(--font-display);font-size:18px;color:#FFF;" id="pvTitle">Önizləmə</h3>
+        <button class="btn" onclick="closePreview()">✕ Bağla</button>
+      </div>
+      <div class="pv-tabs" id="pvTabs"></div>
+      <div class="pv-stage" id="pvStage"></div>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <img class="tb-logo be-logo-img" alt="Baku Electronics">
+      <span class="tb-sep"></span>
+      <span class="tb-label">Kick-off 2027 · Admin</span>
+    </div>
+
+    <div class="tb-right">
+      <span class="sync-status" id="syncStatus"><span class="sync-dot"></span><span id="syncLabel">Hazırdır</span></span>
+      <button type="button" class="btn btn-gold" onclick="openPresentation()">▶ Təqdimatı Aç</button>
+      <div class="menu-wrap">
+        <button type="button" class="btn" id="moreBtn" onclick="toggleMoreMenu(event)" title="Əlavə seçimlər">⋯</button>
+        <div class="menu-pop" id="moreMenu">
+          <button type="button" class="menu-item" onclick="closeMoreMenu(); openCoverModal()">⚙ Giriş səhifəsi mətnləri</button>
+          <button type="button" class="menu-item" onclick="closeMoreMenu(); openCloudModal()">☁ Bulud ayarları (Firebase)</button>
+          <button type="button" class="menu-item" onclick="closeMoreMenu(); exportBackup()">↓ Yedək yüklə (JSON)</button>
+          <button type="button" class="menu-item" onclick="closeMoreMenu(); document.getElementById('backupIn').click()">↑ Yedəkdən bərpa et</button>
+          <div class="menu-div"></div>
+          <button type="button" class="menu-item danger" onclick="closeMoreMenu(); resetDefaults()">↺ İlkin 31 mövzuya sıfırla</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <div class="layout">
+    <!-- LEFT: SIMPLE CARD LIST -->
+    <aside class="sidebar">
+      <div class="sb-top">
+        <input type="text" class="sb-search" id="searchInput" placeholder="Kart axtar..." oninput="renderList()">
+        <button type="button" class="btn btn-gold" style="padding:7px 12px;" onclick="addNewCard()">+ Yeni</button>
+      </div>
+      <div class="sb-list" id="cardList"></div>
+      <div class="sb-foot">
+        <span id="footCards">31 kart</span>
+        <span id="footPages">11 səhifə</span>
+      </div>
+    </aside>
+
+    <!-- RIGHT: CLEAN FOCUSED EDITOR -->
+    <main class="editor-wrap">
+      <div class="editor-inner" id="editorInner">
+        <div class="ed-topbar">
+          <span class="ed-meta" id="edMeta">Kart 01 · Səhifə 1</span>
+          <div class="ed-actions">
+            <button type="button" class="btn btn-ghost" onclick="openPreview()">👁 Önizlə</button>
+            <button type="button" class="btn btn-danger-ghost" id="delCardBtn" onclick="deleteSelectedCard()">🗑 Sil</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edTitle">Başlıq</label>
+          <input type="text" class="inp inp-title" id="edTitle" placeholder="Mövzu başlığı..." oninput="scheduleSave()">
+        </div>
+
+        <div class="row-2" id="catRow">
+          <div class="field">
+            <label for="edCat">Bölmə (seçin və ya əl ilə yazın)</label>
+            <div class="combo-wrap" id="catCombo">
+              <input type="text" class="inp" id="edCat" autocomplete="off"
+                     placeholder="Bölmə adını yazın və ya seçin..."
+                     oninput="onCatInput()" onfocus="openCatCombo(true)" onkeydown="onCatKeydown(event)">
+              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Bölmə siyahısı" onclick="toggleCatCombo(event)">▾</button>
+              <div class="combo-menu" id="catComboMenu"></div>
+            </div>
+          </div>
+          <div class="field" id="shortDescWrap">
+            <label for="edDesc">Qısa alt yazı (kartda görünür)</label>
+            <input type="text" class="inp" id="edDesc" placeholder="1 cümləlik qısa təsvir..." oninput="scheduleSave()">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="edDetail">Ətraflı mətn (iri pəncərədə açılır)</label>
+          <textarea class="txt" id="edDetail" placeholder="Ətraflı məlumat, tezislər və ya qeydlər..." oninput="scheduleSave()"></textarea>
+        </div>
+
+        <!-- FILES & LINKS -->
+        <div class="files-block">
+          <div class="files-head">
+            <span id="filesHeading">Materiallar (0)</span>
+            <button type="button" class="btn btn-ghost" style="font-size:12px;padding:4px 10px;" onclick="toggleLinkDrawer()">+ Link əlavə et</button>
+          </div>
+
+          <div class="upload-bar" id="dropzone" onclick="document.getElementById('fileIn').click()">
+            <div class="ub-left">
+              <span class="ub-ico">📎</span>
+              <div>
+                <div class="ub-title">Fayl yüklə və ya bura sürüklə</div>
+                <div class="ub-sub">Şəkil, PDF, PPTX, HTML, Word, Video və s.</div>
+              </div>
+            </div>
+            <span class="btn" style="pointer-events:none;">Seç</span>
+            <input type="file" id="fileIn" multiple
+                   accept="image/*,.pdf,.pptx,.ppt,.html,.htm,.docx,.doc,.xlsx,.xls,.csv,.txt,.mp4,.webm,.mp3,.wav"
+                   style="display:none;" onchange="uploadFiles(this.files); this.value='';">
+          </div>
+
+          <div class="link-drawer" id="linkDrawer">
+            <input type="text" class="inp" id="linkTitleIn" placeholder="Başlıq (məs: Hesabat)" style="padding:8px 11px;font-size:13px;">
+            <input type="url" class="inp" id="linkUrlIn" placeholder="https://..." style="padding:8px 11px;font-size:13px;" onkeydown="if(event.key==='Enter') addLink()">
+            <button type="button" class="btn btn-gold" onclick="addLink()">Əlavə et</button>
+          </div>
+
+          <div class="layout-bar" id="mediaLayoutBar" style="display:none;">
+            <div class="lb-left">
+              <span class="lb-title">Təqdimatda pəncərə rejimi</span>
+              <span class="lb-sub" id="mediaLayoutHint">Faylların eyni anda neçə pəncərədə açılacağını seçin</span>
+            </div>
+            <div class="lb-pills" id="mediaLayoutPills"></div>
+          </div>
+
+          <div class="media-list" id="mediaList"></div>
+        </div>
+
+        <label class="quiet-check">
+          <input type="checkbox" id="edHighlight" onchange="scheduleSave()">
+          <span>Bu kartı qızılı vurğu ilə fərqləndir</span>
+        </label>
+      </div>
+    </main>
+  </div>
+
+<script>
+  const BE_LOGO_LIGHT = "data:image/png;base64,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";
+  document.querySelectorAll('.be-logo-img').forEach(img => { img.src = BE_LOGO_LIGHT; });
+
+  const DEFAULT_CARDS = [
+  {
+    "id": "card_01",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Mağaza idarəetmə sistemi",
+    "desc": "Mağaza əməliyyatlarının vahid standartlar, hesabatlılıq və idarəetmə mexanizmi əsasında sistemləşdirilməsi.",
+    "detail": "Mağaza daxilində gündəlik əməliyyatların, satış nəzarətinin, kadr planlamasının və rəhbərlik hesabatlılığının vahid idarəetmə standartına gətirilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_02",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Yenilənmiş hədəf müəyyənləşdirmə sistemi",
+    "desc": "Mağaza potensialı, mövsümlük və real bazar dinamikasına əsaslanan daha dəqiq hədəf planlaması.",
+    "detail": "Satış hədəflərinin tarixi data, mövsümi dalğalar, kampaniya günləri və mağaza potensialı nəzərə alınaraq ədalətli və real şəkildə müəyyən edilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_03",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Mağaza kateqoriya strukturuna keçid",
+    "desc": "Mağazaların dövriyyə, sahə və trafik potensialına görə kateqoriyalara bölünməsi və resurs balansı.",
+    "detail": "Hər mağazanın ölçüsü, dövriyyə həcmi və müştəri axınına uyğun kateqoriyalaşdırılması nəticəsində hədəf, stok, kadr və bonus bölgüsünün optimallaşdırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_04",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Vəzifə əsaslı norma kadr",
+    "desc": "Hər mağaza kateqoriyası üzrə MM, MSM, BSM, SM və dəstək heyətinin optimal ştat normasının təyini.",
+    "detail": "Mağaza trafiki və dövriyyə həcminə uyğun olaraq bütün vəzifələr üzrə dəqiq norma kadr modelinin qurulması və iş yükünün balanslaşdırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_05",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Mağazadaxili struktur quruluşun dəyişdirilməsi (Əməliyyat və MXN bölmələrinin yaradılması)",
+    "desc": "Satış, əməliyyat və müştəri xidmətləri funksiyalarının ayrılması ilə daha çevik mağaza modeli.",
+    "detail": "Mağaza daxilində Əməliyyat və Müştəri Xidmətləri Nəzarəti (MXN) bölmələrinin yaradılması sayəsində satış məsləhətçilərinin əsas fokusunun birbaşa satışa yönəldilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_06",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Bakı 1, Bakı 2, Region bölgə strukturlaşması",
+    "desc": "Coğrafi və əməliyyat xüsusiyyətlərinə uyğun üç müstəqil bölgə idarəetmə modelinin qurulması.",
+    "detail": "Şəbəkənin Bakı 1, Bakı 2 və Region istiqamətlərinə bölünməsi ilə sahə nəzarətinin gücləndirilməsi, regional qərarların sürətləndirilməsi və koordinasiyanın artırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_07",
+    "cat": "Struktur və idarəetmə",
+    "catKey": "str",
+    "title": "Merçendayzinq şöbəsinin yaradılması və BE Merch Qaydalarının hazırlanması",
+    "desc": "Vitrin düzülüşü, brend zonaları və mağaza vizual standartlarının rəsmi qaydalara salınması.",
+    "detail": "Müstəqil Merçendayzinq şöbəsinin formalaşdırılması və bütün mağazalar üçün vahid BE Merch qaydalarının tətbiqi ilə müştəri təcrübəsinin və məhsul görünürlüğünün yüksəldilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_08",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "Xidmət şöbəsinin böyüməsinin təmin edilməsi",
+    "desc": "Satış sonrası dəstək və müştəri xidməti imkanlarının şəbəkə miqyasında genişləndirilməsi.",
+    "detail": "Artan satış həcminə uyğun olaraq Xidmət şöbəsinin komanda, infrastruktur və operativ cavablandırma gücünün sistemli şəkildə böyüdülməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_09",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "Retail Audit şöbəsinin yaradılması və təhvil verilməsi",
+    "desc": "Mağaza standartlarına, vitrin və xidmət keyfiyyətinə müstəqil nəzarət mexanizminin qurulması.",
+    "detail": "Retail Audit metodologiyasının yaradılması, yoxlama meyarlarının hazırlanması və tam işlək şöbə strukturunun formalaşdırılaraq təhvil verilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_10",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "BE Academy şöbəsinin yaradılması və təhvil verilməsi",
+    "desc": "Satış, məhsul biliyi və liderlik üzrə korporativ təlim akademiyasının formalaşdırılması.",
+    "detail": "Yeni və mövcud əməkdaşların davamlı inkişafı üçün təlim proqramlarının hazırlanması, BE Academy strukturunun qurulması və tam fəaliyyətə təhvil verilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_11",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "Video monitorinq şöbəsinin yaradılması və təhvil verilməsi",
+    "desc": "Mağaza təhlükəsizliyi, duruş və xidmət standartlarının mərkəzləşdirilmiş video nəzarəti.",
+    "detail": "Real-vaxt və planlı video monitorinq sisteminin qurulması, xidmət keyfiyyəti və əməliyyat intizamı üzrə nəzarət şöbəsinin yaradılıb təhvil verilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_12",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "Gizli müştəri proqramının həyata keçirilməsi",
+    "desc": "Müştəri gözü ilə xidmət keyfiyyətinin obyektiv ölçülməsi və inkişaf sahələrinin aşkarlanması.",
+    "detail": "Mağazalarda qarşılama, ehtiyac analizi, təqdimat və satışın bağlanması mərhələlərinin gizli müştəri qiymətləndirmələri ilə mütəmadi yoxlanılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_13",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "Master Red brendinin yaradılması",
+    "desc": "Şirkətin xüsusi brend identikliyini və xidmət üstünlüyünü əks etdirən Master Red konsepti.",
+    "detail": "Master Red brendinin yaradılması ilə müştəri loyallığının gücləndirilməsi, fərqləndirici xidmət və məhsul dəyər təklifinin bazara çıxarılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_14",
+    "cat": "Yaradılan bölmələr",
+    "catKey": "dept",
+    "title": "Azərbaycan elektronika pərakəndəsində ilk elektron etiketə başlanması",
+    "desc": "Qiymət dəyişikliklərində ani dəqiqlik və rəqəmsal mağaza təcrübəsinə keçid.",
+    "detail": "Ölkənin elektronika pərakəndə sektorunda ilk dəfə elektron qiymət etiketlərinin (ESL) tətbiqinə başlanması ilə kampaniya sürətinin və qiymət dəqiqliyinin maksimuma çatdırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_15",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "PDS – Personalın Qiymətləndirilməsi Sisteminin qurulması",
+    "desc": "Əməkdaşların fərdi performansının, səriştələrinin və inkişaf potensialının obyektiv ölçülməsi.",
+    "detail": "Personalın Dəyərləndirilməsi Sistemi (PDS) vasitəsilə şəffaf karyera yüksəlişi, kadr ehtiyatının formalaşdırılması və ədalətli qiymətləndirmə mədəniyyətinin qurulması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_16",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "KPI əsaslı bonus sisteminə keçid",
+    "desc": "Nəticəyönümlü, şəffaf və ölçülə bilən göstəricilərə bağlı yeni motivasiya modeli.",
+    "detail": "Bütün satış və mağaza idarəetmə heyətinin bonuslarının əsas KPI göstəricilərinə bağlanması, hədəf və əmsalların ayın əvvəlindən aydın paylaşılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_17",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Nizam-intizam qaydalarının hazırlanması",
+    "desc": "Bütün şəbəkə üzrə vahid korporativ davranış, məsuliyyət və əməliyyat intizamı çərçivəsi.",
+    "detail": "Mağaza və baş ofis proseslərində ədalətli, şəffaf və hər kəs üçün bərabər tətbiq olunan nizam-intizam standartlarının və sənədləşmə mexanizminin yaradılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_18",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "“Ayın işçisi” proqramının başladılması",
+    "desc": "Hər ay yüksək performans göstərən əməkdaşların rəsmi tanınması və mükafatlandırılması.",
+    "detail": "Obyektiv KPI meyarları əsasında hər ayın ən uğurlu əməkdaşlarının seçilməsi, rəqəmsal şərəf lövhəsində paylaşılması və komanda motivasiyasının gücləndirilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_19",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Anonim işçi xətti",
+    "desc": "Əməkdaşların rəy, təklif və müraciətlərini tam məxfi şəkildə çatdırması üçün etibarlı kanal.",
+    "detail": "Açıq korporativ mədəniyyəti dəstəkləmək məqsədilə anonim müraciətlərin qəbulu, aidiyyəti üzrə yönləndirilməsi və həllinin izlənməsi sistemi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_20",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Mağazaların iş qrupları daxilində iştirakının təmin edilməsi",
+    "desc": "Sahə təcrübəsinin birbaşa layihə və qərarvermə qruplarına inteqrasiyası.",
+    "detail": "Mağaza rəhbərlərinin və təcrübəli əməkdaşların daxili iş qruplarına cəlb olunması ilə qəbul edilən qərarların sahədə daha praktik və effektiv tətbiqi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_21",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Şəxsi inkişaf üçün daxili və xarici rəhbər təlimləri",
+    "desc": "Rəhbər heyətin idarəetmə, liderlik və analitik bacarıqlarının davamlı gücləndirilməsi.",
+    "detail": "Mağaza və bölgə rəhbərləri üçün müasir liderlik, komanda idarəetməsi və satış strategiyaları üzrə həm daxili, həm də peşəkar xarici təlim proqramlarının təşkili.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_22",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Metafor mentorluq proqramı",
+    "desc": "Təcrübəli rəhbərlərin bilik və idarəetmə mədəniyyətini yeni nəsil liderlərə ötürməsi.",
+    "detail": "Metafor mentorluq proqramı çərçivəsində perspektivli əməkdaşların sistemli şəkildə rəhbər vəzifələrə hazırlanması və fərdi inkişaf dəstəyi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_23",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Mağaza trafik təhlili",
+    "desc": "Müştəri axınının saatlıq, günlük və aylıq analitikası ilə resurs və növbə planlaması.",
+    "detail": "Mağaza giriş trafiki məlumatlarının çek sayı və konversiya ilə tutuşdurulması sayəsində pik saatlarda heyət planlamasının və satış fürsətlərinin maksimallaşdırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_24",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Store Manager tətbiqi",
+    "desc": "Mağaza müdirlərinin gündəlik nəticələri, hədəfləri və tapşırıqları çevik izləmə aləti.",
+    "detail": "Store Manager rəqəmsal tətbiqi vasitəsilə mağaza rəhbərlərinin real-vaxt performans göstəricilərinə, komanda hədəflərinə və operativ hesabatlara sürətli çıxışı.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_25",
+    "cat": "İnsan, performans, mədəniyyət",
+    "catKey": "people",
+    "title": "Süni intellekt dəstəkli məlumatlandırma (rəqib xəbərlərinin xülasəsi)",
+    "desc": "Bazar yenilikləri və rəqib kampaniyalarının süni intellektlə avtomatik xülasəsi.",
+    "detail": "Süni intellekt alətləri vasitəsilə rəqiblərin aksiya, qiymət və yeniliklərinin operativ toplanıb rəhbərlik və mağaza komandalarına qısa xülasə şəklində çatdırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_26",
+    "cat": "KPI, satış və motivasiya",
+    "catKey": "kpi",
+    "title": "Aylıq Top 5 mağaza iclasları",
+    "desc": "Ən yüksək nəticə göstərən lider mağazaların uğur təcrübələrinin paylaşılması və təltifi.",
+    "detail": "Aylıq Scoreboard əsasında seçilən Top 5 mağaza rəhbərləri ilə strateji iclasların keçirilməsi, uğurlu satış praktikalarının bütün şəbəkəyə yayılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_27",
+    "cat": "KPI, satış və motivasiya",
+    "catKey": "kpi",
+    "title": "Həftə sonu mağaza iclasları",
+    "desc": "Yüksək trafik günləri öncəsi hədəf fokuslanması, kampaniya hazırlığı və komanda enerjisi.",
+    "detail": "Həftə sonu pik satış günlərinə maksimum hazırlıq üçün mağaza komandaları ilə qısa, fokuslu hədəf və kampaniya koordinasiya görüşlərinin keçirilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_28",
+    "cat": "KPI, satış və motivasiya",
+    "catKey": "kpi",
+    "title": "PSD FSM-ləri",
+    "desc": "Departament miqyasında brend və kateqoriya əsaslı geniş satış yarışmaları.",
+    "detail": "Pərakəndə Satış Departamenti üzrə brend tərəfdaşlarla birgə keçirilən FSM yarışmaları və canlı interaktiv reytinq lövhələri ilə satış dinamikasının sürətləndirilməsi.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_29",
+    "cat": "KPI, satış və motivasiya",
+    "catKey": "kpi",
+    "title": "Mağazadaxili FSM-lər",
+    "desc": "Komanda daxilində sağlam rəqabəti və gündəlik satış aktivliyini artıran lokal yarışmalar.",
+    "detail": "Hər mağazanın öz hədəf və prioritet kateqoriyalarına uyğun təşkil etdiyi daxili FSM yarışmaları ilə satış məsləhətçilərinin çevik motivasiyası.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_30",
+    "cat": "KPI, satış və motivasiya",
+    "catKey": "kpi",
+    "title": "KPI-lar (ATV, CR, UPT, Return Rate və digərləri)",
+    "desc": "Satış keyfiyyətini dərin ölçən əsas göstəricilər üzrə sistemli izləmə və idarəetmə.",
+    "detail": "Orta çek (ATV), Konversiya (CR), Çekdəki məhsul sayı (UPT), Qaytarılma faizi (Return Rate) və digər əsas KPI göstəricilərinin gündəlik və aylıq optimallaşdırılması.",
+    "highlight": false,
+    "files": [],
+    "links": []
+  },
+  {
+    "id": "card_31",
+    "cat": "KPI, satış və motivasiya",
+    "catKey": "kpi",
+    "title": "İllik Kick-off-lar",
+    "desc": "Yeni ilin vizyonunu, rekord hədəflərini və Çempionlar Kuboku ruhunu birləşdirən böyük start.",
+    "detail": "Bütün pərakəndə satış komandasını vahid məqsəd ətrafında birləşdirən, ilin nailiyyətlərini qeyd edən və yeni ilin strateji hədəflərinə start verən ənənəvi İllik Kick-off tədbirləri.",
+    "highlight": true,
+    "files": [],
+    "links": []
+  }
+];
+  const DEFAULT_META = {
+  "kicker": "Pərakəndə Satış Departamenti · İllik Açılış Tədbiri",
+  "titleMain": "KICK-OFF",
+  "titleGold": "2027",
+  "titleSub": "Zirvəyə Birlikdə",
+  "lead": "31 Strateji Mövzu · Struktur · Bölmələr · İnsan · KPI",
+  "date": "Yanvar 2027 · Bakı",
+  "badge": "★ Qızıl Mövsüm"
+};
+
+  /* ================= SHARED INDEXEDDB + SYNC + FILE READER ================= */
+  const CMS_DB_NAME = 'Kickoff2027_PortalCMS_DB';
+  const CMS_DB_VER = 1;
+  const CMS_CHANNEL_NAME = 'kickoff2027_cms_live_sync';
+  const CMS_PING_KEY = 'kickoff2027_cms_sync_ping';
+
+  let cmsDbPromise = null;
+
+  function openCmsDb() {
+    if (cmsDbPromise) return cmsDbPromise;
+    cmsDbPromise = new Promise((resolve, reject) => {
+      if (!window.indexedDB) { reject(new Error('IndexedDB unsupported')); return; }
+      const req = indexedDB.open(CMS_DB_NAME, CMS_DB_VER);
+      req.onupgradeneeded = (ev) => {
+        const db = ev.target.result;
+        if (!db.objectStoreNames.contains('state')) db.createObjectStore('state', { keyPath: 'key' });
+        if (!db.objectStoreNames.contains('files')) db.createObjectStore('files', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return cmsDbPromise;
+  }
+
+  async function dbGetState() {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('state', 'readonly');
+        const req = tx.objectStore('state').get('portal');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function dbSaveState(cards, meta, updatedAt) {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('state', 'readwrite');
+        tx.objectStore('state').put({ key: 'portal', cards, meta, updatedAt: updatedAt || Date.now() });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) { return false; }
+  }
+
+  async function dbPutFile(fileObj) {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').put(fileObj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) { return false; }
+  }
+
+  async function dbGetFile(id) {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) { return null; }
+  }
+
+  async function dbDeleteFile(id) {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        tx.objectStore('files').delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) { return false; }
+  }
+
+  async function dbGetAllFilesMap() {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').getAll();
+        req.onsuccess = () => {
+          const map = {};
+          (req.result || []).forEach(f => { map[f.id] = f; });
+          resolve(map);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) { return {}; }
+  }
+
+  async function dbReplaceAllFiles(filesMap) {
+    try {
+      const db = await openCmsDb();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction('files', 'readwrite');
+        const store = tx.objectStore('files');
+        store.clear();
+        Object.values(filesMap || {}).forEach(f => { if (f && f.id) store.put(f); });
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) { return false; }
+  }
+
+  function formatBytes(bytes) {
+    const b = Number(bytes) || 0;
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(2) + ' MB';
+  }
+
+  function detectFileKind(name, mime) {
+    const ext = (String(name || '').split('.').pop() || '').toLowerCase();
+    const m = String(mime || '').toLowerCase();
+    if (m.startsWith('image/') || ['png','jpg','jpeg','gif','webp','svg','bmp'].includes(ext)) return 'image';
+    if (m === 'application/pdf' || ext === 'pdf') return 'pdf';
+    if (m === 'text/html' || ext === 'html' || ext === 'htm') return 'html';
+    if (ext === 'pptx' || m.includes('presentationml')) return 'pptx';
+    if (ext === 'ppt') return 'ppt';
+    if (ext === 'docx' || m.includes('wordprocessingml')) return 'docx';
+    if (m.startsWith('video/') || ['mp4','webm','ogg','mov'].includes(ext)) return 'video';
+    if (m.startsWith('audio/') || ['mp3','wav','m4a'].includes(ext)) return 'audio';
+    if (['xlsx','xls','csv'].includes(ext)) return 'sheet';
+    if (['txt','md','json','xml'].includes(ext) || m.startsWith('text/')) return 'text';
+    return 'other';
+  }
+
+  function getKindBadge(kind) {
+    const map = {
+      image: { icon: '🖼', label: 'Şəkil' },
+      pdf:   { icon: '📄', label: 'PDF' },
+      html:  { icon: '🌐', label: 'HTML' },
+      pptx:  { icon: '📊', label: 'PPTX' },
+      ppt:   { icon: '📊', label: 'PPT' },
+      docx:  { icon: '📝', label: 'DOCX' },
+      video: { icon: '🎬', label: 'Video' },
+      audio: { icon: '🎵', label: 'Audio' },
+      sheet: { icon: '📈', label: 'Cədvəl' },
+      text:  { icon: '📃', label: 'Mətn' },
+      link:  { icon: '🔗', label: 'Link' },
+      other: { icon: '📎', label: 'Fayl' }
+    };
+    return map[kind] || map.other;
+  }
+
+  function dataUrlToUint8Array(dataUrl) {
+    const parts = String(dataUrl).split(',');
+    const b64 = parts.length > 1 ? parts[1] : parts[0];
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr;
+  }
+
+  function dataUrlToBlob(dataUrl, fallbackMime) {
+    const match = String(dataUrl).match(/^data:([^;]+);base64,/);
+    const mime = match ? match[1] : (fallbackMime || 'application/octet-stream');
+    const bytes = dataUrlToUint8Array(dataUrl);
+    return new Blob([bytes], { type: mime });
+  }
+
+  async function readZipEntries(uint8) {
+    const view = new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);
+    let eocdPos = -1;
+    for (let i = uint8.length - 22; i >= Math.max(0, uint8.length - 65558); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos === -1) throw new Error('ZIP EOCD not found');
+
+    const totalEntries = view.getUint16(eocdPos + 10, true);
+    const cdOffset = view.getUint32(eocdPos + 16, true);
+    const entries = {};
+    const dec = new TextDecoder('utf-8');
+    let ptr = cdOffset;
+
+    for (let i = 0; i < totalEntries; i++) {
+      if (ptr + 46 > uint8.length || view.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = view.getUint16(ptr + 10, true);
+      const compSize = view.getUint32(ptr + 20, true);
+      const nameLen = view.getUint16(ptr + 28, true);
+      const extraLen = view.getUint16(ptr + 30, true);
+      const commentLen = view.getUint16(ptr + 32, true);
+      const localOffset = view.getUint32(ptr + 42, true);
+      const name = dec.decode(uint8.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+      entries[name] = { name, method, compSize, localOffset };
+    }
+
+    async function getBytes(name) {
+      const e = entries[name];
+      if (!e) return null;
+      const lOff = e.localOffset;
+      if (view.getUint32(lOff, true) !== 0x04034b50) return null;
+      const lNameLen = view.getUint16(lOff + 26, true);
+      const lExtraLen = view.getUint16(lOff + 28, true);
+      const dataStart = lOff + 30 + lNameLen + lExtraLen;
+      const compData = uint8.subarray(dataStart, dataStart + e.compSize);
+      if (e.method === 0) return compData;
+      if (e.method === 8 && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const stream = new Blob([compData]).stream().pipeThrough(ds);
+        const ab = await new Response(stream).arrayBuffer();
+        return new Uint8Array(ab);
+      }
+      return null;
+    }
+
+    return { entries, getBytes };
+  }
+
+  async function extractPptxSlides(dataUrl) {
+    const bytes = dataUrlToUint8Array(dataUrl);
+    const zip = await readZipEntries(bytes);
+    const dec = new TextDecoder('utf-8');
+    const parser = new DOMParser();
+
+    const slidePaths = Object.keys(zip.entries)
+      .filter(p => /^ppt\/slides\/slide\d+\.xml$/i.test(p))
+      .sort((a, b) => {
+        const na = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+        const nb = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+        return na - nb;
+      });
+
+    const resultSlides = [];
+    for (let idx = 0; idx < slidePaths.length; idx++) {
+      const sp = slidePaths[idx];
+      const rawXml = await zip.getBytes(sp);
+      if (!rawXml) continue;
+      const xmlStr = dec.decode(rawXml);
+      const doc = parser.parseFromString(xmlStr, 'application/xml');
+
+      const paragraphs = [];
+      const pNodes = doc.getElementsByTagNameNS('*', 'p');
+      for (let i = 0; i < pNodes.length; i++) {
+        const tNodes = pNodes[i].getElementsByTagNameNS('*', 't');
+        let line = '';
+        for (let j = 0; j < tNodes.length; j++) line += tNodes[j].textContent || '';
+        line = line.trim();
+        if (line) paragraphs.push(line);
+      }
+
+      const images = [];
+      const slideFile = sp.split('/').pop();
+      const relPath = `ppt/slides/_rels/${slideFile}.rels`;
+      const relBytes = await zip.getBytes(relPath);
+      if (relBytes) {
+        const relDoc = parser.parseFromString(dec.decode(relBytes), 'application/xml');
+        const rels = relDoc.getElementsByTagName('Relationship');
+        for (let r = 0; r < rels.length; r++) {
+          const target = rels[r].getAttribute('Target') || '';
+          if (/\.(png|jpe?g|gif|webp|svg)$/i.test(target)) {
+            const norm = 'ppt/' + target.replace(/^\.\.\//, '').replace(/^\/+/, '');
+            const imgBytes = await zip.getBytes(norm);
+            if (imgBytes) {
+              const ext = norm.split('.').pop().toLowerCase();
+              const mime = ext === 'png' ? 'image/png' : (ext === 'svg' ? 'image/svg+xml' : (ext === 'gif' ? 'image/gif' : 'image/jpeg'));
+              images.push(URL.createObjectURL(new Blob([imgBytes], { type: mime })));
+            }
+          }
+        }
+      }
+
+      resultSlides.push({
+        num: idx + 1,
+        title: paragraphs[0] || `Slayd ${idx + 1}`,
+        lines: paragraphs.slice(1),
+        images
+      });
+    }
+    return resultSlides;
+  }
+
+  async function extractDocxParagraphs(dataUrl) {
+    const bytes = dataUrlToUint8Array(dataUrl);
+    const zip = await readZipEntries(bytes);
+    const rawXml = await zip.getBytes('word/document.xml');
+    if (!rawXml) return [];
+    const xmlStr = new TextDecoder('utf-8').decode(rawXml);
+    const doc = new DOMParser().parseFromString(xmlStr, 'application/xml');
+    const paras = [];
+    const pNodes = doc.getElementsByTagNameNS('*', 'p');
+    for (let i = 0; i < pNodes.length; i++) {
+      const tNodes = pNodes[i].getElementsByTagNameNS('*', 't');
+      let line = '';
+      for (let j = 0; j < tNodes.length; j++) line += tNodes[j].textContent || '';
+      line = line.trim();
+      if (line) paras.push(line);
+    }
+    return paras;
+  }
+
+  function decodeHtmlDataUrl(dataUrl) {
+    const bytes = dataUrlToUint8Array(dataUrl);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+
+
+
+
+  /* ================= FIREBASE CLOUD ENGINE (psd-tenbehler -> kickoff2027/) ================= */
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAspfXfZMCLior4op3066S5USCEL5H4SE",
+    authDomain: "psd-tenbehler.firebaseapp.com",
+    databaseURL: "https://psd-tenbehler-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "psd-tenbehler",
+    storageBucket: "psd-tenbehler.firebasestorage.app"
+  };
+  const FB_ROOT = 'kickoff2027';
+  const FB_CHUNK_SIZE = 512 * 1024;
+  const FB_MAX_RTDB_BYTES = 25 * 1024 * 1024;
+  const CLIENT_ID = 'adm_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+
+  let fbDb = null;
+  let fbConnected = false;
+  let lastCloudTs = 0;
+  let cloudConfig = { cloudinaryCloudName: '', cloudinaryPreset: '' };
+  const inflightDownloads = {};
+
+  function fbClean(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function normalizeCards(raw) {
+    const arr = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.values(raw) : []);
+    return arr.filter(Boolean).map(c => ({
+      ...c,
+      files: Array.isArray(c.files) ? c.files.filter(Boolean) : (c.files && typeof c.files === 'object' ? Object.values(c.files).filter(Boolean) : []),
+      links: Array.isArray(c.links) ? c.links.filter(Boolean) : (c.links && typeof c.links === 'object' ? Object.values(c.links).filter(Boolean) : [])
+    }));
+  }
+
+  function initFirebaseApp() {
+    if (fbDb) return fbDb;
+    if (typeof firebase === 'undefined' || !firebase.initializeApp) return null;
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      fbDb = firebase.database();
+      fbDb.ref('.info/connected').on('value', (snap) => {
+        fbConnected = Boolean(snap && snap.val());
+        updateCloudStatusIndicator();
+      });
+      return fbDb;
+    } catch (e) {
+      console.warn('Firebase init error:', e);
+      return null;
+    }
+  }
+
+  function updateCloudStatusIndicator() {
+    const box = document.getElementById('syncStatus');
+    const txt = document.getElementById('syncLabel');
+    if (box && !box.classList.contains('saving')) {
+      box.classList.toggle('offline', !fbConnected);
+      if (txt) txt.textContent = fbConnected ? '☁ Bulud sinxron' : 'Yerli rejim (oflayn)';
+    }
+    const badge = document.getElementById('cloudConnBadge');
+    if (badge) {
+      badge.textContent = fbConnected ? '● Canlı bağlıdır' : '○ Oflayn (yalnız yerli)';
+      badge.style.color = fbConnected ? '#6EE7B7' : '#FCD34D';
+    }
+  }
+
+  function uploadToCloudinary(file, cloudName, preset, onProgress) {
+    return new Promise((resolve, reject) => {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('upload_preset', preset);
+      fd.append('folder', 'kickoff2027');
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/auto/upload`, true);
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && onProgress) onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+      };
+      xhr.onload = () => {
+        try {
+          const res = JSON.parse(xhr.responseText);
+          if (xhr.status >= 200 && xhr.status < 300 && res.secure_url) resolve(res.secure_url);
+          else reject(new Error(res?.error?.message || 'Cloudinary error'));
+        } catch (err) { reject(err); }
+      };
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.send(fd);
+    });
+  }
+
+  async function fbUploadFileRecord(rec, rawFile, onProgress) {
+    if (!fbDb) return { ok: false, reason: 'offline' };
+
+    // Optional Cloudinary route when configured
+    const cn = (cloudConfig.cloudinaryCloudName || '').trim();
+    const pr = (cloudConfig.cloudinaryPreset || '').trim();
+    if (cn && pr) {
+      try {
+        const blobToSend = rawFile || dataUrlToBlob(rec.dataUrl, rec.type);
+        const secureUrl = await uploadToCloudinary(blobToSend, cn, pr, onProgress);
+        const metaPayload = fbClean({
+          id: rec.id, name: rec.name, type: rec.type, size: rec.size, kind: rec.kind,
+          cloudUrl: secureUrl, storageMode: 'cloudinary', addedAt: rec.addedAt || Date.now()
+        });
+        await fbDb.ref(`${FB_ROOT}/files/${rec.id}`).set({ meta: metaPayload });
+        if (onProgress) onProgress(100);
+        return { ok: true, storageMode: 'cloudinary', cloudUrl: secureUrl };
+      } catch (err) {
+        console.warn('Cloudinary fallback to Firebase RTDB:', err);
+      }
+    }
+
+    // Default 100% Free Firebase RTDB Chunked Upload
+    if ((rec.size || 0) > FB_MAX_RTDB_BYTES) {
+      return { ok: false, reason: 'too_large' };
+    }
+    const dataUrl = String(rec.dataUrl || '');
+    if (!dataUrl) return { ok: false, reason: 'empty' };
+
+    const totalChunks = Math.max(1, Math.ceil(dataUrl.length / FB_CHUNK_SIZE));
+    const fileRef = fbDb.ref(`${FB_ROOT}/files/${rec.id}`);
+    try {
+      await fileRef.remove();
+      for (let i = 0; i < totalChunks; i++) {
+        const slice = dataUrl.slice(i * FB_CHUNK_SIZE, (i + 1) * FB_CHUNK_SIZE);
+        await fileRef.child(`chunks/${i}`).set(slice);
+        if (onProgress) onProgress(Math.round(((i + 1) / totalChunks) * 100));
+      }
+      await fileRef.child('meta').set(fbClean({
+        id: rec.id, name: rec.name, type: rec.type, size: rec.size, kind: rec.kind,
+        chunkCount: totalChunks, storageMode: 'firebase', addedAt: rec.addedAt || Date.now()
+      }));
+      return { ok: true, storageMode: 'firebase', chunkCount: totalChunks };
+    } catch (err) {
+      console.warn('Firebase file upload error:', err);
+      return { ok: false, reason: 'error', error: err };
+    }
+  }
+
+  async function fbFetchFileRecord(fileMeta) {
+    if (!fileMeta || !fileMeta.id) return null;
+    if (filesMap[fileMeta.id] && (filesMap[fileMeta.id].dataUrl || filesMap[fileMeta.id].cloudUrl)) {
+      return filesMap[fileMeta.id];
+    }
+    const localRec = await dbGetFile(fileMeta.id);
+    if (localRec && (localRec.dataUrl || localRec.cloudUrl)) {
+      filesMap[fileMeta.id] = localRec;
+      return localRec;
+    }
+    if (fileMeta.cloudUrl) {
+      const rec = { ...fileMeta, cloudUrl: fileMeta.cloudUrl };
+      filesMap[fileMeta.id] = rec;
+      return rec;
+    }
+    if (!fbDb) return null;
+    if (inflightDownloads[fileMeta.id]) return inflightDownloads[fileMeta.id];
+
+    inflightDownloads[fileMeta.id] = (async () => {
+      try {
+        const metaSnap = await fbDb.ref(`${FB_ROOT}/files/${fileMeta.id}/meta`).once('value');
+        const m = metaSnap.val();
+        if (!m) return null;
+        if (m.cloudUrl) {
+          const rec = { ...m };
+          filesMap[fileMeta.id] = rec;
+          await dbPutFile(rec);
+          return rec;
+        }
+        const cnt = Number(m.chunkCount) || 0;
+        if (cnt <= 0) return null;
+        const parts = new Array(cnt);
+        const batchSize = 4;
+        for (let start = 0; start < cnt; start += batchSize) {
+          const batch = [];
+          for (let j = start; j < Math.min(cnt, start + batchSize); j++) {
+            batch.push(fbDb.ref(`${FB_ROOT}/files/${fileMeta.id}/chunks/${j}`).once('value').then(s => { parts[j] = s.val() || ''; }));
+          }
+          await Promise.all(batch);
+        }
+        const dataUrl = parts.join('');
+        if (!dataUrl) return null;
+        const rec = { ...m, dataUrl };
+        filesMap[fileMeta.id] = rec;
+        await dbPutFile(rec);
+        return rec;
+      } catch (err) {
+        console.warn('Cloud file fetch failed:', err);
+        return null;
+      } finally {
+        delete inflightDownloads[fileMeta.id];
+      }
+    })();
+
+    return inflightDownloads[fileMeta.id];
+  }
+
+  async function fbDeleteCloudFile(fid) {
+    if (!fbDb || !fid) return;
+    try { await fbDb.ref(`${FB_ROOT}/files/${fid}`).remove(); } catch (e) {}
+  }
+
+  async function fbSaveState(ts) {
+    if (!fbDb) return false;
+    try {
+      const payload = fbClean({
+        cards,
+        meta,
+        updatedAt: ts,
+        updatedBy: CLIENT_ID
+      });
+      await fbDb.ref(`${FB_ROOT}/state`).set(payload);
+      lastCloudTs = ts;
+      return true;
+    } catch (err) {
+      console.warn('Firebase state save failed:', err);
+      return false;
+    }
+  }
+
+  /* ================= SIMPLE ADMIN ENGINE ================= */
+  let cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+  let meta = JSON.parse(JSON.stringify(DEFAULT_META));
+  let filesMap = {};
+  let selectedId = null;
+  let saveTimer = null;
+  let delConfirmId = null;
+  let presWin = null;
+  let pvBlobs = [];
+  let pvPptx = [], pvPptxIdx = 0;
+
+  let liveChannel = null;
+  try { liveChannel = new BroadcastChannel(CMS_CHANNEL_NAME); } catch (e) {}
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function setSyncUI(saving, label) {
+    const box = document.getElementById('syncStatus');
+    const txt = document.getElementById('syncLabel');
+    box.classList.toggle('saving', Boolean(saving));
+    txt.textContent = label || (saving ? 'Yenilənir...' : 'Canlı sinxron');
+  }
+
+  function pushLive(notify) {
+    const payload = { cards, meta, filesMap, updatedAt: Date.now() };
+    if (liveChannel) {
+      try { liveChannel.postMessage({ type: 'DB_UPDATED', updatedAt: payload.updatedAt }); } catch (e) {}
+    }
+    try { localStorage.setItem(CMS_PING_KEY, String(payload.updatedAt)); } catch (e) {}
+    if (presWin && !presWin.closed) {
+      try { presWin.postMessage({ type: 'FULL_STATE_PUSH', payload, notify: Boolean(notify) }, '*'); } catch (e) {}
+    }
+    if (window.opener && window.opener !== window && !window.opener.closed) {
+      try { window.opener.postMessage({ type: 'FULL_STATE_PUSH', payload, notify: Boolean(notify) }, '*'); } catch (e) {}
+    }
+  }
+
+  async function saveAndPush(msg) {
+    const ts = Date.now();
+    setSyncUI(true, fbConnected ? '☁ Buluda yazılır...' : 'Yenilənir...');
+    await dbSaveState(cards, meta, ts);
+    pushLive(true);
+    const cloudOk = await fbSaveState(ts);
+    setTimeout(() => {
+      setSyncUI(false, cloudOk ? '☁ Buludda yeniləndi' : (fbConnected ? '☁ Bulud sinxron' : 'Yerli saxlanıldı'));
+      updateCloudStatusIndicator();
+    }, 320);
+    if (msg) toast(msg);
+  }
+
+  function openPresentation() {
+    presWin = window.open('Kick_off_2027_Teqdimat.html', 'kickoff_2027_stage_win');
+    if (presWin) {
+      presWin.focus();
+      setTimeout(() => pushLive(false), 650);
+      setTimeout(() => pushLive(false), 1600);
+      toast('▶ Təqdimat canlı açıldı');
+    }
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (ev && ev.data && ev.data.type === 'PRES_READY') {
+      if (ev.source && ev.source !== window) presWin = ev.source;
+      pushLive(false);
+      setSyncUI(false, 'Təqdimat bağlıdır');
+    }
+  });
+
+  /* ================= DROPDOWN MENU ================= */
+  function toggleMoreMenu(e) {
+    e.stopPropagation();
+    document.getElementById('moreMenu').classList.toggle('open');
+  }
+  function closeMoreMenu() { document.getElementById('moreMenu').classList.remove('open'); }
+  document.addEventListener('click', closeMoreMenu);
+
+  /* ================= SIDEBAR LIST ================= */
+  function renderList() {
+    const list = document.getElementById('cardList');
+    const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+    const totalPages = Math.max(1, Math.ceil(cards.length / 3));
+    document.getElementById('footCards').textContent = `${cards.length} kart`;
+    document.getElementById('footPages').textContent = `${totalPages} səhifə`;
+
+    let html = '';
+    let lastPg = -1;
+    let shown = 0;
+
+    cards.forEach((c, idx) => {
+      const num = String(idx + 1).padStart(2, '0');
+      const pg = Math.floor(idx / 3) + 1;
+      if (q && !(c.title.toLowerCase().includes(q) || num.includes(q) || (c.cat || '').toLowerCase().includes(q))) return;
+      shown++;
+      if (!q && pg !== lastPg) {
+        lastPg = pg;
+        html += `<div class="pg-label">Səhifə ${pg}</div>`;
+      }
+      const cnt = (c.files ? c.files.length : 0) + (c.links ? c.links.length : 0);
+      const act = c.id === selectedId ? 'active' : '';
+      html += `
+        <div class="card-row ${act}" onclick="selectCard('${esc(c.id)}')">
+          <span class="cr-num">${num}</span>
+          <span class="cr-title">${esc(c.title || 'Adsız kart')}</span>
+          ${cnt ? `<span class="cr-badge">📎${cnt}</span>` : ''}
+          <span class="cr-move" onclick="event.stopPropagation()">
+            <button type="button" class="mv-btn" onclick="moveCard(${idx}, -1)" ${idx===0?'disabled':''} title="Yuxarı">▲</button>
+            <button type="button" class="mv-btn" onclick="moveCard(${idx}, 1)" ${idx===cards.length-1?'disabled':''} title="Aşağı">▼</button>
+          </span>
+        </div>
+      `;
+    });
+
+    if (!shown) html = `<div style="padding:28px 12px;text-align:center;color:var(--text-muted);font-size:13px;">Tapılmadı</div>`;
+    list.innerHTML = html;
+  }
+
+  /* ================= EDITOR ================= */
+  function selectCard(id) {
+    selectedId = id;
+    delConfirmId = null;
+    const db = document.getElementById('delCardBtn');
+    db.textContent = '🗑 Sil';
+    db.classList.remove('confirming');
+    document.getElementById('linkDrawer').classList.remove('open');
+    renderList();
+    renderEditor();
+  }
+
+  const PRESET_CATEGORIES = [
+    { key: 'str', label: 'Struktur və idarəetmə' },
+    { key: 'dept', label: 'Yaradılan bölmələr' },
+    { key: 'people', label: 'İnsan, performans, mədəniyyət' },
+    { key: 'kpi', label: 'KPI, satış və motivasiya' }
+  ];
+
+  function resolveCatKey(catLabel) {
+    const norm = String(catLabel || '').trim().toLowerCase();
+    const hit = PRESET_CATEGORIES.find(p => p.label.toLowerCase() === norm);
+    return hit ? hit.key : 'custom';
+  }
+
+  function getAllCategoryOptions() {
+    const list = PRESET_CATEGORIES.map(p => ({ key: p.key, label: p.label, isCustom: false }));
+    const seen = new Set(list.map(x => x.label.toLowerCase()));
+    cards.forEach(c => {
+      const lbl = String(c.cat || '').trim();
+      if (lbl && !seen.has(lbl.toLowerCase())) {
+        seen.add(lbl.toLowerCase());
+        list.push({ key: 'custom', label: lbl, isCustom: true });
+      }
+    });
+    return list;
+  }
+
+  function renderCatComboOptions(showAll) {
+    const menu = document.getElementById('catComboMenu');
+    const inp = document.getElementById('edCat');
+    if (!menu || !inp) return;
+
+    const currentVal = inp.value.trim();
+    const q = showAll ? '' : currentVal.toLowerCase();
+    const allOpts = getAllCategoryOptions();
+    const filtered = q ? allOpts.filter(o => o.label.toLowerCase().includes(q)) : allOpts;
+
+    let html = filtered.map(o => {
+      const sel = o.label.toLowerCase() === currentVal.toLowerCase();
+      const tag = o.isCustom ? '<span class="combo-tag">Özəl</span>' : '';
+      return `<button type="button" class="combo-opt ${sel ? 'selected' : ''}" onmousedown="event.preventDefault(); pickCatOption('${esc(o.label)}')"><span>${esc(o.label)}</span>${tag}</button>`;
+    }).join('');
+
+    if (currentVal && !allOpts.some(o => o.label.toLowerCase() === currentVal.toLowerCase())) {
+      html += `<button type="button" class="combo-opt selected" onmousedown="event.preventDefault(); pickCatOption('${esc(currentVal)}')"><span>+ “${esc(currentVal)}”</span><span class="combo-tag">Yeni bölmə</span></button>`;
+    }
+
+    menu.innerHTML = html;
+  }
+
+  function openCatCombo(showAll) {
+    const wrap = document.getElementById('catCombo');
+    if (!wrap) return;
+    renderCatComboOptions(Boolean(showAll));
+    wrap.classList.add('open');
+  }
+
+  function closeCatCombo() {
+    const wrap = document.getElementById('catCombo');
+    if (wrap) wrap.classList.remove('open');
+  }
+
+  function toggleCatCombo(e) {
+    if (e) e.stopPropagation();
+    const wrap = document.getElementById('catCombo');
+    if (!wrap) return;
+    if (wrap.classList.contains('open')) {
+      closeCatCombo();
+    } else {
+      openCatCombo(true);
+      document.getElementById('edCat')?.focus();
+    }
+  }
+
+  function pickCatOption(label) {
+    const inp = document.getElementById('edCat');
+    if (inp) inp.value = label;
+    closeCatCombo();
+    scheduleSave();
+  }
+
+  function onCatInput() {
+    openCatCombo(false);
+    scheduleSave();
+  }
+
+  function onCatKeydown(e) {
+    if (e.key === 'Escape' || e.key === 'Enter') {
+      closeCatCombo();
+      if (e.key === 'Enter') { e.preventDefault(); commitCardFields(); }
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('catCombo');
+    if (wrap && !wrap.contains(e.target)) closeCatCombo();
+  });
+
+  function renderEditor() {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    const wrap = document.getElementById('editorInner');
+    if (idx === -1) {
+      wrap.style.opacity = '0.35';
+      wrap.style.pointerEvents = 'none';
+      document.getElementById('edMeta').textContent = 'Kart seçin';
+      return;
+    }
+    wrap.style.opacity = '1';
+    wrap.style.pointerEvents = 'auto';
+
+    const c = cards[idx];
+    const num = String(idx + 1).padStart(2, '0');
+    const pg = Math.floor(idx / 3) + 1;
+    document.getElementById('edMeta').textContent = `Kart ${num} · Səhifə ${pg}`;
+
+    document.getElementById('edTitle').value = c.title || '';
+    document.getElementById('edCat').value = c.cat || '';
+    closeCatCombo();
+    document.getElementById('edDesc').value = c.desc || '';
+    document.getElementById('edDetail').value = c.detail || '';
+    document.getElementById('edHighlight').checked = Boolean(c.highlight);
+
+    renderMediaList();
+  }
+
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    setSyncUI(true);
+    saveTimer = setTimeout(commitCardFields, 280);
+  }
+
+  async function commitCardFields() {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const c = cards[idx];
+    const rawCat = document.getElementById('edCat').value.trim();
+    c.title = document.getElementById('edTitle').value.trim() || 'Adsız mövzu';
+    c.cat = rawCat || 'Mövzu';
+    c.catKey = resolveCatKey(c.cat);
+    c.desc = document.getElementById('edDesc').value.trim();
+    c.detail = document.getElementById('edDetail').value;
+    c.highlight = document.getElementById('edHighlight').checked;
+
+    renderList();
+    await saveAndPush();
+  }
+
+  async function addNewCard() {
+    const id = 'card_' + Date.now();
+    const num = String(cards.length + 1).padStart(2, '0');
+    cards.push({
+      id, cat: 'KPI, satış və motivasiya', catKey: 'kpi',
+      title: `Yeni Mövzu ${num}`,
+      desc: '',
+      detail: '',
+      highlight: false,
+      files: [],
+      links: []
+    });
+    document.getElementById('searchInput').value = '';
+    selectCard(id);
+    const list = document.getElementById('cardList');
+    list.scrollTop = list.scrollHeight;
+    const ti = document.getElementById('edTitle');
+    ti.focus(); ti.select();
+    await saveAndPush(`+ Kart ${num} əlavə edildi`);
+  }
+
+  async function moveCard(idx, delta) {
+    const t = idx + delta;
+    if (t < 0 || t >= cards.length) return;
+    [cards[idx], cards[t]] = [cards[t], cards[idx]];
+    renderList();
+    renderEditor();
+    await saveAndPush();
+  }
+
+  async function deleteSelectedCard() {
+    if (!selectedId) return;
+    const btn = document.getElementById('delCardBtn');
+    if (delConfirmId !== selectedId) {
+      delConfirmId = selectedId;
+      btn.textContent = 'Təsdiqlə (Sil)';
+      btn.classList.add('confirming');
+      return;
+    }
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    for (const f of (cards[idx].files || [])) {
+      delete filesMap[f.id];
+      await dbDeleteFile(f.id);
+      await fbDeleteCloudFile(f.id);
+    }
+    cards.splice(idx, 1);
+    selectedId = cards.length ? cards[Math.min(idx, cards.length - 1)].id : null;
+    delConfirmId = null;
+    btn.textContent = '🗑 Sil';
+    btn.classList.remove('confirming');
+    renderList();
+    renderEditor();
+    await saveAndPush('Kart silindi');
+  }
+
+  /* ================= FILES & LINKS ================= */
+  const dz = document.getElementById('dropzone');
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => { if (e.dataTransfer?.files?.length) uploadFiles(e.dataTransfer.files); });
+
+  function readDataUrl(file) {
+    return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(file); });
+  }
+
+  function getCardAllMedia(card) {
+    const out = [];
+    (card.files || []).forEach((f, i) => out.push({ type: 'file', idx: i, item: f, key: 'file:' + f.id }));
+    (card.links || []).forEach((l, i) => out.push({ type: 'link', idx: i, item: l, key: 'link:' + i }));
+    return out;
+  }
+
+  function getActiveMedia(card) {
+    return getCardAllMedia(card).filter(m => !m.item.hiddenInPres);
+  }
+
+  function resolveCardLayout(card) {
+    const activeCnt = getActiveMedia(card).length;
+    if (activeCnt <= 1) return '1';
+    const raw = String(card.mediaLayout || '');
+    if (raw === '1') return '1';
+    if (raw === '2') return '2';
+    if (raw === '3') return activeCnt >= 3 ? '3' : '2';
+    if (raw === 'auto') return activeCnt >= 4 ? 'auto' : String(activeCnt);
+    return activeCnt === 2 ? '2' : (activeCnt === 3 ? '3' : 'auto');
+  }
+
+  function ensureSmartLayout(card, prevTotal) {
+    const activeCnt = getActiveMedia(card).length;
+    if (activeCnt <= 1) {
+      delete card.mediaLayout;
+      return;
+    }
+    if (!card.mediaLayout || prevTotal <= 1) {
+      card.mediaLayout = activeCnt === 2 ? '2' : (activeCnt === 3 ? '3' : 'auto');
+    } else if (card.mediaLayout === '3' && activeCnt < 3) {
+      card.mediaLayout = '2';
+    } else if (card.mediaLayout === 'auto' && activeCnt < 4) {
+      card.mediaLayout = String(activeCnt);
+    }
+  }
+
+  async function setCardMediaLayout(mode) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    cards[idx].mediaLayout = mode;
+    renderMediaList();
+    const labelMap = { '1': '1 pəncərə (Ayrı tablar)', '2': '2 pəncərə (Eyni anda)', '3': '3 pəncərə (Eyni anda)', 'auto': 'Hamısı eyni anda' };
+    await saveAndPush(`Rejim: ${labelMap[mode] || mode}`);
+  }
+
+  async function toggleMediaIncluded(type, itemIdx, checked) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const card = cards[idx];
+    const arr = type === 'file' ? (card.files || []) : (card.links || []);
+    if (!arr[itemIdx]) return;
+    if (!checked && getActiveMedia(card).length <= 1) {
+      toast('Ən azı 1 material seçili qalmalıdır');
+      renderMediaList();
+      return;
+    }
+    arr[itemIdx].hiddenInPres = !checked;
+    ensureSmartLayout(card, getActiveMedia(card).length);
+    renderMediaList();
+    await saveAndPush(checked ? 'Material təqdimata daxil edildi' : 'Material təqdimatda gizlədildi');
+  }
+
+  async function moveMediaItem(type, itemIdx, delta) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const arr = type === 'file' ? (cards[idx].files || []) : (cards[idx].links || []);
+    const target = itemIdx + delta;
+    if (target < 0 || target >= arr.length) return;
+    [arr[itemIdx], arr[target]] = [arr[target], arr[itemIdx]];
+    renderMediaList();
+    await saveAndPush('Sıralama yeniləndi');
+  }
+
+  async function uploadFiles(fileList) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1 || !fileList?.length) return;
+    const card = cards[idx];
+    if (!Array.isArray(card.files)) card.files = [];
+    const prevTotal = getActiveMedia(card).length;
+    setSyncUI(true, 'Fayl yüklənir...');
+    let count = 0, cloudCount = 0, tooLargeCount = 0;
+    for (const file of Array.from(fileList)) {
+      try {
+        const dataUrl = await readDataUrl(file);
+        const fid = 'f_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const kind = detectFileKind(file.name, file.type);
+        const rec = { id: fid, name: file.name, type: file.type || 'application/octet-stream', size: file.size, kind, dataUrl, addedAt: Date.now() };
+        filesMap[fid] = rec;
+        await dbPutFile(rec);
+
+        const fMeta = { id: fid, name: file.name, type: rec.type, size: file.size, kind, cloudSynced: false };
+        if (fbDb) {
+          setSyncUI(true, `☁ Buluda yüklənir (0%)...`);
+          const up = await fbUploadFileRecord(rec, file, (pct) => {
+            setSyncUI(true, `☁ Buluda yüklənir (${pct}%)...`);
+          });
+          if (up.ok) {
+            fMeta.cloudSynced = true;
+            fMeta.storageMode = up.storageMode;
+            if (up.cloudUrl) {
+              fMeta.cloudUrl = up.cloudUrl;
+              rec.cloudUrl = up.cloudUrl;
+              await dbPutFile(rec);
+            }
+            cloudCount++;
+          } else if (up.reason === 'too_large') {
+            tooLargeCount++;
+          }
+        }
+        card.files.push(fMeta);
+        count++;
+      } catch (e) {}
+    }
+    if (count) ensureSmartLayout(card, prevTotal);
+    renderMediaList();
+    renderList();
+    if (count) {
+      let msg = `☁ ${count} fayl buluda əlavə edildi`;
+      if (tooLargeCount > 0) msg = `⚠️ 25 MB+ fayl yerli saxlandı (bulud üçün YouTube linki və ya Cloudinary istifadə edin)`;
+      else if (cloudCount < count) msg = `📎 ${count} fayl yerli əlavə edildi (bulud oflayn)`;
+      await saveAndPush(msg);
+    } else {
+      setSyncUI(false);
+      updateCloudStatusIndicator();
+    }
+  }
+
+  function toggleLinkDrawer() {
+    const d = document.getElementById('linkDrawer');
+    const open = d.classList.toggle('open');
+    if (open) document.getElementById('linkTitleIn').focus();
+  }
+
+  async function addLink() {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const tIn = document.getElementById('linkTitleIn'), uIn = document.getElementById('linkUrlIn');
+    const raw = uIn.value.trim();
+    if (!raw) { uIn.focus(); return; }
+    const url = /^https?:\/\//i.test(raw) ? raw : 'https://' + raw;
+    const title = tIn.value.trim() || url;
+    if (!Array.isArray(cards[idx].links)) cards[idx].links = [];
+    const prevTotal = getActiveMedia(cards[idx]).length;
+    cards[idx].links.push({ title, url });
+    ensureSmartLayout(cards[idx], prevTotal);
+    tIn.value = ''; uIn.value = '';
+    document.getElementById('linkDrawer').classList.remove('open');
+    renderMediaList();
+    renderList();
+    await saveAndPush('🔗 Link əlavə edildi');
+  }
+
+  function renderMediaList() {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    const list = document.getElementById('mediaList');
+    const head = document.getElementById('filesHeading');
+    const layoutBar = document.getElementById('mediaLayoutBar');
+    const layoutPills = document.getElementById('mediaLayoutPills');
+    const layoutHint = document.getElementById('mediaLayoutHint');
+    if (idx === -1) {
+      list.innerHTML = '';
+      if (layoutBar) layoutBar.style.display = 'none';
+      return;
+    }
+
+    const card = cards[idx];
+    const files = card.files || [];
+    const links = card.links || [];
+    const total = files.length + links.length;
+    const activeMedia = getActiveMedia(card);
+    const activeCnt = activeMedia.length;
+    head.textContent = `Materiallar (${total})`;
+
+    // Show window-layout selector whenever 2+ materials exist
+    if (layoutBar && layoutPills) {
+      if (total >= 2) {
+        layoutBar.style.display = 'flex';
+        const curLayout = resolveCardLayout(card);
+        const opts = [
+          { val: '1', label: '1 pəncərə (Ayrı tablar)' },
+          { val: '2', label: '2 pəncərə (Eyni anda)' }
+        ];
+        if (activeCnt >= 3) opts.push({ val: '3', label: '3 pəncərə (Eyni anda)' });
+        if (activeCnt >= 4) opts.push({ val: 'auto', label: `Hamısı (${activeCnt} pəncərə)` });
+
+        layoutPills.innerHTML = opts.map(o => `
+          <button type="button" class="lb-pill ${curLayout === o.val ? 'active' : ''}" onclick="setCardMediaLayout('${o.val}')">${o.label}</button>
+        `).join('');
+
+        if (layoutHint) {
+          if (curLayout === '1') layoutHint.textContent = 'Hər fayl ayrıca "Təqdimat 1, 2, 3..." düyməsi ilə açılacaq';
+          else if (curLayout === '2') layoutHint.textContent = 'Təqdimat düyməsində 2 pəncərə yan-yana, videolar eyni anda hərəkət edəcək';
+          else if (curLayout === '3') layoutHint.textContent = 'Təqdimat düyməsində 3 pəncərə yan-yana, videolar eyni anda hərəkət edəcək';
+          else layoutHint.textContent = `Təqdimat düyməsində ${activeCnt} pəncərə eyni anda açılacaq`;
+        }
+      } else {
+        layoutBar.style.display = 'none';
+      }
+    }
+
+    if (!total) { list.innerHTML = ''; return; }
+
+    const curLayout = resolveCardLayout(card);
+    const isMulti = (activeCnt >= 2 && curLayout !== '1');
+    let activeOrder = 0;
+
+    let html = files.map((f, fi) => {
+      const k = f.kind || detectFileKind(f.name, f.type);
+      const b = getKindBadge(k);
+      const fd = filesMap[f.id];
+      const imgSrc = (k === 'image') ? (f.cloudUrl || fd?.cloudUrl || fd?.dataUrl || '') : '';
+      const thumb = imgSrc ? `<img src="${imgSrc}" alt="">` : b.icon;
+      const included = !f.hiddenInPres;
+      if (included) activeOrder++;
+      const slotBadge = (total >= 2 && included) ? `<span class="m-slot-tag">${isMulti ? 'Pəncərə ' : '#'}${activeOrder}</span>` : '';
+      const isCloud = Boolean(f.cloudSynced || f.cloudUrl || f.storageMode);
+      const cloudBadge = isCloud
+        ? `<span class="m-cloud-tag" title="Firebase buludda saxlanılıb">☁ Bulud</span>`
+        : `<span class="m-cloud-tag local-only" title="Yalnız bu cihazdadır — ⋯ → Bulud ayarlarından yükləyə bilərsiniz">💾 Yerli</span>`;
+      return `
+        <div class="media-row ${included ? '' : 'is-muted-item'}">
+          ${total >= 2 ? `<input type="checkbox" class="m-chk" ${included ? 'checked' : ''} title="Təqdimatda göstər / gizlət" onchange="toggleMediaIncluded('file', ${fi}, this.checked)">` : ''}
+          <div class="m-thumb" onclick="openPreview('file:${esc(f.id)}')">${thumb}</div>
+          <div class="m-info">
+            <div class="m-name">${esc(f.name)}</div>
+            <div class="m-meta">${b.label} · ${formatBytes(f.size)}</div>
+          </div>
+          ${cloudBadge}
+          ${slotBadge}
+          <div class="m-acts">
+            ${files.length > 1 ? `
+              <button type="button" class="mv-btn" onclick="moveMediaItem('file', ${fi}, -1)" ${fi === 0 ? 'disabled' : ''} title="Yuxarı">▲</button>
+              <button type="button" class="mv-btn" onclick="moveMediaItem('file', ${fi}, 1)" ${fi === files.length - 1 ? 'disabled' : ''} title="Aşağı">▼</button>
+            ` : ''}
+            <button type="button" class="btn btn-ghost" style="font-size:12px;" onclick="openPreview('file:${esc(f.id)}')">Bax</button>
+            <button type="button" class="btn btn-danger-ghost" style="font-size:12px;" onclick="removeFile('${esc(f.id)}')">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    html += links.map((l, li) => {
+      const included = !l.hiddenInPres;
+      if (included) activeOrder++;
+      const slotBadge = (total >= 2 && included) ? `<span class="m-slot-tag">${isMulti ? 'Pəncərə ' : '#'}${activeOrder}</span>` : '';
+      return `
+        <div class="media-row ${included ? '' : 'is-muted-item'}">
+          ${total >= 2 ? `<input type="checkbox" class="m-chk" ${included ? 'checked' : ''} title="Təqdimatda göstər / gizlət" onchange="toggleMediaIncluded('link', ${li}, this.checked)">` : ''}
+          <div class="m-thumb" onclick="openPreview('link:${li}')">🔗</div>
+          <div class="m-info">
+            <div class="m-name">${esc(l.title)}</div>
+            <div class="m-meta">${esc(l.url)}</div>
+          </div>
+          ${slotBadge}
+          <div class="m-acts">
+            ${links.length > 1 ? `
+              <button type="button" class="mv-btn" onclick="moveMediaItem('link', ${li}, -1)" ${li === 0 ? 'disabled' : ''} title="Yuxarı">▲</button>
+              <button type="button" class="mv-btn" onclick="moveMediaItem('link', ${li}, 1)" ${li === links.length - 1 ? 'disabled' : ''} title="Aşağı">▼</button>
+            ` : ''}
+            <button type="button" class="btn btn-ghost" style="font-size:12px;" onclick="openPreview('link:${li}')">Bax</button>
+            <button type="button" class="btn btn-danger-ghost" style="font-size:12px;" onclick="removeLink(${li})">✕</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    list.innerHTML = html;
+  }
+
+  async function removeFile(fid) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const prevTotal = getActiveMedia(cards[idx]).length;
+    cards[idx].files = (cards[idx].files || []).filter(f => f.id !== fid);
+    delete filesMap[fid];
+    await dbDeleteFile(fid);
+    await fbDeleteCloudFile(fid);
+    ensureSmartLayout(cards[idx], prevTotal);
+    renderMediaList();
+    renderList();
+    await saveAndPush('Fayl silindi');
+  }
+
+  async function removeLink(li) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const prevTotal = getActiveMedia(cards[idx]).length;
+    cards[idx].links.splice(li, 1);
+    ensureSmartLayout(cards[idx], prevTotal);
+    renderMediaList();
+    renderList();
+    await saveAndPush('Link silindi');
+  }
+
+  /* ================= CLEAN PREVIEW MODAL (SUPPORTS 1 / 2 / 3 MULTI-WINDOW) ================= */
+  function clearPvBlobs() { pvBlobs.forEach(u => { try { URL.revokeObjectURL(u); } catch(e){} }); pvBlobs = []; }
+
+  function stopPvMedia() {
+    const stage = document.getElementById('pvStage');
+    if (!stage) return;
+    stage.querySelectorAll('video, audio').forEach(m => { try { m.pause(); m.removeAttribute('src'); m.load(); } catch(e){} });
+  }
+
+  async function openPreview(prefTab) {
+    const idx = cards.findIndex(c => c.id === selectedId);
+    if (idx === -1) return;
+    const c = cards[idx];
+    document.getElementById('pvTitle').textContent = c.title || 'Önizləmə';
+
+    const activeItems = getActiveMedia(c);
+    const curLayout = resolveCardLayout(c);
+    const tabs = [{ key: 'overview', label: '📝 Mətn' }];
+    if (activeItems.length >= 2 && curLayout !== '1') {
+      const pLbl = curLayout === 'auto' ? `${activeItems.length} pəncərə` : `${curLayout} pəncərə`;
+      tabs.push({ key: 'multi', label: `▶ Təqdimat (${pLbl})` });
+    }
+    (c.files || []).forEach(f => tabs.push({ key: 'file:' + f.id, label: `${getKindBadge(f.kind || detectFileKind(f.name, f.type)).icon} ${f.name}` }));
+    (c.links || []).forEach((l, i) => tabs.push({ key: 'link:' + i, label: `🔗 ${l.title}` }));
+
+    let active = prefTab && tabs.some(t => t.key === prefTab) ? prefTab : ((activeItems.length >= 2 && curLayout !== '1') ? 'multi' : (activeItems.length ? activeItems[0].key : 'overview'));
+    document.getElementById('pvTabs').innerHTML = tabs.map(t => `
+      <button type="button" class="pv-tab ${t.key===active?'active':''}" onclick="showPreviewTab('${esc(t.key)}', this)">${esc(t.label)}</button>
+    `).join('');
+
+    document.getElementById('pvModal').classList.add('open');
+    await showPreviewTab(active);
+  }
+
+  async function mountPvItemInto(container, entry, multiMode) {
+    if (entry.type === 'link') {
+      const url = entry.item.url;
+      if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url)) {
+        const v = document.createElement('video');
+        v.src = url; v.controls = true; v.autoplay = true; v.loop = true; v.playsInline = true;
+        if (multiMode) { v.muted = true; v.defaultMuted = true; }
+        v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(()=>{}); });
+        container.appendChild(v);
+        v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); });
+      } else {
+        const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+        const emb = yt ? `https://www.youtube.com/embed/${yt[1]}?autoplay=1&mute=1&loop=1&playlist=${yt[1]}&rel=0` : url;
+        container.innerHTML = `<iframe class="pv-frame white" src="${esc(emb)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+      return;
+    }
+    const fm = entry.item;
+    container.innerHTML = `<div style="margin:auto;color:var(--text-muted);font-size:13px;">⏳ Yüklənir...</div>`;
+    const fd = await fbFetchFileRecord(fm);
+    const directUrl = fm.cloudUrl || fd?.cloudUrl || '';
+    if (!directUrl && !fd?.dataUrl) { container.innerHTML = `<div style="margin:auto;color:var(--text-muted);font-size:13px;">Fayl tapılmadı</div>`; return; }
+    container.innerHTML = '';
+    const kind = fm.kind || detectFileKind(fm.name, fm.type);
+    let url = directUrl;
+    if (!url && fd?.dataUrl) {
+      url = URL.createObjectURL(dataUrlToBlob(fd.dataUrl, fm.type));
+      pvBlobs.push(url);
+    }
+
+    if (kind === 'image') {
+      container.innerHTML = `<img src="${directUrl || fd.dataUrl}" alt="${esc(fm.name)}">`;
+    } else if (kind === 'video') {
+      const v = document.createElement('video');
+      v.src = url; v.controls = true; v.autoplay = true; v.loop = true; v.playsInline = true;
+      if (multiMode) { v.muted = true; v.defaultMuted = true; }
+      v.addEventListener('ended', () => { v.currentTime = 0; v.play().catch(()=>{}); });
+      container.appendChild(v);
+      v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); });
+    } else if (kind === 'pdf') {
+      container.innerHTML = `<iframe class="pv-frame" src="${url}#toolbar=0&view=FitH"></iframe>`;
+    } else if (kind === 'html') {
+      const ifr = document.createElement('iframe');
+      ifr.className = 'pv-frame white';
+      ifr.srcdoc = decodeHtmlDataUrl(fd.dataUrl);
+      container.appendChild(ifr);
+    } else if (kind === 'audio') {
+      container.innerHTML = `<audio controls src="${url}" style="width:88%;"></audio>`;
+    } else {
+      container.innerHTML = `<div style="text-align:center;padding:16px;color:var(--text-soft);font-size:13px;">${getKindBadge(kind).icon} ${esc(fm.name)}</div>`;
+    }
+  }
+
+  async function showPreviewTab(key, btn) {
+    if (btn) document.querySelectorAll('#pvTabs .pv-tab').forEach(b => b.classList.toggle('active', b === btn));
+    stopPvMedia();
+    clearPvBlobs();
+    const c = cards.find(x => x.id === selectedId);
+    if (!c) return;
+    const stage = document.getElementById('pvStage');
+
+    if (key === 'overview') {
+      stage.innerHTML = `<div style="padding:36px 46px;overflow-y:auto;display:flex;flex-direction:column;gap:18px;">
+        ${c.desc ? `<div style="font-size:18px;font-weight:600;color:var(--gold-bright);border-left:3px solid var(--gold);padding-left:14px;">${esc(c.desc)}</div>` : ''}
+        <div style="font-size:15.5px;line-height:1.75;color:var(--text-soft);white-space:pre-wrap;">${esc(c.detail || 'Mətn əlavə edilməyib.')}</div>
+      </div>`;
+      return;
+    }
+
+    if (key === 'multi') {
+      const items = getActiveMedia(c);
+      const layout = resolveCardLayout(c);
+      const cols = layout === '3' ? 3 : (layout === 'auto' ? (items.length <= 4 ? 2 : 3) : 2);
+      const rows = Math.ceil(items.length / cols);
+      stage.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.className = 'pv-multi-grid';
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      if (rows <= 2) grid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+      else grid.style.gridAutoRows = 'minmax(260px, 1fr)';
+      stage.appendChild(grid);
+
+      await Promise.all(items.map(async (entry, i) => {
+        const pane = document.createElement('div');
+        pane.className = 'pv-pane';
+        const num = String(i + 1).padStart(2, '0');
+        const label = entry.type === 'file' ? entry.item.name : (entry.item.title || entry.item.url);
+        pane.innerHTML = `<span class="pv-pane-badge">${num} · ${esc(label)}</span><div class="pv-pane-body"></div>`;
+        grid.appendChild(pane);
+        await mountPvItemInto(pane.querySelector('.pv-pane-body'), entry, true);
+      }));
+      return;
+    }
+
+    if (key.startsWith('link:')) {
+      const l = (c.links || [])[parseInt(key.slice(5), 10)];
+      if (l) {
+        stage.innerHTML = '';
+        await mountPvItemInto(stage, { type: 'link', item: l }, false);
+      }
+      return;
+    }
+    if (key.startsWith('file:')) {
+      const fid = key.slice(5);
+      const fm = (c.files || []).find(f => f.id === fid);
+      if (!fm) { stage.innerHTML = `<div style="margin:auto;color:var(--text-muted);">Fayl tapılmadı</div>`; return; }
+      stage.innerHTML = `<div style="margin:auto;color:var(--gold-light);font-size:14px;">⏳ Buluddan yüklənir...</div>`;
+      const fd = await fbFetchFileRecord(fm);
+      const directUrl = fm.cloudUrl || fd?.cloudUrl || '';
+      if (!directUrl && !fd?.dataUrl) { stage.innerHTML = `<div style="margin:auto;color:var(--text-muted);">Fayl tapılmadı</div>`; return; }
+      const kind = fm.kind || detectFileKind(fm.name, fm.type);
+      let url = directUrl;
+      if (!url && fd?.dataUrl) {
+        url = URL.createObjectURL(dataUrlToBlob(fd.dataUrl, fm.type));
+        pvBlobs.push(url);
+      }
+
+      if (kind === 'image') stage.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;"><img src="${directUrl || fd.dataUrl}" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;"></div>`;
+      else if (kind === 'pdf') stage.innerHTML = `<iframe class="pv-frame" src="${url}#toolbar=1&view=FitH"></iframe>`;
+      else if (kind === 'html') { stage.innerHTML = ''; const ifr = document.createElement('iframe'); ifr.className = 'pv-frame white'; ifr.srcdoc = decodeHtmlDataUrl(fd.dataUrl); stage.appendChild(ifr); }
+      else if (kind === 'video') {
+        stage.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px;"><video controls autoplay loop playsinline src="${url}" style="max-width:100%;max-height:100%;border-radius:10px;"></video></div>`;
+      } else if (kind === 'audio') stage.innerHTML = `<div style="margin:auto;text-align:center;"><audio controls src="${url}"></audio></div>`;
+      else if (kind === 'pptx') {
+        try {
+          const sls = await extractPptxSlides(fd.dataUrl);
+          if (sls?.length) { sls.forEach(s => (s.images||[]).forEach(u => pvBlobs.push(u))); pvPptx = sls; pvPptxIdx = 0; renderPvPptx(); return; }
+        } catch(e){}
+        stage.innerHTML = `<div style="margin:auto;text-align:center;"><a class="btn btn-gold" href="${url}" download="${esc(fm.name)}" style="text-decoration:none;">↓ PPTX Yüklə</a></div>`;
+      } else if (kind === 'docx') {
+        try {
+          const ps = await extractDocxParagraphs(fd.dataUrl);
+          if (ps?.length) { stage.innerHTML = `<div style="padding:32px 44px;overflow-y:auto;line-height:1.7;">${ps.map(p=>`<p style="margin-bottom:10px;">${esc(p)}</p>`).join('')}</div>`; return; }
+        } catch(e){}
+        stage.innerHTML = `<div style="margin:auto;"><a class="btn btn-gold" href="${url}" download="${esc(fm.name)}" style="text-decoration:none;">↓ Yüklə</a></div>`;
+      } else if (kind === 'text' || fm.name.toLowerCase().endsWith('.csv')) {
+        stage.innerHTML = `<div style="padding:28px 36px;overflow-y:auto;"><pre style="white-space:pre-wrap;font-size:13.5px;color:var(--text-soft);">${esc(decodeHtmlDataUrl(fd.dataUrl))}</pre></div>`;
+      } else {
+        stage.innerHTML = `<div style="margin:auto;"><a class="btn btn-gold" href="${url}" download="${esc(fm.name)}" style="text-decoration:none;">↓ ${esc(fm.name)}</a></div>`;
+      }
+    }
+  }
+
+  function renderPvPptx() {
+    const s = pvPptx[pvPptxIdx];
+    const imgs = (s.images||[]).length ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px;">${s.images.map(u=>`<img src="${u}" style="width:100%;max-height:300px;object-fit:contain;border-radius:8px;">`).join('')}</div>` : '';
+    document.getElementById('pvStage').innerHTML = `
+      <div style="padding:10px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12.5px;color:var(--gold-light);font-weight:700;">Slayd ${pvPptxIdx+1} / ${pvPptx.length}</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" onclick="stepPvPptx(-1)" ${pvPptxIdx===0?'disabled':''}>←</button>
+          <button class="btn btn-gold" onclick="stepPvPptx(1)" ${pvPptxIdx===pvPptx.length-1?'disabled':''}>→</button>
+        </div>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:30px 44px;">
+        <h3 style="font-family:var(--font-display);font-size:24px;color:var(--gold-bright);margin-bottom:14px;">${esc(s.title)}</h3>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15.5px;color:#FFF;">${(s.lines||[]).map(l=>`<li>• ${esc(l)}</li>`).join('')}</ul>
+        ${imgs}
+      </div>
+    `;
+  }
+  function stepPvPptx(d) { const n = pvPptxIdx + d; if (n>=0 && n<pvPptx.length) { pvPptxIdx = n; renderPvPptx(); } }
+  function closePreview() { stopPvMedia(); clearPvBlobs(); document.getElementById('pvModal').classList.remove('open'); document.getElementById('pvStage').innerHTML = ''; }
+
+  /* ================= COVER META & BACKUP ================= */
+  function openCoverModal() {
+    document.getElementById('mTitleMain').value = meta.titleMain || '';
+    document.getElementById('mTitleGold').value = meta.titleGold || '';
+    document.getElementById('mTitleSub').value = meta.titleSub || '';
+    document.getElementById('mKicker').value = meta.kicker || '';
+    document.getElementById('mLead').value = meta.lead || '';
+    document.getElementById('mBadge').value = meta.badge || '';
+    document.getElementById('mDate').value = meta.date || '';
+    document.getElementById('coverModal').classList.add('open');
+  }
+  function closeCoverModal() { document.getElementById('coverModal').classList.remove('open'); }
+  async function saveCoverMeta() {
+    meta = {
+      titleMain: document.getElementById('mTitleMain').value.trim(),
+      titleGold: document.getElementById('mTitleGold').value.trim(),
+      titleSub: document.getElementById('mTitleSub').value.trim(),
+      kicker: document.getElementById('mKicker').value.trim(),
+      lead: document.getElementById('mLead').value.trim(),
+      badge: document.getElementById('mBadge').value.trim(),
+      date: document.getElementById('mDate').value.trim()
+    };
+    closeCoverModal();
+    await saveAndPush('Giriş səhifəsi yeniləndi');
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), meta, cards, filesMap })], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `Kickoff_2027_Yedek_${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('↓ Yedək yükləndi');
+  }
+
+  /* ================= CLOUD SETTINGS MODAL & BULK SYNC ================= */
+  function refreshCloudStatsUI() {
+    let totalF = 0, syncedF = 0;
+    cards.forEach(c => (c.files || []).forEach(f => {
+      totalF++;
+      if (f.cloudSynced || f.cloudUrl || f.storageMode) syncedF++;
+    }));
+    const st = document.getElementById('cloudFilesStats');
+    if (st) st.textContent = `${syncedF} / ${totalF} fayl`;
+    updateCloudStatusIndicator();
+  }
+
+  function openCloudModal() {
+    document.getElementById('clCloudName').value = cloudConfig.cloudinaryCloudName || '';
+    document.getElementById('clPreset').value = cloudConfig.cloudinaryPreset || '';
+    refreshCloudStatsUI();
+    document.getElementById('cloudModal').classList.add('open');
+  }
+
+  function closeCloudModal() {
+    document.getElementById('cloudModal').classList.remove('open');
+  }
+
+  async function saveCloudConfig() {
+    cloudConfig = {
+      cloudinaryCloudName: (document.getElementById('clCloudName').value || '').trim(),
+      cloudinaryPreset: (document.getElementById('clPreset').value || '').trim()
+    };
+    try { localStorage.setItem('kickoff2027_cloud_cfg', JSON.stringify(cloudConfig)); } catch (e) {}
+    if (fbDb) {
+      try { await fbDb.ref(`${FB_ROOT}/cloudConfig`).set(fbClean(cloudConfig)); } catch (e) {}
+    }
+    closeCloudModal();
+    toast('☁ Bulud ayarları yadda saxlanıldı');
+  }
+
+  async function syncAllLocalFilesToCloud(showToast) {
+    if (!fbDb) { if (showToast) toast('İnternet bağlantısı yoxdur'); return; }
+    let uploaded = 0, skippedLarge = 0;
+    for (const c of cards) {
+      for (const f of (c.files || [])) {
+        if (f.cloudSynced || f.cloudUrl) continue;
+        const rec = filesMap[f.id] || (await dbGetFile(f.id));
+        if (!rec || !rec.dataUrl) continue;
+        setSyncUI(true, `☁ ${f.name.slice(0, 18)}...`);
+        const res = await fbUploadFileRecord(rec, null, (pct) => {
+          setSyncUI(true, `☁ Buluda yüklənir (${pct}%)...`);
+        });
+        if (res.ok) {
+          f.cloudSynced = true;
+          f.storageMode = res.storageMode;
+          if (res.cloudUrl) { f.cloudUrl = res.cloudUrl; rec.cloudUrl = res.cloudUrl; await dbPutFile(rec); }
+          uploaded++;
+        } else if (res.reason === 'too_large') {
+          skippedLarge++;
+        }
+      }
+    }
+    if (uploaded > 0) {
+      await saveAndPush(showToast ? `☁ ${uploaded} fayl buluda yükləndi` : null);
+      renderMediaList();
+    } else if (showToast) {
+      toast(skippedLarge > 0 ? '25 MB+ fayllar üçün YouTube linki və ya Cloudinary istifadə edin' : 'Bütün fayllar artıq buluddadır ✓');
+    }
+    refreshCloudStatsUI();
+    updateCloudStatusIndicator();
+  }
+
+  async function pullStateFromCloud(showToast) {
+    if (!fbDb) { if (showToast) toast('Bulud bağlantısı yoxdur'); return; }
+    try {
+      const snap = await fbDb.ref(`${FB_ROOT}/state`).once('value');
+      const remote = snap.val();
+      if (remote && remote.cards) {
+        const norm = normalizeCards(remote.cards);
+        if (norm.length) {
+          cards = norm;
+          meta = remote.meta || JSON.parse(JSON.stringify(DEFAULT_META));
+          lastCloudTs = remote.updatedAt || Date.now();
+          await dbSaveState(cards, meta, lastCloudTs);
+          if (!cards.some(c => c.id === selectedId)) selectedId = cards[0]?.id || null;
+          renderList();
+          renderEditor();
+          refreshCloudStatsUI();
+          if (showToast) toast('↓ Buluddan son versiya yükləndi');
+          return;
+        }
+      }
+      if (showToast) toast('Buludda hələ məlumat yoxdur');
+    } catch (err) {
+      if (showToast) toast('Buluddan oxuma xətası');
+    }
+  }
+
+  async function importBackup(inp) {
+    const file = inp.files?.[0]; inp.value = ''; if (!file) return;
+    try {
+      const d = JSON.parse(await file.text());
+      if (!Array.isArray(d.cards)) throw 0;
+      cards = normalizeCards(d.cards);
+      meta = d.meta || JSON.parse(JSON.stringify(DEFAULT_META));
+      filesMap = d.filesMap || {};
+      await dbReplaceAllFiles(filesMap);
+      selectedId = cards[0]?.id || null;
+      renderList(); renderEditor();
+      await saveAndPush('↑ Yedəkdən bərpa olundu');
+      await syncAllLocalFilesToCloud(false);
+    } catch (e) { toast('Fayl oxunmadı'); }
+  }
+
+  async function resetDefaults() {
+    if (!confirm('Bütün dəyişikliklər sıfırlanıb ilkin 31 mövzuya qaytarılsın?')) return;
+    cards = JSON.parse(JSON.stringify(DEFAULT_CARDS));
+    meta = JSON.parse(JSON.stringify(DEFAULT_META));
+    filesMap = {};
+    await dbReplaceAllFiles({});
+    if (fbDb) {
+      try { await fbDb.ref(`${FB_ROOT}/files`).remove(); } catch (e) {}
+    }
+    selectedId = cards[0].id;
+    renderList(); renderEditor();
+    await saveAndPush('İlkin 31 mövzu bərpa edildi');
+  }
+
+  /* ================= INIT (INDEXEDDB + FIREBASE LIVE CLOUD) ================= */
+  (async function init() {
+    try {
+      const rawCfg = localStorage.getItem('kickoff2027_cloud_cfg');
+      if (rawCfg) cloudConfig = { ...cloudConfig, ...JSON.parse(rawCfg) };
+    } catch (e) {}
+
+    const saved = await dbGetState();
+    let localTs = 0;
+    if (saved && Array.isArray(saved.cards) && saved.cards.length) {
+      cards = normalizeCards(saved.cards);
+      meta = saved.meta || JSON.parse(JSON.stringify(DEFAULT_META));
+      filesMap = await dbGetAllFilesMap();
+      localTs = Number(saved.updatedAt) || 0;
+    } else {
+      await dbSaveState(cards, meta, 0);
+    }
+    selectedId = cards[0]?.id || null;
+    renderList();
+    renderEditor();
+
+    // Connect Firebase Realtime Database (psd-tenbehler -> kickoff2027/)
+    initFirebaseApp();
+    if (fbDb) {
+      setSyncUI(true, '☁ Buluda qoşulur...');
+      try {
+        const cfgSnap = await fbDb.ref(`${FB_ROOT}/cloudConfig`).once('value');
+        if (cfgSnap.val()) cloudConfig = { ...cloudConfig, ...cfgSnap.val() };
+
+        const snap = await fbDb.ref(`${FB_ROOT}/state`).once('value');
+        const remote = snap.val();
+        if (remote && remote.cards) {
+          const remoteCards = normalizeCards(remote.cards);
+          const remoteTs = Number(remote.updatedAt) || 0;
+          if (remoteCards.length && (localTs === 0 || remoteTs >= localTs)) {
+            cards = remoteCards;
+            meta = remote.meta || JSON.parse(JSON.stringify(DEFAULT_META));
+            lastCloudTs = remoteTs;
+            await dbSaveState(cards, meta, remoteTs);
+            if (!cards.some(c => c.id === selectedId)) selectedId = cards[0]?.id || null;
+            renderList();
+            renderEditor();
+          } else if (localTs > remoteTs) {
+            await fbSaveState(localTs);
+            await syncAllLocalFilesToCloud(false);
+          }
+        } else {
+          // Very first cloud initialization: migrate current state & files up to Firebase
+          const initTs = localTs || Date.now();
+          await fbSaveState(initTs);
+          await syncAllLocalFilesToCloud(false);
+        }
+
+        // Live sync from other admins/devices
+        fbDb.ref(`${FB_ROOT}/state`).on('value', async (s) => {
+          const r = s.val();
+          if (!r || !r.cards) return;
+          if (r.updatedBy === CLIENT_ID) return;
+          const rTs = Number(r.updatedAt) || 0;
+          if (rTs <= lastCloudTs) return;
+          lastCloudTs = rTs;
+          cards = normalizeCards(r.cards);
+          meta = r.meta || JSON.parse(JSON.stringify(DEFAULT_META));
+          await dbSaveState(cards, meta, rTs);
+          const ae = document.activeElement;
+          const editingInput = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT');
+          renderList();
+          if (!editingInput) renderEditor();
+        });
+      } catch (err) {
+        console.warn('Initial Firebase sync error:', err);
+      }
+      setSyncUI(false);
+      updateCloudStatusIndicator();
+    } else {
+      setSyncUI(false, 'Yerli rejim (oflayn)');
+    }
+
+    if (window.opener && window.opener !== window) {
+      try { window.opener.postMessage({ type: 'ADMIN_READY' }, '*'); } catch (e) {}
+      pushLive(false);
+    }
+  })();
+</script>
+</body>
+</html>
