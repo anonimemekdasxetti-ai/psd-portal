@@ -190,13 +190,18 @@
     box-shadow: 0 0 12px rgba(242, 193, 78, 0.65); transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* ================= MAIN STAGE & TRANSITIONS ================= */
+  /* ================= MAIN STAGE & CINEMATIC ALL-PAGE LAUNCH TRANSITIONS ================= */
   .stage {
     flex: 1; position: relative; overflow: hidden;
     display: flex; align-items: stretch; justify-content: center;
     padding: 16px 24px; min-height: 0;
   }
-  .stage-deck { position: relative; width: 100%; max-width: 1760px; height: 100%; border-radius: 18px; }
+  .stage-deck {
+    position: relative; width: 100%; max-width: 1760px; height: 100%;
+    border-radius: 18px;
+    perspective: 1800px;
+    overflow: hidden;
+  }
 
   .slide {
     display: none; position: absolute; inset: 0; width: 100%; height: 100%;
@@ -207,57 +212,144 @@
     border-radius: inherit; border: 1px solid var(--border-subtle); overflow: hidden;
     box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 240, 190, 0.08);
     will-change: transform, opacity, filter;
+    transform-origin: center center;
+    backface-visibility: hidden;
   }
   .slide.active { display: flex; flex-direction: column; z-index: 3; }
-  .slide.leaving { display: flex; flex-direction: column; z-index: 2; pointer-events: none; }
+  .slide.leaving { display: flex; flex-direction: column; z-index: 4; pointer-events: none; }
 
-  .slide.enter-next { animation: slideEnterNext 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .slide.leave-next { animation: slideLeaveNext 0.85s cubic-bezier(0.38, 0, 0.2, 1) both; }
-  .slide.enter-prev { animation: slideEnterPrev 0.95s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .slide.leave-prev { animation: slideLeavePrev 0.85s cubic-bezier(0.38, 0, 0.2, 1) both; }
+  /* Forward: Camera flies forward through the stage into the next page */
+  .slide.enter-next { animation: cineEnterNext 1.08s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .slide.leave-next { animation: cineLeaveNext 0.82s cubic-bezier(0.42, 0, 0.2, 1) both; }
 
-  @keyframes slideEnterNext {
-    0%   { opacity: 0; transform: translate3d(11%, 0, 0) scale(0.955); filter: blur(4px); }
-    45%  { opacity: 0.92; filter: blur(0.6px); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  /* Backward: Camera pulls smoothly back to the previous page */
+  .slide.enter-prev { animation: cineEnterPrev 1.08s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .slide.leave-prev { animation: cineLeavePrev 0.82s cubic-bezier(0.42, 0, 0.2, 1) both; }
+
+  @keyframes cineEnterNext {
+    0%   { opacity: 0; transform: translate3d(3.5%, 0, -170px) scale(0.84) rotateY(-3deg); filter: blur(9px) brightness(1.26); }
+    38%  { opacity: 0.94; filter: blur(1.4px) brightness(1.08); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateY(0deg); filter: blur(0px) brightness(1); }
   }
-  @keyframes slideLeaveNext {
-    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
-    100% { opacity: 0; transform: translate3d(-10%, 0, 0) scale(0.94); filter: blur(6px); }
+  @keyframes cineLeaveNext {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateY(0deg); filter: blur(0px) brightness(1); }
+    35%  { opacity: 0.85; filter: blur(2px) brightness(1.24); }
+    100% { opacity: 0; transform: translate3d(-3%, 0, 140px) scale(1.16) rotateY(2.4deg); filter: blur(11px) brightness(1.38); }
   }
-  @keyframes slideEnterPrev {
-    0%   { opacity: 0; transform: translate3d(-11%, 0, 0) scale(0.955); filter: blur(4px); }
-    45%  { opacity: 0.92; filter: blur(0.6px); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+  @keyframes cineEnterPrev {
+    0%   { opacity: 0; transform: translate3d(-3.5%, 0, 130px) scale(1.14) rotateY(2.6deg); filter: blur(9px) brightness(1.24); }
+    38%  { opacity: 0.94; filter: blur(1.4px) brightness(1.06); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateY(0deg); filter: blur(0px) brightness(1); }
   }
-  @keyframes slideLeavePrev {
-    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
-    100% { opacity: 0; transform: translate3d(10%, 0, 0) scale(0.94); filter: blur(6px); }
+  @keyframes cineLeavePrev {
+    0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateY(0deg); filter: blur(0px) brightness(1); }
+    35%  { opacity: 0.82; filter: blur(2.5px) brightness(1.16); }
+    100% { opacity: 0; transform: translate3d(3%, 0, -150px) scale(0.85) rotateY(-2.4deg); filter: blur(10px) brightness(0.75); }
   }
   @keyframes slideReveal { from { opacity: 0; transform: translateY(12px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-  .stagger-reveal { opacity: 0; animation: cardStaggerIn 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger-delay, 0ms) forwards; }
-  @keyframes cardStaggerIn { 0% { opacity: 0; transform: translate3d(var(--stagger-x, 0px), 34px, 0) scale(0.955); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+  .stagger-reveal { opacity: 0; animation: cardStaggerIn 0.86s cubic-bezier(0.18, 1, 0.32, 1) var(--stagger-delay, 0ms) forwards; }
+  @keyframes cardStaggerIn {
+    0%   { opacity: 0; transform: translate3d(var(--stagger-x, 0px), 30px, 0) scale(0.94); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
 
-  .neon-sweep-layer { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 35; }
+  /* Cinematic Launch Overlay (Anamorphic Flare + Flame Aperture + 3D Warp Sparks) */
+  .cine-launch-layer {
+    position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+    pointer-events: none; z-index: 40;
+  }
+  .cine-launch-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    mix-blend-mode: screen;
+  }
+  .cine-bloom {
+    position: absolute; inset: -15%; opacity: 0;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(255, 248, 214, 0.72) 0%,
+      rgba(245, 192, 66, 0.36) 22%,
+      rgba(236, 34, 40, 0.22) 44%,
+      transparent 70%);
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+  }
+  .cine-anamorphic {
+    position: absolute; left: -15%; right: -15%; top: 50%; height: 4px; margin-top: -2px;
+    opacity: 0;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(236, 34, 40, 0.65) 18%,
+      rgba(246, 208, 92, 0.95) 38%,
+      rgba(255, 252, 232, 1) 50%,
+      rgba(246, 208, 92, 0.95) 62%,
+      rgba(236, 34, 40, 0.65) 82%,
+      transparent 100%);
+    box-shadow:
+      0 0 18px 4px rgba(255, 238, 168, 0.85),
+      0 0 54px 12px rgba(236, 34, 40, 0.45);
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+  }
+  .cine-vignette {
+    position: absolute; inset: 0; opacity: 0;
+    background: radial-gradient(ellipse 72% 68% at 50% 50%, transparent 45%, rgba(4, 2, 1, 0.72) 100%);
+    will-change: opacity;
+  }
   .neon-sweep-beam {
-    position: absolute; top: -15%; bottom: -15%; width: 300px; left: 0; opacity: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(217, 167, 56, 0.14) 22%, rgba(246, 208, 92, 0.42) 48%, rgba(255, 247, 214, 0.86) 51%, rgba(217, 167, 56, 0.34) 56%, transparent 100%);
+    position: absolute; top: -15%; bottom: -15%; width: 320px; left: 0; opacity: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(236, 34, 40, 0.14) 20%, rgba(246, 208, 92, 0.42) 48%, rgba(255, 247, 214, 0.88) 51%, rgba(217, 167, 56, 0.32) 58%, transparent 100%);
     filter: blur(2px); mix-blend-mode: screen;
   }
   .neon-sweep-shimmer {
-    position: absolute; top: 0; left: 0; height: 3px; width: 480px; opacity: 0; border-radius: 999px;
-    background: linear-gradient(90deg, transparent 0%, rgba(217, 167, 56, 0.96) 40%, rgba(255, 250, 224, 1) 52%, rgba(245, 158, 11, 0.8) 74%, transparent 100%);
-    box-shadow: 0 0 22px rgba(246, 208, 92, 0.95);
+    position: absolute; top: 0; left: 0; height: 3px; width: 520px; opacity: 0; border-radius: 999px;
+    background: linear-gradient(90deg, transparent 0%, rgba(236, 34, 40, 0.88) 25%, rgba(246, 212, 118, 0.98) 46%, rgba(255, 252, 230, 1) 54%, rgba(245, 158, 11, 0.82) 76%, transparent 100%);
+    box-shadow: 0 0 24px rgba(246, 208, 92, 0.95);
   }
-  .neon-sweep-layer.sweep-next .neon-sweep-beam { animation: neonBeamRightToLeft 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards; }
-  .neon-sweep-layer.sweep-next .neon-sweep-shimmer { animation: neonShimmerRightToLeft 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards; }
-  .neon-sweep-layer.sweep-prev .neon-sweep-beam { animation: neonBeamLeftToRight 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards; }
-  .neon-sweep-layer.sweep-prev .neon-sweep-shimmer { animation: neonShimmerLeftToRight 1.15s cubic-bezier(0.25, 0.82, 0.32, 1) forwards; }
-  @keyframes neonBeamRightToLeft { 0% { transform: translate3d(calc(100vw + 80px),0,0) skewX(-12deg); opacity:0; } 16% { opacity:0.85; } 76% { opacity:0.48; } 100% { transform: translate3d(-340px,0,0) skewX(-12deg); opacity:0; } }
-  @keyframes neonBeamLeftToRight { 0% { transform: translate3d(-340px,0,0) skewX(12deg); opacity:0; } 16% { opacity:0.85; } 76% { opacity:0.48; } 100% { transform: translate3d(calc(100vw + 80px),0,0) skewX(12deg); opacity:0; } }
-  @keyframes neonShimmerRightToLeft { 0% { transform: translate3d(calc(100vw + 60px),0,0); opacity:0; } 18% { opacity:1; } 82% { opacity:0.65; } 100% { transform: translate3d(-500px,0,0); opacity:0; } }
-  @keyframes neonShimmerLeftToRight { 0% { transform: translate3d(-500px,0,0); opacity:0; } 18% { opacity:1; } 82% { opacity:0.65; } 100% { transform: translate3d(calc(100vw + 60px),0,0); opacity:0; } }
+
+  .cine-launch-layer.launch-next .cine-bloom { animation: cineBloomPulse 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .cine-launch-layer.launch-prev .cine-bloom { animation: cineBloomPull 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .cine-launch-layer.launch-next .cine-anamorphic,
+  .cine-launch-layer.launch-prev .cine-anamorphic { animation: cineFlareSweep 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .cine-launch-layer.launch-next .cine-vignette,
+  .cine-launch-layer.launch-prev .cine-vignette { animation: cineVignettePulse 1.05s ease-out forwards; }
+  .cine-launch-layer.launch-next .neon-sweep-beam { animation: neonBeamRightToLeft 1.05s cubic-bezier(0.22, 0.84, 0.32, 1) forwards; }
+  .cine-launch-layer.launch-next .neon-sweep-shimmer { animation: neonShimmerRightToLeft 1.05s cubic-bezier(0.22, 0.84, 0.32, 1) forwards; }
+  .cine-launch-layer.launch-prev .neon-sweep-beam { animation: neonBeamLeftToRight 1.05s cubic-bezier(0.22, 0.84, 0.32, 1) forwards; }
+  .cine-launch-layer.launch-prev .neon-sweep-shimmer { animation: neonShimmerLeftToRight 1.05s cubic-bezier(0.22, 0.84, 0.32, 1) forwards; }
+
+  @keyframes cineBloomPulse {
+    0%   { opacity: 0; transform: scale(0.32); }
+    24%  { opacity: 0.92; transform: scale(1.06); }
+    65%  { opacity: 0.28; transform: scale(1.38); }
+    100% { opacity: 0; transform: scale(1.62); }
+  }
+  @keyframes cineBloomPull {
+    0%   { opacity: 0; transform: scale(1.45); }
+    26%  { opacity: 0.82; transform: scale(0.95); }
+    70%  { opacity: 0.22; transform: scale(0.55); }
+    100% { opacity: 0; transform: scale(0.28); }
+  }
+  @keyframes cineFlareSweep {
+    0%   { opacity: 0; transform: scaleX(0.08) scaleY(0.5); }
+    22%  { opacity: 1; transform: scaleX(1.05) scaleY(1.35); }
+    58%  { opacity: 0.45; transform: scaleX(1.22) scaleY(0.75); }
+    100% { opacity: 0; transform: scaleX(1.35) scaleY(0.25); }
+  }
+  @keyframes cineVignettePulse {
+    0%   { opacity: 0; }
+    25%  { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+  @keyframes neonBeamRightToLeft { 0% { transform: translate3d(calc(100vw + 80px),0,0) skewX(-14deg); opacity:0; } 18% { opacity:0.78; } 76% { opacity:0.42; } 100% { transform: translate3d(-360px,0,0) skewX(-14deg); opacity:0; } }
+  @keyframes neonBeamLeftToRight { 0% { transform: translate3d(-360px,0,0) skewX(14deg); opacity:0; } 18% { opacity:0.78; } 76% { opacity:0.42; } 100% { transform: translate3d(calc(100vw + 80px),0,0) skewX(14deg); opacity:0; } }
+  @keyframes neonShimmerRightToLeft { 0% { transform: translate3d(calc(100vw + 60px),0,0); opacity:0; } 18% { opacity:1; } 82% { opacity:0.65; } 100% { transform: translate3d(-540px,0,0); opacity:0; } }
+  @keyframes neonShimmerLeftToRight { 0% { transform: translate3d(-540px,0,0); opacity:0; } 18% { opacity:1; } 82% { opacity:0.65; } 100% { transform: translate3d(calc(100vw + 60px),0,0); opacity:0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide.enter-next, .slide.leave-next, .slide.enter-prev, .slide.leave-prev,
+    .stagger-reveal, .cine-launch-layer * { animation: none !important; }
+    .stagger-reveal { opacity: 1 !important; }
+  }
 
   .slide-pad { padding: 32px 48px 28px; }
   .slide::before {
@@ -332,146 +424,38 @@
   }
   .cta-primary:hover { filter: brightness(1.08); transform: translateY(-2px); }
   .cover-date { font-size: 13.5px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
-  /* ================= PREMIUM LUXURY COVER TROPHY STAGE ================= */
+  /* ================= REALISTIC 3D BLAZING ROTATING TROPHY STAGE ================= */
   .cover-trophy-stage {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    perspective: 1000px; position: relative;
+    position: relative; width: 100%; height: 100%;
   }
-  .cover-trophy-ring {
-    width: clamp(320px, 28vw, 440px); height: clamp(320px, 28vw, 440px); border-radius: 50%;
-    background:
-      radial-gradient(circle at 50% 44%, rgba(255, 232, 148, 0.20) 0%, rgba(217, 167, 56, 0.08) 42%, rgba(158, 114, 22, 0.02) 66%, transparent 74%);
-    border: 1px solid rgba(246, 216, 123, 0.18);
-    box-shadow:
-      0 0 90px rgba(217, 167, 56, 0.18),
-      inset 0 0 44px rgba(246, 208, 92, 0.08);
-    display: flex; align-items: center; justify-content: center; position: relative;
-    isolation: isolate;
-  }
-
-  /* Volumetric rotating golden god-rays */
-  .trophy-sunburst {
-    position: absolute; inset: -16%; border-radius: 50%; pointer-events: none; z-index: 1;
-    background: repeating-conic-gradient(
-      from 0deg,
-      rgba(255, 240, 184, 0.16) 0deg 8deg,
-      transparent 8deg 26deg,
-      rgba(217, 167, 56, 0.10) 26deg 32deg,
-      transparent 32deg 45deg
-    );
-    -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.45) 44%, transparent 70%);
-    mask-image: radial-gradient(circle, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0.45) 44%, transparent 70%);
-    animation: trophySpinSlow 30s linear infinite;
-    will-change: transform;
-  }
-
-  /* Breathing 24K golden core halo */
-  .trophy-aura {
-    position: absolute; inset: 12%; border-radius: 50%; pointer-events: none; z-index: 1;
-    background: radial-gradient(circle at 50% 45%,
-      rgba(255, 244, 198, 0.34) 0%,
-      rgba(242, 193, 78, 0.18) 38%,
-      rgba(180, 124, 18, 0.04) 64%,
-      transparent 76%);
-    animation: trophyAuraBreath 5.2s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
-
-  /* Outer rotating precision gold arc + luminous comet dot */
-  .trophy-orbit-outer {
-    position: absolute; inset: -2px; border-radius: 50%; pointer-events: none; z-index: 2;
-    border: 1.5px solid transparent;
-    border-top-color: rgba(255, 244, 198, 0.78);
-    border-right-color: rgba(242, 193, 78, 0.32);
-    border-bottom-color: rgba(217, 167, 56, 0.08);
-    animation: trophySpinSlow 16s linear infinite;
-    will-change: transform;
-  }
-  .trophy-orbit-outer::before {
-    content: ""; position: absolute; top: 14%; right: 13%;
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #FFFDF0;
-    box-shadow: 0 0 10px #FFF6CC, 0 0 22px #F2C14E;
-  }
-
-  /* Inner counter-rotating filigree ring */
-  .trophy-orbit-inner {
-    position: absolute; inset: 18px; border-radius: 50%; pointer-events: none; z-index: 2;
-    border: 1px dashed rgba(246, 216, 123, 0.28);
-    animation: trophySpinReverse 26s linear infinite;
-    will-change: transform;
-  }
-  .trophy-orbit-inner::after {
-    content: ""; position: absolute; bottom: 13%; left: 13%;
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #F8DF8A;
-    box-shadow: 0 0 8px #F5C542;
-  }
-
-  /* Sculptural 3D tilted golden halo orbit around pedestal */
-  .trophy-orbit-3d {
-    position: absolute; width: 92%; height: 92%; border-radius: 50%; pointer-events: none; z-index: 3;
-    border: 1.5px solid rgba(255, 236, 168, 0.26);
-    border-top-color: rgba(255, 248, 214, 0.78);
-    border-left-color: rgba(242, 193, 78, 0.45);
-    transform: rotateX(74deg) rotateY(-12deg) translateZ(-20px);
-    animation: trophyHaloTilt 9s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
-
-  /* Rising golden stardust canvas inside trophy stage */
-  .trophy-particles-canvas {
-    position: absolute; inset: -12%; width: 124%; height: 124%;
-    pointer-events: none; z-index: 4; display: block;
-  }
-
-  /* 3D interactive parallax tilt wrapper */
-  .trophy-tilt-wrap {
-    position: relative; z-index: 5; width: 76%; height: 76%;
+  .cover-trophy-canvas-wrap {
+    position: relative;
+    width: clamp(340px, 34vw, 520px);
+    height: clamp(360px, 36vw, 540px);
     display: flex; align-items: center; justify-content: center;
-    transform-style: preserve-3d;
-    will-change: transform;
+    cursor: grab;
+    touch-action: none;
   }
-
-  .cover-hero-trophy-svg {
-    width: 100%; height: 100%; overflow: visible;
-    filter: drop-shadow(0 20px 38px rgba(217, 167, 56, 0.48)) drop-shadow(0 0 18px rgba(255, 236, 168, 0.26));
-    animation: trophyHeroFloat 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    will-change: transform;
+  .cover-trophy-canvas-wrap:active { cursor: grabbing; }
+  .cover-trophy-canvas-wrap::before {
+    content: "";
+    position: absolute; inset: 4%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 50% 56%,
+      rgba(255, 198, 66, 0.24) 0%,
+      rgba(236, 34, 40, 0.14) 36%,
+      rgba(180, 95, 12, 0.05) 60%,
+      transparent 74%);
+    filter: blur(22px);
+    animation: trophyGlowBreath 3.6s ease-in-out infinite alternate;
   }
-
-  /* Clipped metallic liquid-gold sheen gliding across trophy */
-  .trophy-sheen-bar {
-    animation: trophySheenSweep 4.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    will-change: transform;
+  .trophy-3d-canvas {
+    position: relative; z-index: 2;
+    width: 100%; height: 100%; display: block;
+    background: transparent;
   }
-
-  /* Central star & diamond sparkles */
-  .trophy-center-star {
-    transform-origin: 90px 67px;
-    animation: trophyStarPulse 3.2s ease-in-out infinite;
-  }
-  .trophy-sparkle {
-    transform-box: fill-box; transform-origin: center;
-    animation: trophySparkleTwinkle 2.8s ease-in-out infinite;
-  }
-  .trophy-sparkle.sp2 { animation-delay: 0.7s; animation-duration: 3.3s; }
-  .trophy-sparkle.sp3 { animation-delay: 1.4s; animation-duration: 2.5s; }
-  .trophy-sparkle.sp4 { animation-delay: 2.1s; animation-duration: 3.1s; }
-
-  /* Dynamic floor reflection synced with trophy levitation */
-  .trophy-pedestal-shadow {
-    position: absolute; bottom: 10%; left: 50%; width: 46%; height: 18px;
-    margin-left: -23%; border-radius: 50%; pointer-events: none; z-index: 3;
-    background: radial-gradient(ellipse at center, rgba(246, 212, 118, 0.48) 0%, rgba(217, 167, 56, 0.14) 55%, transparent 76%);
-    filter: blur(5px);
-    animation: trophyShadowSync 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    will-change: transform, opacity;
-  }
-
-  /* Illuminated championship caption */
   .cover-trophy-caption {
-    margin-top: 24px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase;
+    margin-top: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase;
     display: inline-flex; align-items: center; gap: 12px;
     background: linear-gradient(90deg, #C99624 0%, #FFF6CC 35%, #F2C14E 55%, #FFF8D6 72%, #C99624 100%);
     background-size: 220% auto;
@@ -483,39 +467,16 @@
     content: ""; width: 26px; height: 1px; display: inline-block;
     background: linear-gradient(90deg, transparent, rgba(246, 216, 123, 0.8), transparent);
   }
+  .end-trophy-wrap {
+    position: relative; width: 210px; height: 220px;
+    margin-bottom: 6px; display: flex; align-items: center; justify-content: center;
+    cursor: grab;
+  }
+  .end-trophy-wrap:active { cursor: grabbing; }
 
-  @keyframes trophySpinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes trophySpinReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
-  @keyframes trophyAuraBreath {
-    0%, 100% { transform: scale(0.95); opacity: 0.72; }
-    50%      { transform: scale(1.08); opacity: 1; }
-  }
-  @keyframes trophyHaloTilt {
-    0%, 100% { transform: rotateX(74deg) rotateY(-12deg) rotateZ(0deg); opacity: 0.78; }
-    50%      { transform: rotateX(70deg) rotateY(12deg) rotateZ(180deg); opacity: 1; }
-  }
-  @keyframes trophyHeroFloat {
-    0%, 100% { transform: translate3d(0, 4px, 0) rotate(-0.8deg) scale(1); }
-    50%      { transform: translate3d(0, -11px, 0) rotate(1.1deg) scale(1.028); }
-  }
-  @keyframes trophyShadowSync {
-    0%, 100% { transform: scaleX(1.08) scaleY(1.05); opacity: 0.78; }
-    50%      { transform: scaleX(0.76) scaleY(0.82); opacity: 0.34; }
-  }
-  @keyframes trophySheenSweep {
-    0%, 28%   { transform: translateX(-165px) skewX(-24deg); opacity: 0; }
-    38%       { opacity: 0.92; }
-    64%       { opacity: 0.85; }
-    76%, 100% { transform: translateX(215px) skewX(-24deg); opacity: 0; }
-  }
-  @keyframes trophyStarPulse {
-    0%, 100% { transform: scale(1); opacity: 0.9; }
-    50%      { transform: scale(1.14); opacity: 1; }
-  }
-  @keyframes trophySparkleTwinkle {
-    0%, 100% { transform: scale(0.35) rotate(0deg); opacity: 0.15; }
-    45%      { transform: scale(1.18) rotate(24deg); opacity: 1; }
-    70%      { transform: scale(0.75) rotate(45deg); opacity: 0.5; }
+  @keyframes trophyGlowBreath {
+    0%   { transform: scale(0.96); opacity: 0.78; }
+    100% { transform: scale(1.06); opacity: 1; }
   }
   @keyframes trophyTextShimmer {
     0%   { background-position: 0% center; }
@@ -524,9 +485,7 @@
   @keyframes trophyFloat { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-7px) rotate(1.1deg); } }
 
   @media (prefers-reduced-motion: reduce) {
-    .trophy-sunburst, .trophy-aura, .trophy-orbit-outer, .trophy-orbit-inner,
-    .trophy-orbit-3d, .cover-hero-trophy-svg, .trophy-sheen-bar,
-    .trophy-center-star, .trophy-sparkle, .trophy-pedestal-shadow, .cover-trophy-caption {
+    .cover-trophy-canvas-wrap::before, .cover-trophy-caption {
       animation: none !important;
     }
   }
@@ -898,6 +857,7 @@
   }
   .modal-close:hover { background: var(--gold-btn-grad); color: #161004; border-color: var(--gold-light); }
 
+
   /* ================= END SLIDE ================= */
   .end-slide {
     background: radial-gradient(ellipse 56% 66% at 50% 42%, rgba(217, 167, 56, 0.24) 0%, transparent 64%),
@@ -905,7 +865,6 @@
     justify-content: center; align-items: center; text-align: center; padding: 38px;
   }
   .end-box { position: relative; z-index: 5; max-width: 760px; display: flex; flex-direction: column; align-items: center; }
-  .end-trophy-svg { width: 132px; height: 146px; margin-bottom: 14px; filter: drop-shadow(0 14px 36px rgba(242, 193, 78, 0.5)); animation: trophyFloat 4.6s ease-in-out infinite; }
   .end-logo { height: 44px; width: auto; margin-bottom: 20px; }
   .end-line { width: 64px; height: 3px; background: var(--gold-grad); border-radius: 99px; margin-bottom: 18px; }
   .end-title { font-family: var(--font-display); font-size: clamp(40px, 4.5vw, 64px); font-weight: 800; letter-spacing: -0.025em; margin-bottom: 12px; }
@@ -1035,9 +994,13 @@
   <!-- Main Stage -->
   <main class="stage">
     <div class="stage-deck" id="stageDeck">
-      <div class="neon-sweep-layer" id="neonSweepLayer" aria-hidden="true">
+      <div class="cine-launch-layer" id="cineLaunchLayer" aria-hidden="true">
+        <div class="cine-vignette"></div>
+        <div class="cine-bloom"></div>
+        <div class="cine-anamorphic"></div>
         <div class="neon-sweep-beam"></div>
         <div class="neon-sweep-shimmer"></div>
+        <canvas id="cineLaunchCanvas" class="cine-launch-canvas"></canvas>
       </div>
 
       <!-- COVER SLIDE -->
@@ -1063,124 +1026,10 @@
           </div>
 
           <div class="cover-trophy-stage" id="coverTrophyStage">
-            <div class="cover-trophy-ring" id="coverTrophyRing">
-              <div class="trophy-sunburst" aria-hidden="true"></div>
-              <div class="trophy-aura" aria-hidden="true"></div>
-              <div class="trophy-orbit-outer" aria-hidden="true"></div>
-              <div class="trophy-orbit-inner" aria-hidden="true"></div>
-              <div class="trophy-orbit-3d" aria-hidden="true"></div>
-              <canvas id="coverTrophyCanvas" class="trophy-particles-canvas" aria-hidden="true"></canvas>
-              <div class="trophy-pedestal-shadow" aria-hidden="true"></div>
-              <div class="trophy-tilt-wrap" id="trophyTiltWrap">
-                <svg class="cover-hero-trophy-svg" viewBox="0 0 180 205" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="cup_gold_lux" x1="34" y1="18" x2="148" y2="128" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFFBE0"/>
-                      <stop offset="22%" stop-color="#F9DC7E"/>
-                      <stop offset="48%" stop-color="#D79E24"/>
-                      <stop offset="74%" stop-color="#9A680D"/>
-                      <stop offset="90%" stop-color="#F0C756"/>
-                      <stop offset="100%" stop-color="#FFF0B0"/>
-                    </linearGradient>
-                    <linearGradient id="cup_handle_lux" x1="20" y1="42" x2="160" y2="104" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFF4BE"/>
-                      <stop offset="42%" stop-color="#E5AF34"/>
-                      <stop offset="78%" stop-color="#8F5E0A"/>
-                      <stop offset="100%" stop-color="#FCE38A"/>
-                    </linearGradient>
-                    <linearGradient id="rim_lux" x1="38" y1="26" x2="142" y2="26" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#8C5D0B"/>
-                      <stop offset="28%" stop-color="#F6D56E"/>
-                      <stop offset="50%" stop-color="#FFFBE6"/>
-                      <stop offset="74%" stop-color="#E1A82B"/>
-                      <stop offset="100%" stop-color="#8C5D0B"/>
-                    </linearGradient>
-                    <linearGradient id="stem_lux" x1="72" y1="118" x2="108" y2="152" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#FFF6CC"/>
-                      <stop offset="38%" stop-color="#E9B742"/>
-                      <stop offset="72%" stop-color="#8F5E0A"/>
-                      <stop offset="100%" stop-color="#F8DC82"/>
-                    </linearGradient>
-                    <linearGradient id="base_marble_lux" x1="46" y1="150" x2="134" y2="192" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#2D220F"/>
-                      <stop offset="50%" stop-color="#140E06"/>
-                      <stop offset="100%" stop-color="#090602"/>
-                    </linearGradient>
-                    <linearGradient id="sheen_grad_lux" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-                      <stop offset="38%" stop-color="rgba(255,250,224,0.22)"/>
-                      <stop offset="50%" stop-color="rgba(255,255,255,0.88)"/>
-                      <stop offset="62%" stop-color="rgba(255,246,198,0.22)"/>
-                      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-                    </linearGradient>
-                    <radialGradient id="halo_lux" cx="50%" cy="40%" r="50%">
-                      <stop offset="0%" stop-color="rgba(255,236,158,0.52)"/>
-                      <stop offset="60%" stop-color="rgba(217,167,56,0.12)"/>
-                      <stop offset="100%" stop-color="transparent"/>
-                    </radialGradient>
-                    <clipPath id="trophyBodyClip">
-                      <path d="M44 27 H136 L128 79 C125 106, 108 123, 90 123 C72 123, 55 106, 52 79 L44 27 Z M79 125 H101 L105 149 H75 Z"/>
-                    </clipPath>
-                  </defs>
-
-                  <!-- Inner ambient radiance -->
-                  <circle cx="90" cy="76" r="76" fill="url(#halo_lux)"/>
-
-                  <!-- Sculpted Championship Handles -->
-                  <path d="M51 43 C20 42, 16 83, 46 100 C54 104, 60 101, 63 97" stroke="url(#cup_handle_lux)" stroke-width="9" stroke-linecap="round" fill="none"/>
-                  <path d="M50 43 C25 44, 22 79, 46 95" stroke="#FFF8D6" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round" fill="none"/>
-                  <path d="M129 43 C160 42, 164 83, 134 100 C126 104, 120 101, 117 97" stroke="url(#cup_handle_lux)" stroke-width="9" stroke-linecap="round" fill="none"/>
-                  <path d="M130 43 C155 44, 158 79, 134 95" stroke="#FFF8D6" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round" fill="none"/>
-
-                  <!-- Main Sculpted Cup Body -->
-                  <path d="M45 29 H135 L127.5 79 C124.5 105.5, 108 123, 90 123 C72 123, 55.5 105.5, 52.5 79 L45 29 Z" fill="url(#cup_gold_lux)" stroke="#FFF6CC" stroke-opacity="0.65" stroke-width="1.5"/>
-
-                  <!-- Vertical specular fluting highlights on cup -->
-                  <path d="M60 35 L65 82 C67 98, 74 109, 81 114 C74 105, 71 92, 69 78 L66 35 Z" fill="#FFFFFF" fill-opacity="0.38"/>
-                  <path d="M119 35 L114 82 C112 96, 106 107, 101 112 C107 104, 110 92, 111 78 L114 35 Z" fill="#FFF2B8" fill-opacity="0.18"/>
-                  <path d="M49 32 H131" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.2"/>
-
-                  <!-- Delicate engraved laurel arcs flanking the star -->
-                  <path d="M72 86 C64 78, 63 64, 69 54" stroke="#FFF7D6" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round" fill="none" stroke-dasharray="3 4"/>
-                  <path d="M108 86 C116 78, 117 64, 111 54" stroke="#FFF7D6" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round" fill="none" stroke-dasharray="3 4"/>
-
-                  <!-- Diamond-cut Central Champion Star -->
-                  <g class="trophy-center-star">
-                    <path d="M90 50 L95.2 60.6 L106.9 62.3 L98.4 70.5 L100.4 82.1 L90 76.6 L79.6 82.1 L81.6 70.5 L73.1 62.3 L84.8 60.6 Z" fill="#FFFDF4" stroke="#F6D46B" stroke-width="0.9"/>
-                    <path d="M90 50 L90 76.6 L95.2 60.6 Z" fill="#FFFFFF" fill-opacity="0.7"/>
-                    <path d="M90 50 L90 76.6 L84.8 60.6 Z" fill="#F2C14E" fill-opacity="0.32"/>
-                  </g>
-
-                  <!-- Top Crown Rim -->
-                  <rect x="40" y="21" width="100" height="10" rx="5" fill="url(#rim_lux)" stroke="#FFF8D6" stroke-opacity="0.55" stroke-width="1"/>
-                  <line x1="50" y1="24.2" x2="130" y2="24.2" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="1.2" stroke-linecap="round"/>
-
-                  <!-- Neck Collar & Fluted Stem -->
-                  <ellipse cx="90" cy="125" rx="20" ry="5.5" fill="url(#rim_lux)"/>
-                  <path d="M80.5 127 H99.5 L105 149 H75 L80.5 127 Z" fill="url(#stem_lux)"/>
-                  <path d="M85 128 L82.5 148 H87 L88.5 128 Z" fill="#FFFFFF" fill-opacity="0.32"/>
-                  <rect x="63" y="147" width="54" height="7.5" rx="3.75" fill="url(#rim_lux)"/>
-
-                  <!-- Clipped Liquid-Gold Specular Sheen Sweep -->
-                  <g clip-path="url(#trophyBodyClip)">
-                    <rect class="trophy-sheen-bar" x="64" y="14" width="46" height="148" fill="url(#sheen_grad_lux)"/>
-                  </g>
-
-                  <!-- Luxury Obsidian & Gold-Inlaid Championship Pedestal -->
-                  <path d="M55 154 H125 L134 185 H46 L55 154 Z" fill="url(#base_marble_lux)" stroke="#F3C95B" stroke-opacity="0.65" stroke-width="1.4"/>
-                  <rect x="40" y="183" width="100" height="9" rx="4.5" fill="url(#rim_lux)"/>
-                  <rect x="65" y="161.5" width="50" height="16" rx="3.5" fill="rgba(246,212,118,0.16)" stroke="#F7DC88" stroke-opacity="0.82" stroke-width="1.1"/>
-                  <text x="90" y="173" text-anchor="middle" fill="#FFF6CC" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="10.5" font-weight="800" letter-spacing="1.6">2027</text>
-
-                  <!-- 4-Point Diamond Lens Flares -->
-                  <path class="trophy-sparkle sp1" d="M36 20 L38.4 26.2 L44.6 28.6 L38.4 31 L36 37.2 L33.6 31 L27.4 28.6 L33.6 26.2 Z" fill="#FFFDF0"/>
-                  <path class="trophy-sparkle sp2" d="M148 30 L149.8 34.8 L154.6 36.6 L149.8 38.4 L148 43.2 L146.2 38.4 L141.4 36.6 L146.2 34.8 Z" fill="#FFF4BF"/>
-                  <path class="trophy-sparkle sp3" d="M132 16 L133.2 19.3 L136.5 20.5 L133.2 21.7 L132 25 L130.8 21.7 L127.5 20.5 L130.8 19.3 Z" fill="#FFFFFF"/>
-                  <path class="trophy-sparkle sp4" d="M44 106 L45.3 109.5 L48.8 110.8 L45.3 112.1 L44 115.6 L42.7 112.1 L39.2 110.8 L42.7 109.5 Z" fill="#FFE694"/>
-                </svg>
-              </div>
+            <div class="cover-trophy-canvas-wrap" id="coverTrophyWrap" title="3D Kuboku fırlatmaq üçün sürüşdürün">
+              <canvas id="coverTrophy3DCanvas" class="trophy-3d-canvas" aria-label="Baku Electronics 3D Çempionlar Kuboku 2027"></canvas>
             </div>
-            <div class="cover-trophy-caption">Çempionlar Kuboku · 2027</div>
+            <div class="cover-trophy-caption">Baku Electronics · Çempionlar Kuboku 2027</div>
           </div>
         </div>
       </section>
@@ -1191,50 +1040,9 @@
       <section class="slide end-slide" id="endSlide" data-title="Yekun">
         <canvas id="endFireworksCanvas" class="end-fireworks-canvas" aria-hidden="true"></canvas>
         <div class="end-box">
-          <svg class="end-trophy-svg" viewBox="0 0 180 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs>
-    <linearGradient id="cup_end" x1="34" y1="20" x2="146" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF6CC"/>
-      <stop offset="32%" stop-color="#F3C95B"/>
-      <stop offset="68%" stop-color="#A67514"/>
-      <stop offset="100%" stop-color="#FFE28A"/>
-    </linearGradient>
-    <linearGradient id="rim_end" x1="40" y1="26" x2="140" y2="26" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A67514"/>
-      <stop offset="50%" stop-color="#FFF6CC"/>
-      <stop offset="100%" stop-color="#A67514"/>
-    </linearGradient>
-    <linearGradient id="stem_end" x1="75" y1="115" x2="105" y2="152" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFF6CC"/>
-      <stop offset="45%" stop-color="#F3C95B"/>
-      <stop offset="100%" stop-color="#A67514"/>
-    </linearGradient>
-    <linearGradient id="base_end" x1="48" y1="152" x2="132" y2="188" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2A1F0D"/>
-      <stop offset="100%" stop-color="#0E0A04"/>
-    </linearGradient>
-    <radialGradient id="halo_end" cx="50%" cy="42%" r="48%">
-      <stop offset="0%" stop-color="rgba(243,201,91,0.58)"/>
-      <stop offset="100%" stop-color="transparent"/>
-    </radialGradient>
-  </defs>
-  <circle cx="90" cy="76" r="74" fill="url(#halo_end)"/>
-  <path d="M52 44 C22 44, 18 82, 46 98 C54 102, 60 100, 62 96" stroke="url(#cup_end)" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-  <path d="M128 44 C158 44, 162 82, 134 98 C126 102, 120 100, 118 96" stroke="url(#cup_end)" stroke-width="8.5" stroke-linecap="round" fill="none"/>
-  <path d="M46 30 H134 L127 78 C124 104, 108 122, 90 122 C72 122, 56 104, 53 78 L46 30 Z" fill="url(#cup_end)" stroke="#FFF6CC" stroke-opacity="0.55" stroke-width="1.5"/>
-  <path d="M62 36 L67 82 C69 98, 76 108, 82 113 C75 104, 73 91, 71 78 L68 36 Z" fill="#FFFFFF" fill-opacity="0.34"/>
-  <rect x="42" y="23" width="96" height="9" rx="4.5" fill="url(#rim_end)"/>
-  <path d="M90 52 L94.7 61.6 L105.3 63.1 L97.6 70.6 L99.4 81.1 L90 76.2 L80.6 81.1 L82.4 70.6 L74.7 63.1 L85.3 61.6 Z" fill="#FFFDF2" fill-opacity="0.92"/>
-  <ellipse cx="90" cy="124" rx="18" ry="5" fill="url(#rim_end)"/>
-  <path d="M81 126 H99 L104 148 H76 L81 126 Z" fill="url(#stem_end)"/>
-  <rect x="65" y="146" width="50" height="7" rx="3.5" fill="url(#rim_end)"/>
-  <path d="M56 153 H124 L132 182 H48 L56 153 Z" fill="url(#base_end)" stroke="#F3C95B" stroke-opacity="0.55" stroke-width="1.4"/>
-  <rect x="42" y="180" width="96" height="8" rx="4" fill="url(#rim_end)"/>
-  <rect x="69" y="161" width="42" height="13" rx="3" fill="#F7DC88" fill-opacity="0.22" stroke="#F7DC88" stroke-opacity="0.7" stroke-width="1"/>
-  <line x1="76" y1="167.5" x2="104" y2="167.5" stroke="#FFF6CC" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
-  <path d="M36 22 L38 27 L43 29 L38 31 L36 36 L34 31 L29 29 L34 27 Z" fill="#FFF6CC" opacity="0.9"/>
-  <path d="M148 32 L149.5 36 L153.5 37.5 L149.5 39 L148 43 L146.5 39 L142.5 37.5 L146.5 36 Z" fill="#FFF6CC" opacity="0.8"/>
-</svg>
+          <div class="end-trophy-wrap" id="endTrophyWrap" title="3D Kuboku fırlatmaq üçün sürüşdürün">
+            <canvas id="endTrophy3DCanvas" class="trophy-3d-canvas" aria-label="Baku Electronics 3D Kubok"></canvas>
+          </div>
           <img class="end-logo be-logo-img" alt="Baku Electronics">
           <div class="end-line"></div>
           <h2 class="end-title"><span class="gold-text">2027 — Zirvəyə Birlikdə!</span></h2>
@@ -2230,14 +2038,21 @@
     } catch (e) {}
   }
 
+  let escapeKeyLocked = false;
+
   function syncFullscreenEscapeLock() {
     if (!navigator.keyboard || typeof navigator.keyboard.lock !== 'function') return;
     const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
-    const modalOpen = Boolean(document.getElementById('detailModal')?.classList.contains('open'));
-    if (fsEl === document.documentElement && modalOpen) {
-      navigator.keyboard.lock(['Escape']).catch(() => {});
-    } else if (typeof navigator.keyboard.unlock === 'function') {
-      try { navigator.keyboard.unlock(); } catch (e) {}
+    if (fsEl === document.documentElement) {
+      if (!escapeKeyLocked) {
+        escapeKeyLocked = true;
+        navigator.keyboard.lock(['Escape']).catch(() => { escapeKeyLocked = false; });
+      }
+    } else if (escapeKeyLocked) {
+      escapeKeyLocked = false;
+      if (typeof navigator.keyboard.unlock === 'function') {
+        try { navigator.keyboard.unlock(); } catch (e) {}
+      }
     }
   }
 
@@ -2399,7 +2214,6 @@
     buildModalTabBar(card, targetTab, effectiveLayout);
 
     document.getElementById('detailModal').classList.add('open');
-    syncFullscreenEscapeLock();
     await renderModalTabContent(card, idx, targetTab, effectiveLayout);
     focusModalSafely();
   }
@@ -2989,7 +2803,7 @@
       const pEl = bodyEl.querySelector('.dl-pct');
       if (pEl) pEl.textContent = `Buluddan yüklənir... ${pct}%`;
     });
-    const directUrl = fMeta.cloudUrl || (fData && fData.cloudUrl) || '';
+    const directUrl = (fData && fData.dataUrl) ? '' : (fMeta.cloudUrl || (fData && fData.cloudUrl) || '');
     if (!fData || (!fData.dataUrl && !directUrl)) {
       bodyEl.innerHTML = `<div class="lm-fallback" style="padding:16px;"><div style="font-size:32px;">⚠️</div><p style="font-size:13px;">Fayl tapılmadı</p></div>`;
       return;
@@ -3152,7 +2966,7 @@
         const h4 = document.getElementById('vpLoadStatus');
         if (h4) h4.textContent = `Buluddan yüklənir... ${pct}%`;
       });
-      const directUrl = fMeta.cloudUrl || (fData && fData.cloudUrl) || '';
+      const directUrl = (fData && fData.dataUrl) ? '' : (fMeta.cloudUrl || (fData && fData.cloudUrl) || '');
       if (!fData || (!fData.dataUrl && !directUrl)) {
         vp.innerHTML = `<div class="lm-fallback"><div class="lm-fallback-ico">⚠️</div><h4>Fayl tapılmadı</h4><p>Fayl buluddan silinib və ya hələ sinxronlaşmayıb. Admin paneldə yeniləyin.</p></div>`;
         return;
@@ -3278,7 +3092,6 @@
     const m = document.getElementById('detailModal');
     m.classList.remove('open');
     document.getElementById('modalViewport').innerHTML = '';
-    syncFullscreenEscapeLock();
   }
 
   /* ================= SILENT BACKGROUND SYNC (ADMIN -> PRESENTATION) ================= */
@@ -3322,20 +3135,24 @@
   }
 
   let liveChannel = null;
-  try {
-    liveChannel = new BroadcastChannel(CMS_CHANNEL_NAME);
-    liveChannel.onmessage = (ev) => {
-      if (ev && ev.data && ev.data.type === 'DB_UPDATED') {
-        syncFromIndexedDb(true);
-      } else if (ev && ev.data && ev.data.type === 'FULL_STATE_PUSH' && ev.data.payload) {
-        applyPushedPayload(ev.data.payload);
-      }
-    };
-  } catch (e) {}
+  if (!window.__KICKOFF_OFFLINE_LOCKED) {
+    try {
+      liveChannel = new BroadcastChannel(CMS_CHANNEL_NAME);
+      liveChannel.onmessage = (ev) => {
+        if (window.__KICKOFF_OFFLINE_LOCKED) return;
+        if (ev && ev.data && ev.data.type === 'DB_UPDATED') {
+          syncFromIndexedDb(true);
+        } else if (ev && ev.data && ev.data.type === 'FULL_STATE_PUSH' && ev.data.payload) {
+          applyPushedPayload(ev.data.payload);
+        }
+      };
+    } catch (e) {}
 
-  window.addEventListener('storage', (ev) => {
-    if (ev.key === CMS_PING_KEY) syncFromIndexedDb(true);
-  });
+    window.addEventListener('storage', (ev) => {
+      if (window.__KICKOFF_OFFLINE_LOCKED) return;
+      if (ev.key === CMS_PING_KEY) syncFromIndexedDb(true);
+    });
+  }
 
   async function applyPushedPayload(payload) {
     if (!payload || !Array.isArray(payload.cards)) return;
@@ -3352,6 +3169,7 @@
   }
 
   window.addEventListener('message', (ev) => {
+    if (window.__KICKOFF_OFFLINE_LOCKED) return;
     const d = ev && ev.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'FULL_STATE_PUSH' && d.payload) {
@@ -3359,18 +3177,182 @@
     }
   });
 
-  /* ================= NAVIGATION ENGINE ================= */
+  /* ================= NAVIGATION ENGINE & ALL-PAGE CINEMATIC LAUNCH ================= */
   const TRANSITION_CLASSES = ['leaving', 'enter-next', 'leave-next', 'enter-prev', 'leave-prev'];
   let slideTransTimer = null, staggerCleanupTimer = null, sweepCleanupTimer = null;
 
-  function triggerNeonSweep(mode) {
-    const layer = document.getElementById('neonSweepLayer');
-    if (!layer) return;
-    if (sweepCleanupTimer) clearTimeout(sweepCleanupTimer);
-    layer.classList.remove('sweep-next', 'sweep-prev');
-    void layer.offsetWidth;
-    layer.classList.add(mode === 'prev' ? 'sweep-prev' : 'sweep-next');
-    sweepCleanupTimer = setTimeout(() => layer.classList.remove('sweep-next', 'sweep-prev'), 1220);
+  /* On-demand 3D Warp-Speed Golden-Crimson Ember & Shockwave Burst (runs ONLY during page switches) */
+  const cineBurstEngine = (function initCineBurstCanvas() {
+    const canvas = document.getElementById('cineLaunchCanvas');
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return null;
+
+    const palette = ['#FFFCE6', '#FFE58F', '#F4C44E', '#FF8C24', '#EC2228', '#FFFFFF'];
+    let w = 0, h = 0, dpr = 1;
+    let rafId = null, startTime = 0, duration = 1040, direction = 1;
+    let streaks = [], bokeys = [];
+
+    function resize() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const r = parent.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      dpr = Math.min(1.75, window.devicePixelRatio || 1);
+      w = Math.round(r.width);
+      h = Math.round(r.height);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnBurst(dir, isFromCover) {
+      resize();
+      if (!w || !h) return;
+      direction = (dir === 'prev') ? -1 : 1;
+      startTime = performance.now();
+      duration = isFromCover ? 1120 : 1020;
+
+      // Focal point: slightly toward the trophy on Cover launch, centered on topic pages
+      const fx = isFromCover ? w * 0.66 : w * 0.5;
+      const fy = h * 0.5;
+      const count = isFromCover ? 86 : 64;
+      streaks = [];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+        const speed = (0.45 + Math.random() * 1.15) * Math.max(w, h) * 0.72;
+        const r0 = direction > 0 ? (18 + Math.random() * 110) : (Math.max(w, h) * (0.34 + Math.random() * 0.36));
+        streaks.push({
+          fx, fy, ang,
+          ca: Math.cos(ang), sa: Math.sin(ang),
+          r0, speed,
+          len: 28 + Math.random() * 95,
+          width: 1.1 + Math.random() * 2.4,
+          delay: Math.random() * 0.14,
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+
+      bokeys = [];
+      const bCount = isFromCover ? 22 : 14;
+      for (let i = 0; i < bCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        bokeys.push({
+          fx, fy,
+          ca: Math.cos(ang), sa: Math.sin(ang),
+          r0: 60 + Math.random() * Math.min(w, h) * 0.38,
+          drift: (0.25 + Math.random() * 0.55) * Math.min(w, h) * 0.45,
+          rad: 6 + Math.random() * 20,
+          isRed: Math.random() < 0.34
+        });
+      }
+
+      if (!rafId) rafId = requestAnimationFrame(render);
+    }
+
+    function render(now) {
+      const rawT = (now - startTime) / duration;
+      if (rawT >= 1) {
+        ctx.clearRect(0, 0, w, h);
+        rafId = null;
+        return;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+      const t = Math.max(0, Math.min(1, rawT));
+      const easeOut = 1 - Math.pow(1 - t, 3);
+      const easeQuad = 1 - Math.pow(1 - t, 2);
+
+      const cx = streaks.length ? streaks[0].fx : w * 0.5;
+      const cy = streaks.length ? streaks[0].fy : h * 0.5;
+      const maxR = Math.hypot(w, h) * 0.62;
+
+      // 1. Expanding (or contracting on prev) golden-crimson flame shockwave ring
+      const ringProg = direction > 0 ? easeOut : (1 - easeOut);
+      const ringR = 24 + ringProg * maxR * 0.92;
+      const ringAlpha = Math.sin(t * Math.PI) * (1 - t * 0.45) * 0.72;
+      if (ringAlpha > 0.01) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(236, 34, 40, ${(ringAlpha * 0.52).toFixed(3)})`;
+        ctx.lineWidth = Math.max(2, 22 * (1 - t));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR * 0.96, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 232, 152, ${(ringAlpha * 0.88).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1, 5.5 * (1 - t));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 2. Foreground Cinema Golden-Crimson Bokeh Glints
+      const bAlphaBase = Math.sin(t * Math.PI) * 0.42;
+      for (let i = 0; i < bokeys.length; i++) {
+        const b = bokeys[i];
+        const dist = direction > 0 ? (b.r0 + easeQuad * b.drift) : Math.max(12, b.r0 + (1 - easeQuad) * b.drift);
+        const bx = b.fx + b.ca * dist;
+        const by = b.fy + b.sa * dist;
+        const gr = ctx.createRadialGradient(bx, by, 0, bx, by, b.rad);
+        if (b.isRed) {
+          gr.addColorStop(0, `rgba(255, 110, 70, ${(bAlphaBase * 0.9).toFixed(3)})`);
+          gr.addColorStop(1, 'rgba(236, 34, 40, 0)');
+        } else {
+          gr.addColorStop(0, `rgba(255, 244, 196, ${(bAlphaBase).toFixed(3)})`);
+          gr.addColorStop(1, 'rgba(242, 193, 78, 0)');
+        }
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. 3D Warp-Speed Golden Sparks & Fire Embers
+      ctx.lineCap = 'round';
+      for (let i = 0; i < streaks.length; i++) {
+        const s = streaks[i];
+        const lt = (t - s.delay) / (1 - s.delay);
+        if (lt <= 0 || lt >= 1) continue;
+        const p = 1 - Math.pow(1 - lt, 2.4);
+        const fade = Math.sin(lt * Math.PI);
+        const dist = direction > 0
+          ? (s.r0 + p * s.speed)
+          : Math.max(8, s.r0 - p * s.speed * 0.78);
+        const segLen = s.len * (0.35 + 0.95 * fade);
+        const tailDist = direction > 0 ? Math.max(4, dist - segLen) : (dist + segLen);
+
+        const x1 = s.fx + s.ca * dist;
+        const y1 = s.fy + s.sa * dist;
+        const x0 = s.fx + s.ca * tailDist;
+        const y0 = s.fy + s.sa * tailDist;
+
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = Math.max(0, Math.min(1, fade * 0.88));
+        ctx.lineWidth = s.width * (0.6 + 0.6 * fade);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    return { trigger: spawnBurst };
+  })();
+
+  function triggerCinematicLaunch(dir, isFromCover) {
+    const layer = document.getElementById('cineLaunchLayer');
+    if (layer) {
+      if (sweepCleanupTimer) clearTimeout(sweepCleanupTimer);
+      layer.classList.remove('launch-next', 'launch-prev');
+      void layer.offsetWidth;
+      layer.classList.add(dir === 'prev' ? 'launch-prev' : 'launch-next');
+      sweepCleanupTimer = setTimeout(() => layer.classList.remove('launch-next', 'launch-prev'), 1160);
+    }
+    if (cineBurstEngine) cineBurstEngine.trigger(dir, isFromCover);
   }
 
   function clearStaggerFromSlide(slideEl) {
@@ -3387,7 +3369,7 @@
     const targets = [];
     const addSel = (sel) => Array.from(slideEl.querySelectorAll(sel)).forEach(n => { if (n.offsetParent !== null && !targets.includes(n)) targets.push(n); });
     if (slideEl.classList.contains('cover-slide')) addSel('.cover-logo-row, .cover-kicker, .cover-title, .cover-lead, .cover-actions, .cover-trophy-stage');
-    else if (slideEl.classList.contains('end-slide')) addSel('.end-trophy-svg, .end-logo, .end-line, .end-title, .end-sub, .end-actions, .end-foot');
+    else if (slideEl.classList.contains('end-slide')) addSel('.end-trophy-wrap, .end-logo, .end-line, .end-title, .end-sub, .end-actions, .end-foot');
     else { addSel('.slide-header'); addSel('.plan-row'); }
     return targets;
   }
@@ -3399,23 +3381,23 @@
     slides.forEach(clearStaggerFromSlide);
     const targets = getStaggerTargets(slideEl);
     if (!targets.length) return;
-    const xShift = mode === 'prev' ? '-34px' : (mode === 'next' ? '34px' : '0px');
-    const baseDelay = mode === 'initial' ? 90 : 180;
+    const xShift = mode === 'prev' ? '-26px' : (mode === 'next' ? '26px' : '0px');
+    const baseDelay = mode === 'initial' ? 90 : 210;
     targets.forEach((el, idx) => {
-      el.style.setProperty('--stagger-delay', `${baseDelay + idx * 115}ms`);
+      el.style.setProperty('--stagger-delay', `${baseDelay + idx * 110}ms`);
       el.style.setProperty('--stagger-x', xShift);
       el.classList.add('stagger-reveal');
     });
-    staggerCleanupTimer = setTimeout(() => clearStaggerFromSlide(slideEl), baseDelay + targets.length * 115 + 900);
+    staggerCleanupTimer = setTimeout(() => clearStaggerFromSlide(slideEl), baseDelay + targets.length * 110 + 920);
   }
 
-  function updateChrome() {
+  function updateChrome(deferTrophyStop) {
     if (!slides.length) return;
     slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
     progressFill.style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
     bottomDots.querySelectorAll('.dot-nav').forEach(b => b.classList.toggle('active', Number(b.getAttribute('data-dom')) === currentSlide));
     if (window.syncCoverNeon) window.syncCoverNeon();
-    if (window.syncCoverTrophy) window.syncCoverTrophy();
+    if (!deferTrophyStop && window.syncCoverTrophy) window.syncCoverTrophy();
     if (window.syncEndFireworks) window.syncEndFireworks();
   }
 
@@ -3426,20 +3408,41 @@
     const hasPrev = (typeof prevIdx === 'number' && prevIdx >= 0 && prevIdx < slides.length && prevIdx !== currentSlide);
     if (!hasPrev || reduced) {
       slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-      updateChrome();
+      updateChrome(false);
       if (!reduced && mode === 'initial') triggerStaggerReveal(slides[currentSlide], 'initial');
       return;
     }
+
     const dir = mode || (currentSlide > prevIdx ? 'next' : 'prev');
     const outSlide = slides[prevIdx], inSlide = slides[currentSlide];
+    const fromCover = (prevIdx === 0);
+    const toCover = (currentSlide === 0);
+    const fromEnd = Boolean(outSlide && outSlide.id === 'endSlide');
+    const toEnd = Boolean(inSlide && inSlide.id === 'endSlide');
+
     slides.forEach((s, i) => { if (i !== currentSlide) s.classList.remove('active'); });
     void outSlide.offsetWidth; void inSlide.offsetWidth;
     outSlide.classList.add('leaving', `leave-${dir}`);
     inSlide.classList.add('active', `enter-${dir}`);
-    updateChrome();
-    triggerNeonSweep(dir);
+
+    // Keep trophy rendering during transition if departing from Cover/End & turbo-spin it!
+    updateChrome(fromCover || fromEnd);
+    if (window.triggerTrophyLaunchBurst) {
+      if (fromCover) window.triggerTrophyLaunchBurst('cover', dir, 'out');
+      else if (toCover) { if (window.syncCoverTrophy) window.syncCoverTrophy(); window.triggerTrophyLaunchBurst('cover', dir, 'in'); }
+      if (fromEnd) window.triggerTrophyLaunchBurst('end', dir, 'out');
+      else if (toEnd) { if (window.syncCoverTrophy) window.syncCoverTrophy(); window.triggerTrophyLaunchBurst('end', dir, 'in'); }
+    }
+
+    triggerCinematicLaunch(dir, fromCover);
     triggerStaggerReveal(inSlide, dir);
-    slideTransTimer = setTimeout(() => { outSlide.classList.remove('leaving', `leave-${dir}`); inSlide.classList.remove(`enter-${dir}`); }, 1000);
+
+    slideTransTimer = setTimeout(() => {
+      outSlide.classList.remove('leaving', `leave-${dir}`);
+      inSlide.classList.remove(`enter-${dir}`);
+      if (window.syncCoverTrophy) window.syncCoverTrophy();
+      slideTransTimer = null;
+    }, 1100);
   }
 
   function goToSlide(idx, explicitMode) {
@@ -3609,166 +3612,1251 @@
     resize(); if (prefersReduced) renderFrame(); else rafId = requestAnimationFrame(frame);
   })();
 
-  /* ================= PREMIUM COVER TROPHY STARDUST & 3D PARALLAX ================= */
-  (function initCoverTrophyFX() {
-    const canvas = document.getElementById('coverTrophyCanvas');
-    const tiltWrap = document.getElementById('trophyTiltWrap');
-    const coverSlide = document.getElementById('coverSlide');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
-
+  /* ================= REALISTIC 3D WEBGL PBR BLAZING ROTATING TROPHY ENGINE ================= */
+  (function initReal3DTrophy() {
     const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const palette = ['#FFFDF0', '#FFF1B8', '#F6D87B', '#E5B84B', '#F59E0B'];
 
-    let w = 0, h = 0;
-    let active = false;
-    let rafId = null;
-    let targetRx = 0, targetRy = 0, curRx = 0, curRy = 0;
+    // Load the real Baku Electronics logo once and share across trophy textures
+    const beLogoImg = new Image();
+    let beLogoReady = false;
+    const onLogoReadyCallbacks = [];
+    beLogoImg.onload = () => {
+      beLogoReady = true;
+      onLogoReadyCallbacks.forEach(fn => { try { fn(); } catch (e) {} });
+      onLogoReadyCallbacks.length = 0;
+    };
+    beLogoImg.src = BE_LOGO_LIGHT;
 
-    const particles = [];
-    const COUNT = 34;
+    function buildCupLogoCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
 
-    function spawnParticle(randomY) {
-      const cx = (w || 420) * 0.5;
-      const cy = (h || 420) * 0.54;
-      const spread = (w || 420) * 0.34;
-      const isStar = Math.random() < 0.28;
+      // Sculpted luxury medallion shield mask (rounded crest shape)
+      const cx = 512, cy = 256;
+      const rw = 446, rh = 204;
+
+      function tracePlaquePath(inset) {
+        const x = cx - rw + inset;
+        const y = cy - rh + inset;
+        const w = (rw - inset) * 2;
+        const h = (rh - inset) * 2;
+        const r = Math.max(18, 64 - inset * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      // Outer 24K raised gold bevel rim
+      const rimGrad = ctx.createLinearGradient(cx - rw, cy - rh, cx + rw, cy + rh);
+      rimGrad.addColorStop(0.0, '#FFF8D2');
+      rimGrad.addColorStop(0.28, '#F4CB5C');
+      rimGrad.addColorStop(0.55, '#9F6D10');
+      rimGrad.addColorStop(0.82, '#F7D774');
+      rimGrad.addColorStop(1.0, '#FFF5C4');
+      tracePlaquePath(0);
+      ctx.fillStyle = rimGrad;
+      ctx.fill();
+
+      // Inner dark obsidian-crimson luxury enamel field so Baku Electronics red & white logo pops realistically
+      const bgGrad = ctx.createRadialGradient(cx, cy - 30, 20, cx, cy, rw);
+      bgGrad.addColorStop(0.0, '#2A1410');
+      bgGrad.addColorStop(0.55, '#130B06');
+      bgGrad.addColorStop(1.0, '#070402');
+      tracePlaquePath(16);
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+
+      // Fine inner gold filigree frame
+      tracePlaquePath(26);
+      ctx.strokeStyle = 'rgba(248, 214, 118, 0.72)';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      // Subtle fiery crimson glow behind logo center
+      ctx.save();
+      tracePlaquePath(28);
+      ctx.clip();
+      const glow = ctx.createRadialGradient(cx, cy - 22, 10, cx, cy - 10, 320);
+      glow.addColorStop(0.0, 'rgba(236, 34, 40, 0.34)');
+      glow.addColorStop(0.5, 'rgba(245, 165, 36, 0.14)');
+      glow.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Draw authentic Baku Electronics logo (crisp high-res)
+      if (beLogoReady && beLogoImg.naturalWidth > 0) {
+        const iw = beLogoImg.naturalWidth;
+        const ih = beLogoImg.naturalHeight;
+        const targetW = 740;
+        const targetH = Math.round(targetW * (ih / iw));
+        ctx.shadowColor = 'rgba(236, 34, 40, 0.55)';
+        ctx.shadowBlur = 24;
+        ctx.drawImage(beLogoImg, cx - targetW / 2, cy - targetH / 2 - 22, targetW, targetH);
+        ctx.shadowBlur = 0;
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 66px "Plus Jakarta Sans", Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('BAKU ELECTRONICS', cx, cy - 22);
+      }
+
+      // Elegant gold divider & engraved KICK-OFF 2027 championship subtitle
+      const divGrad = ctx.createLinearGradient(cx - 240, 0, cx + 240, 0);
+      divGrad.addColorStop(0, 'rgba(246, 212, 118, 0)');
+      divGrad.addColorStop(0.25, 'rgba(255, 240, 184, 0.85)');
+      divGrad.addColorStop(0.75, 'rgba(255, 240, 184, 0.85)');
+      divGrad.addColorStop(1, 'rgba(246, 212, 118, 0)');
+      ctx.fillStyle = divGrad;
+      ctx.fillRect(cx - 240, cy + 92, 480, 3);
+
+      ctx.fillStyle = '#FFE89E';
+      ctx.font = '800 32px "Plus Jakarta Sans", Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('K I C K - O F F   ·   2 0 2 7', cx, cy + 132);
+      ctx.restore();
+
+      return c;
+    }
+
+    function buildBasePlaqueCanvas() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      // Brushed 24K gold nameplate bezel on obsidian pedestal
+      const grad = ctx.createLinearGradient(0, 0, 512, 256);
+      grad.addColorStop(0.0, '#FFF5C4');
+      grad.addColorStop(0.32, '#E6B236');
+      grad.addColorStop(0.62, '#9A680E');
+      grad.addColorStop(1.0, '#FCE084');
+      ctx.fillStyle = grad;
+      ctx.fillRect(14, 18, 484, 220);
+
+      // Deep dark inner brushed plate
+      const inner = ctx.createLinearGradient(0, 26, 0, 230);
+      inner.addColorStop(0, '#1B1308');
+      inner.addColorStop(0.5, '#0E0904');
+      inner.addColorStop(1, '#1A1107');
+      ctx.fillStyle = inner;
+      ctx.fillRect(26, 30, 460, 196);
+
+      ctx.strokeStyle = 'rgba(255, 236, 168, 0.68)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(34, 38, 444, 180);
+
+      if (beLogoReady && beLogoImg.naturalWidth > 0) {
+        const iw = beLogoImg.naturalWidth, ih = beLogoImg.naturalHeight;
+        const tw = 310, th = Math.round(tw * (ih / iw));
+        ctx.drawImage(beLogoImg, 256 - tw / 2, 54, tw, th);
+      }
+
+      ctx.fillStyle = '#FFE79A';
+      ctx.font = '800 50px "Plus Jakarta Sans", Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('2027', 256, 174);
+
+      return c;
+    }
+
+    /* ---------- 3D SCULPTURAL TROPHY GEOMETRY GENERATOR ---------- */
+    function buildTrophyGeometry() {
+      const positions = [];
+      const normals = [];
+      const uvs = [];
+      const mats = [];
+      const indices = [];
+
+      function pushVert(px, py, pz, nx, ny, nz, u, v, m) {
+        const idx = positions.length / 3;
+        positions.push(px, py, pz);
+        normals.push(nx, ny, nz);
+        uvs.push(u, v);
+        mats.push(m);
+        return idx;
+      }
+
+      // 1. High-resolution sculptural championship trophy lathe profile: [y, r, mat]
+      // mat: 0=24K Gold, 1=Obsidian Marble, 2=Gold Inner Bowl, 3=Molten Glowing Trim
+      const rawProfile = [
+        [-1.12, 0.001, 0],
+        [-1.12, 0.625, 0],
+        [-1.105, 0.655, 0],
+        [-1.065, 0.655, 0],
+        [-1.045, 0.625, 0],
+        [-1.028, 0.592, 3], // lower molten gold fire seam
+        [-1.008, 0.585, 3],
+        [-0.995, 0.576, 1], // obsidian marble base start
+        [-0.920, 0.558, 1],
+        [-0.840, 0.538, 1],
+        [-0.760, 0.518, 1],
+        [-0.715, 0.506, 1], // obsidian marble base top
+        [-0.700, 0.534, 0], // stepped gold collar molding
+        [-0.675, 0.542, 0],
+        [-0.652, 0.520, 0],
+        [-0.635, 0.458, 0],
+        [-0.618, 0.448, 3], // upper base molten gold ring
+        [-0.600, 0.435, 3],
+        [-0.582, 0.365, 0],
+        [-0.552, 0.285, 0],
+        [-0.512, 0.215, 0], // stem base taper
+        [-0.465, 0.162, 0],
+        [-0.415, 0.138, 0], // narrow stem waist
+        [-0.368, 0.165, 0],
+        [-0.330, 0.222, 0], // sculpted knop ring
+        [-0.295, 0.246, 0],
+        [-0.260, 0.222, 0],
+        [-0.226, 0.160, 0],
+        [-0.190, 0.134, 0], // upper stem neck
+        [-0.148, 0.158, 0],
+        [-0.114, 0.225, 0], // calyx collar
+        [-0.088, 0.258, 3], // molten glowing neck ring
+        [-0.064, 0.252, 3],
+        [-0.042, 0.224, 0],
+        // Grand Championship Chalice Bowl (outer wall)
+        [ 0.005, 0.278, 0],
+        [ 0.065, 0.355, 0],
+        [ 0.135, 0.425, 0],
+        [ 0.215, 0.482, 0],
+        [ 0.305, 0.528, 0],
+        [ 0.405, 0.558, 0],
+        [ 0.505, 0.575, 0],
+        [ 0.605, 0.584, 0],
+        [ 0.705, 0.594, 0],
+        [ 0.795, 0.612, 0],
+        [ 0.865, 0.642, 0], // flared royal crown lip
+        [ 0.915, 0.674, 0], // rolled gold rim outer
+        [ 0.955, 0.684, 0],
+        [ 0.985, 0.662, 0], // rim top outer
+        [ 0.992, 0.625, 0], // rim crown top
+        [ 0.975, 0.592, 2], // inner rim lip
+        [ 0.910, 0.562, 2], // deep hollow inner cup wall
+        [ 0.760, 0.525, 2],
+        [ 0.560, 0.480, 2],
+        [ 0.340, 0.405, 2],
+        [ 0.160, 0.275, 2],
+        [ 0.065, 0.120, 2],
+        [ 0.045, 0.001, 2]
+      ];
+
+      function sampleLatheRadius(y, rBase, theta, mat) {
+        if (mat === 0) {
+          if (y > -0.02 && y < 0.26) {
+            const bell = Math.sin(((y + 0.02) / 0.28) * Math.PI);
+            return rBase + 0.011 * bell * bell * Math.cos(18.0 * theta);
+          }
+          if (y > -0.56 && y < -0.40) {
+            const bell = Math.sin(((y + 0.56) / 0.16) * Math.PI);
+            return rBase + 0.007 * bell * Math.cos(16.0 * theta);
+          }
+        }
+        return rBase;
+      }
+
+      const radSegs = 88;
+      const profCount = rawProfile.length;
+      const ringStarts = [];
+
+      for (let i = 0; i < profCount; i++) {
+        const y = rawProfile[i][0];
+        const rBase = rawProfile[i][1];
+        const mat = rawProfile[i][2];
+        const prev = rawProfile[Math.max(0, i - 1)];
+        const next = rawProfile[Math.min(profCount - 1, i + 1)];
+        const pUse = (prev[2] === mat) ? prev : rawProfile[i];
+        const nUse = (next[2] === mat) ? next : rawProfile[i];
+        const dy = nUse[0] - pUse[0];
+        const dr = nUse[1] - pUse[1];
+
+        ringStarts.push(positions.length / 3);
+        const vCoord = i / (profCount - 1);
+
+        for (let j = 0; j <= radSegs; j++) {
+          const uCoord = j / radSegs;
+          const theta = uCoord * Math.PI * 2;
+          const s = Math.sin(theta), c = Math.cos(theta);
+          const r = sampleLatheRadius(y, rBase, theta, mat);
+
+          const eps = 0.01;
+          const rPlus = sampleLatheRadius(y, rBase, theta + eps, mat);
+          const dRdTheta = (rPlus - r) / eps;
+
+          const tx = r * c + dRdTheta * s;
+          const ty = 0;
+          const tz = -r * s + dRdTheta * c;
+          const vx = dr * s;
+          const vy = dy;
+          const vz = dr * c;
+
+          let nx = ty * vz - tz * vy;
+          let ny = tz * vx - tx * vz;
+          let nz = tx * vy - ty * vx;
+          const nLen = Math.hypot(nx, ny, nz) || 1;
+          nx /= nLen; ny /= nLen; nz /= nLen;
+
+          pushVert(r * s, y, r * c, nx, ny, nz, uCoord, vCoord, mat);
+        }
+      }
+
+      for (let i = 0; i < profCount - 1; i++) {
+        const r0 = ringStarts[i];
+        const r1 = ringStarts[i + 1];
+        for (let j = 0; j < radSegs; j++) {
+          const a = r0 + j;
+          const b = r0 + j + 1;
+          const c = r1 + j;
+          const d = r1 + j + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+
+      // 2. Sculpted 3D Ornate Twin Championship Handles (Swept Variable-Radius Ribbed Scroll Tubes)
+      function cubic2D(p0, p1, p2, p3, t) {
+        const u = 1 - t;
+        return [
+          u*u*u*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t*t*t*p3[0],
+          u*u*u*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t*t*t*p3[1]
+        ];
+      }
+
+      function handleSpine(t) {
+        if (t <= 0.55) {
+          const lt = t / 0.55;
+          return cubic2D([0.555, 0.805], [0.99, 0.965], [1.055, 0.525], [0.875, 0.320], lt);
+        } else {
+          const lt = (t - 0.55) / 0.45;
+          return cubic2D([0.875, 0.320], [0.735, 0.165], [0.585, 0.095], [0.365, 0.118], lt);
+        }
+      }
+
+      const hSteps = 44;
+      const hSides = 18;
+      for (const side of [-1, 1]) {
+        const hStart = positions.length / 3;
+        for (let i = 0; i <= hSteps; i++) {
+          const t = i / hSteps;
+          const p = handleSpine(t);
+          const pPrev = handleSpine(Math.max(0, t - 0.01));
+          const pNext = handleSpine(Math.min(1, t + 0.01));
+          const cx = p[0] * side;
+          const cy = p[1];
+
+          let tx = (pNext[0] - pPrev[0]) * side;
+          let ty = pNext[1] - pPrev[1];
+          const tLen = Math.hypot(tx, ty) || 1;
+          tx /= tLen; ty /= tLen;
+
+          let bx = -ty * side;
+          let by = tx * side;
+          const bLen = Math.hypot(bx, by) || 1;
+          bx /= bLen; by /= bLen;
+
+          const endFlare = (t < 0.12) ? (1.0 + 0.65 * Math.pow(1 - t / 0.12, 2))
+                         : (t > 0.88) ? (1.0 + 0.60 * Math.pow((t - 0.88) / 0.12, 2)) : 1.0;
+          const archTaper = 1.0 - 0.18 * Math.sin(t * Math.PI);
+          const radA = 0.044 * endFlare * archTaper;
+          const radB = 0.036 * endFlare * archTaper;
+
+          for (let j = 0; j <= hSides; j++) {
+            const ang = (j / hSides) * Math.PI * 2;
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const crest = 1.0 + 0.12 * Math.cos(2.0 * ang);
+            const lx = ca * radA * crest;
+            const lz = sa * radB * crest;
+
+            const vx = cx + bx * lx;
+            const vy = cy + by * lx;
+            const vz = lz;
+
+            let nx = bx * ca / (radA || 1);
+            let ny = by * ca / (radA || 1);
+            let nz = sa / (radB || 1);
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+
+            pushVert(vx, vy, vz, nx, ny, nz, j / hSides, t, 0);
+          }
+        }
+        for (let i = 0; i < hSteps; i++) {
+          for (let j = 0; j < hSides; j++) {
+            const a = hStart + i * (hSides + 1) + j;
+            const b = a + 1;
+            const c = a + (hSides + 1);
+            const d = c + 1;
+            if (side > 0) indices.push(a, b, d, a, d, c);
+            else indices.push(a, c, d, a, d, b);
+          }
+        }
+      }
+
+      // 3. Curved 3D Raised Logo Medallion Plates (Front +Z & Back -Z on Cup AND Pedestal)
+      function evalCupRadiusAtY(y) {
+        for (let k = 0; k < rawProfile.length - 1; k++) {
+          const y0 = rawProfile[k][0], y1 = rawProfile[k + 1][0];
+          if (y >= y0 && y <= y1 && rawProfile[k][2] !== 2) {
+            const f = (y - y0) / ((y1 - y0) || 1);
+            return rawProfile[k][1] * (1 - f) + rawProfile[k + 1][1] * f;
+          }
+        }
+        return 0.56;
+      }
+
+      function addCurvedPlate(yTop, yBot, phiMax, rLift, matId, faceAngle) {
+        const uSegs = 26, vSegs = 16;
+        const pStart = positions.length / 3;
+        for (let iv = 0; iv <= vSegs; iv++) {
+          const v = iv / vSegs;
+          const y = yTop + (yBot - yTop) * v;
+          const rBase = evalCupRadiusAtY(y);
+          const dy = 0.01;
+          const drdy = (evalCupRadiusAtY(y + dy) - evalCupRadiusAtY(y - dy)) / (2 * dy);
+
+          for (let iu = 0; iu <= uSegs; iu++) {
+            const u = iu / uSegs;
+            const phi = -phiMax + (2 * phiMax) * u;
+            const ang = faceAngle + phi;
+            const edgeFade = Math.sin(u * Math.PI) * Math.sin(v * Math.PI);
+            const r = rBase + rLift * (0.45 + 0.55 * Math.pow(edgeFade, 0.35));
+
+            const s = Math.sin(ang), c = Math.cos(ang);
+            let nx = s, ny = -drdy, nz = c;
+            const nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+
+            pushVert(r * s, y, r * c, nx, ny, nz, u, v, matId);
+          }
+        }
+        for (let iv = 0; iv < vSegs; iv++) {
+          for (let iu = 0; iu < uSegs; iu++) {
+            const a = pStart + iv * (uSegs + 1) + iu;
+            const b = a + 1;
+            const c = a + (uSegs + 1);
+            const d = c + 1;
+            indices.push(a, c, d, a, d, b);
+          }
+        }
+      }
+
+      // Cup Front & Back Baku Electronics Luxury Medallion Plates (mat = 4)
+      addCurvedPlate(0.735, 0.255, 0.72, 0.016, 4, 0);
+      addCurvedPlate(0.735, 0.255, 0.72, 0.016, 4, Math.PI);
+
+      // Pedestal Front & Back Engraved 2027 Nameplates (mat = 5)
+      addCurvedPlate(-0.742, -0.952, 0.56, 0.014, 5, 0);
+      addCurvedPlate(-0.742, -0.952, 0.56, 0.014, 5, Math.PI);
+
       return {
-        x: cx + (Math.random() - 0.5) * spread * 1.5,
-        y: randomY ? (cy - spread + Math.random() * spread * 2) : (cy + spread * (0.45 + Math.random() * 0.55)),
-        vx: (Math.random() - 0.5) * 0.26,
-        vy: -(0.32 + Math.random() * 0.58),
-        swayAmp: 0.15 + Math.random() * 0.38,
-        swayFreq: 0.014 + Math.random() * 0.02,
-        phase: Math.random() * Math.PI * 2,
-        size: isStar ? (3.4 + Math.random() * 3.4) : (1.2 + Math.random() * 2.2),
-        isStar,
-        life: randomY ? Math.random() : 0,
-        lifeSpeed: 0.0045 + Math.random() * 0.0055,
-        color: palette[Math.floor(Math.random() * palette.length)]
+        positions: new Float32Array(positions),
+        normals: new Float32Array(normals),
+        uvs: new Float32Array(uvs),
+        mats: new Float32Array(mats),
+        indices: new Uint16Array(indices)
       };
     }
 
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      w = Math.round(rect.width);
-      h = Math.round(rect.height);
-      canvas.width = w;
-      canvas.height = h;
-      if (!particles.length) {
-        for (let i = 0; i < COUNT; i++) particles.push(spawnParticle(true));
-      }
+    const SHARED_GEO = buildTrophyGeometry();
+
+    /* ---------- MINIMAL MAT4 HELPERS ---------- */
+    function mat4Perspective(fovRad, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovRad * 0.5);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
     }
 
-    function drawFourPointStar(x, y, r, color, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      const inner = r * 0.26;
-      for (let i = 0; i < 8; i++) {
-        const rad = (i % 2 === 0) ? r : inner;
-        const a = (i * Math.PI) / 4;
-        const px = Math.cos(a) * rad;
-        const py = Math.sin(a) * rad;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let col = 0; col < 4; col++) {
+        for (let row = 0; row < 4; row++) {
+          out[col * 4 + row] =
+            a[0 * 4 + row] * b[col * 4 + 0] +
+            a[1 * 4 + row] * b[col * 4 + 1] +
+            a[2 * 4 + row] * b[col * 4 + 2] +
+            a[3 * 4 + row] * b[col * 4 + 3];
+        }
       }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
+      return out;
     }
 
-    function tick() {
-      if (!active) { rafId = null; return; }
-      if (!document.hidden) {
-        if (!w || !h) resize();
-        ctx.clearRect(0, 0, w, h);
+    function mat4Model(rotY, rotX, rotZ, yShift) {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const cz = Math.cos(rotZ), sz = Math.sin(rotZ);
+      const my = new Float32Array([cy, 0, -sy, 0,  0, 1, 0, 0,  sy, 0, cy, 0,  0, 0, 0, 1]);
+      const mx = new Float32Array([1, 0, 0, 0,  0, cx, sx, 0,  0, -sx, cx, 0,  0, 0, 0, 1]);
+      const mz = new Float32Array([cz, sz, 0, 0,  -sz, cz, 0, 0,  0, 0, 1, 0,  0, 0, 0, 1]);
+      const tr = new Float32Array([1, 0, 0, 0,  0, 1, 0, 0,  0, 0, 1, 0,  0, yShift, 0, 1]);
+      return mat4Mul(tr, mat4Mul(mz, mat4Mul(mx, my)));
+    }
 
-        // Smooth 3D tilt interpolation
-        if (tiltWrap) {
-          curRx += (targetRx - curRx) * 0.075;
-          curRy += (targetRy - curRy) * 0.075;
-          if (Math.abs(curRx) > 0.01 || Math.abs(curRy) > 0.01) {
-            tiltWrap.style.transform = `rotateX(${curRx.toFixed(2)}deg) rotateY(${curRy.toFixed(2)}deg)`;
-          }
+    function mat4TranslateZ(z) {
+      return new Float32Array([1, 0, 0, 0,  0, 1, 0, 0,  0, 0, 1, 0,  0, 0, z, 1]);
+    }
+
+    /* ---------- SHADERS ---------- */
+    // PASS 1: Volumetric Procedural Blazing Golden-Crimson Fire & Molten Stage Ring
+    const FIRE_VS = `
+      attribute vec2 aPos;
+      varying vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const FIRE_FS = `
+      precision highp float;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform float uIntensity;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+          mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.52;
+        mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 5; i++) {
+          v += a * noise(p);
+          p = rot * p * 2.05 + vec2(0.0, -0.4);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float t = uTime;
+
+        vec2 fp = vec2(p.x * 1.45, (p.y + 0.12) * 1.15);
+        float sway = sin(fp.y * 3.8 - t * 2.8) * 0.09 * smoothstep(-0.8, 0.9, fp.y);
+        fp.x += sway;
+
+        float n1 = fbm(vec2(fp.x * 2.6, fp.y * 2.3 - t * 1.45));
+        float n2 = fbm(vec2(fp.x * 4.8 + n1 * 1.1, fp.y * 4.2 - t * 2.25));
+        float turb = n1 * 0.62 + n2 * 0.38;
+
+        float widthAtY = mix(0.62, 0.28, smoothstep(-0.75, 0.85, p.y));
+        float distX = abs(p.x + sway * 0.65) / widthAtY;
+        float vertMask = smoothstep(-0.96, -0.45, p.y) * smoothstep(0.96, -0.15, p.y);
+        float flameField = (1.0 - distX * 0.92) * vertMask + (turb - 0.44) * 0.95 * vertMask;
+
+        float rDist = length(vec2(p.x * 1.15, (p.y - 0.05) * 1.02));
+        float haloFlame = smoothstep(0.92, 0.22, rDist) * (0.42 + 0.58 * turb);
+
+        float fire = clamp(max(flameField * 1.25, haloFlame * 0.92), 0.0, 1.0);
+        fire = pow(fire, 1.42) * uIntensity;
+
+        vec3 colCrimson = vec3(0.93, 0.13, 0.08);
+        vec3 colAmber   = vec3(1.00, 0.56, 0.08);
+        vec3 colGold    = vec3(1.00, 0.86, 0.38);
+        vec3 colCore    = vec3(1.00, 0.98, 0.86);
+
+        vec3 fireCol = mix(colCrimson, colAmber, smoothstep(0.08, 0.42, fire));
+        fireCol = mix(fireCol, colGold, smoothstep(0.38, 0.72, fire));
+        fireCol = mix(fireCol, colCore, smoothstep(0.70, 0.98, fire));
+
+        // Spinning molten energy pedestal vortex ring on the stage floor
+        vec2 rp = vec2(p.x * 1.22, (p.y + 0.66) * 4.8);
+        float rr = length(rp);
+        float ang = atan(rp.y, rp.x);
+        float ringNoise = 0.72 + 0.28 * sin(ang * 4.0 - t * 3.4) * cos(ang * 2.0 + t * 2.1);
+        float ringGlow = exp(-pow((rr - 0.64) * 5.2, 2.0)) * ringNoise;
+        float ringCore = exp(-pow((rr - 0.64) * 18.0, 2.0)) * (0.75 + 0.25 * sin(ang * 6.0 - t * 5.0));
+        float floorGlow = exp(-rr * rr * 2.4) * 0.52;
+
+        vec3 stageCol = colAmber * ringGlow * 0.75 + colCore * ringCore * 0.95 + colCrimson * floorGlow * 0.6;
+        float stageAlpha = clamp(ringGlow * 0.62 + ringCore * 0.85 + floorGlow * 0.45, 0.0, 1.0);
+
+        float edgeFade = smoothstep(1.0, 0.72, max(abs(p.x), abs(p.y)));
+        vec3 finalCol = (fireCol * fire + stageCol) * edgeFade;
+        float finalAlpha = clamp((fire * 0.88 + stageAlpha * 0.85) * edgeFade, 0.0, 0.96);
+
+        gl_FragColor = vec4(finalCol, finalAlpha);
+      }
+    `;
+
+    // PASS 2: Photorealistic 3D PBR 24K Gold + Obsidian Marble + Baku Electronics Emblem Trophy
+    const TROPHY_VS = `
+      attribute vec3 aPos;
+      attribute vec3 aNorm;
+      attribute vec2 aUv;
+      attribute float aMat;
+
+      uniform mat4 uProj;
+      uniform mat4 uView;
+      uniform mat4 uModel;
+
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNorm;
+      varying vec3 vLocalPos;
+      varying vec2 vUv;
+      varying float vMat;
+
+      void main() {
+        vec4 wp = uModel * vec4(aPos, 1.0);
+        vWorldPos = wp.xyz;
+        vWorldNorm = normalize(mat3(uModel) * aNorm);
+        vLocalPos = aPos;
+        vUv = aUv;
+        vMat = aMat;
+        gl_Position = uProj * uView * wp;
+      }
+    `;
+
+    const TROPHY_FS = `
+      precision highp float;
+
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNorm;
+      varying vec3 vLocalPos;
+      varying vec2 vUv;
+      varying float vMat;
+
+      uniform vec3 uCamPos;
+      uniform float uTime;
+      uniform sampler2D uCupTex;
+      uniform sampler2D uBaseTex;
+
+      vec3 evalStudioEnv(vec3 R, float rough, float time) {
+        float y = R.y;
+        float az = atan(R.z, R.x);
+
+        vec3 env = mix(vec3(0.06, 0.03, 0.015), vec3(0.16, 0.11, 0.05), smoothstep(-0.3, 0.6, y));
+
+        float topBox = smoothstep(0.55 - rough * 0.35, 0.94, y);
+        env += vec3(2.8, 2.45, 1.85) * topBox;
+
+        float keyPanel = exp(-pow(sin((az - 0.65) * 0.5) * (6.2 - rough * 3.8), 2.0)) * smoothstep(-0.35, 0.65, y);
+        env += vec3(3.4, 2.75, 1.65) * keyPanel;
+
+        float rimPanel = exp(-pow(sin((az + 1.85) * 0.5) * (5.0 - rough * 2.8), 2.0)) * smoothstep(-0.2, 0.75, y);
+        env += vec3(2.1, 1.55, 0.75) * rimPanel;
+
+        float flicker = 0.84 + 0.16 * sin(time * 7.2 + az * 3.0) * cos(time * 4.5 - az * 2.0);
+        float fireBounce = smoothstep(0.28, -0.78, y) * (0.75 + 0.25 * sin(az * 4.0 + time * 3.0));
+        env += mix(vec3(1.85, 0.38, 0.08), vec3(2.4, 1.25, 0.22), 0.5 + 0.5 * sin(az * 2.0 - time * 2.2)) * fireBounce * flicker * 0.95;
+
+        float darkBand = exp(-pow((y - 0.08) * 4.2, 2.0)) * exp(-pow(sin((az - 2.2) * 0.5) * 2.4, 2.0));
+        env *= (1.0 - darkBand * 0.58);
+
+        return env;
+      }
+
+      float ggxSpec(vec3 N, vec3 V, vec3 L, float rough) {
+        vec3 H = normalize(V + L);
+        float ndh = max(dot(N, H), 0.0);
+        float a = max(0.04, rough * rough);
+        float a2 = a * a;
+        float d = (ndh * ndh) * (a2 - 1.0) + 1.0;
+        return a2 / (3.14159 * d * d + 0.0001);
+      }
+
+      void main() {
+        vec3 N = normalize(vWorldNorm);
+        if (!gl_FrontFacing) N = -N;
+        vec3 V = normalize(uCamPos - vWorldPos);
+
+        float brush = sin(vLocalPos.y * 260.0) * 0.012;
+        N = normalize(N + vec3(0.0, brush, 0.0));
+
+        float ndv = max(dot(N, V), 0.001);
+        float fresnel = pow(1.0 - ndv, 4.2);
+
+        vec3 baseColor = vec3(1.00, 0.77, 0.32);
+        float metallic = 0.98;
+        float roughness = 0.16;
+        vec3 emissive = vec3(0.0);
+        float alpha = 1.0;
+
+        if (vMat > 0.5 && vMat < 1.5) {
+          float vein = sin(vLocalPos.x * 11.0 + sin(vLocalPos.y * 9.0 + vLocalPos.z * 7.0) * 2.2);
+          float goldVein = smoothstep(0.92, 0.995, abs(vein)) * 0.45;
+          baseColor = mix(vec3(0.032, 0.028, 0.025), vec3(0.75, 0.56, 0.22), goldVein);
+          metallic = mix(0.08, 0.85, goldVein);
+          roughness = 0.11;
+        } else if (vMat > 1.5 && vMat < 2.5) {
+          float depthAO = smoothstep(0.04, 0.96, vLocalPos.y);
+          baseColor = vec3(0.92, 0.66, 0.22) * (0.28 + 0.72 * depthAO);
+          metallic = 0.96;
+          roughness = 0.24;
+        } else if (vMat > 2.5 && vMat < 3.5) {
+          float pulse = 0.78 + 0.22 * sin(uTime * 4.4 + vLocalPos.y * 8.0);
+          baseColor = vec3(1.0, 0.86, 0.45);
+          metallic = 0.92;
+          roughness = 0.14;
+          emissive = vec3(1.45, 0.78, 0.18) * pulse * 0.85;
+        } else if (vMat > 3.5 && vMat < 4.5) {
+          vec4 tex = texture2D(uCupTex, vUv);
+          if (tex.a < 0.08) discard;
+          alpha = tex.a;
+          float isRed = smoothstep(0.45, 0.75, tex.r - max(tex.g, tex.b));
+          float isWhite = smoothstep(0.72, 0.92, min(tex.r, min(tex.g, tex.b)));
+          float isGold = smoothstep(0.35, 0.65, tex.r - tex.b) * (1.0 - isRed);
+          baseColor = tex.rgb;
+          metallic = mix(0.18, 0.94, isGold);
+          roughness = mix(0.10, 0.18, isGold);
+          float logoPulse = 0.82 + 0.18 * sin(uTime * 3.2);
+          emissive = tex.rgb * (isRed * 0.72 + isWhite * 0.48 + isGold * 0.15) * logoPulse;
+        } else if (vMat > 4.5) {
+          vec4 tex = texture2D(uBaseTex, vUv);
+          if (tex.a < 0.08) discard;
+          alpha = tex.a;
+          float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+          baseColor = tex.rgb;
+          metallic = smoothstep(0.18, 0.65, lum) * 0.92;
+          roughness = mix(0.12, 0.20, metallic);
+          emissive = tex.rgb * smoothstep(0.55, 0.92, lum) * 0.28;
         }
 
-        // Draw rising golden stardust embers and 4-point sparkles (GPU-light)
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.phase += p.swayFreq;
-          p.x += p.vx + Math.sin(p.phase) * p.swayAmp;
-          p.y += p.vy;
-          p.life += p.lifeSpeed;
+        vec3 R = reflect(-V, N);
+        vec3 envSpec = evalStudioEnv(R, roughness, uTime);
+        vec3 envDiff = evalStudioEnv(N, 0.85, uTime) * 0.28;
 
-          if (p.life >= 1 || p.y < h * 0.06) {
-            particles[i] = spawnParticle(false);
-            continue;
-          }
+        vec3 F0 = mix(vec3(0.05), baseColor, metallic);
+        vec3 F = F0 + (1.0 - F0) * fresnel;
 
-          const fade = Math.sin(p.life * Math.PI);
-          const twinkle = 0.55 + 0.45 * Math.sin(p.phase * 3.1);
-          const alpha = Math.max(0, Math.min(1, fade * twinkle * 0.92));
+        vec3 L1 = normalize(vec3(0.65, 0.85, 0.75));
+        vec3 L2 = normalize(vec3(-0.85, 0.35, 0.45));
+        vec3 L3 = normalize(vec3(0.10, -0.82, 0.56));
 
-          if (p.isStar) {
-            drawFourPointStar(p.x, p.y, p.size, p.color, alpha);
-          } else {
-            ctx.globalAlpha = alpha * 0.28;
-            ctx.fillStyle = p.color;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * 2.2, 0, Math.PI * 2);
-            ctx.fill();
+        float flk = 0.82 + 0.18 * sin(uTime * 9.3) * cos(uTime * 5.7);
 
-            ctx.globalAlpha = alpha;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-          }
+        float spec1 = ggxSpec(N, V, L1, roughness) * max(dot(N, L1), 0.0);
+        float spec2 = ggxSpec(N, V, L2, roughness * 1.2) * max(dot(N, L2), 0.0);
+        float spec3 = ggxSpec(N, V, L3, roughness * 1.4) * max(dot(N, L3), 0.0);
+
+        vec3 directSpec =
+          vec3(1.00, 0.94, 0.80) * spec1 * 0.55 +
+          vec3(1.00, 0.78, 0.35) * spec2 * 0.32 +
+          vec3(1.00, 0.34, 0.08) * spec3 * 0.42 * flk;
+
+        vec3 diffuse = (1.0 - metallic) * baseColor * (
+          envDiff +
+          vec3(0.95, 0.88, 0.76) * max(dot(N, L1), 0.0) * 0.45 +
+          vec3(1.00, 0.42, 0.12) * max(dot(N, L3), 0.0) * 0.35 * flk
+        );
+
+        vec3 specular = F * (envSpec * (1.0 - roughness * 0.45) + directSpec * 0.7);
+
+        float rimFire = pow(1.0 - ndv, 3.0) * (0.72 + 0.28 * sin(uTime * 6.4 + vWorldPos.y * 5.0));
+        vec3 rimCol = mix(vec3(1.0, 0.26, 0.06), vec3(1.0, 0.78, 0.24), smoothstep(-0.8, 0.8, vWorldPos.y));
+        vec3 color = diffuse + specular + emissive + rimCol * rimFire * 0.58;
+
+        if (vMat > 0.5 && (vMat < 1.5 || vMat > 3.5)) {
+          color += vec3(1.0, 0.96, 0.88) * ggxSpec(N, V, L1, 0.07) * 0.14;
         }
-        ctx.globalAlpha = 1;
+
+        // ACES Filmic Tone Mapping
+        color = (color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14);
+        color = pow(clamp(color, 0.0, 1.0), vec3(1.0 / 2.15));
+
+        gl_FragColor = vec4(color * alpha, alpha);
       }
-      rafId = requestAnimationFrame(tick);
+    `;
+
+    // PASS 3: 3D Orbiting Blazing Sparks & Embers (Depth-tested against solid trophy)
+    const SPARK_VS = `
+      attribute vec4 aSeed;
+      attribute float aSize;
+
+      uniform mat4 uProj;
+      uniform mat4 uView;
+      uniform float uTime;
+      uniform float uDpr;
+
+      varying float vLife;
+      varying float vKind;
+
+      void main() {
+        float life = fract(aSeed.w + uTime * (0.14 + aSeed.z * 0.16));
+        vLife = life;
+        vKind = fract(aSeed.x * 13.7);
+
+        float swirl = aSeed.x + uTime * (0.85 + aSeed.z * 0.9) + life * 2.6;
+        float rad = aSeed.y * (0.78 + 0.42 * sin(life * 3.14159));
+        float y = -1.24 + life * 2.55;
+        float wobble = sin(uTime * 3.2 + aSeed.x * 6.0) * 0.07;
+
+        vec3 pos = vec3(cos(swirl) * rad + wobble, y, sin(swirl) * rad);
+        vec4 mvPos = uView * vec4(pos, 1.0);
+        gl_Position = uProj * mvPos;
+
+        float fade = sin(life * 3.14159);
+        gl_PointSize = clamp((aSize * uDpr * (0.55 + 0.75 * fade)) * (4.2 / max(1.5, -mvPos.z)), 2.0, 48.0);
+      }
+    `;
+
+    const SPARK_FS = `
+      precision highp float;
+      varying float vLife;
+      varying float vKind;
+
+      void main() {
+        vec2 c = gl_PointCoord * 2.0 - 1.0;
+        float d = length(c);
+        if (d > 1.0) discard;
+
+        float core = exp(-d * d * 7.5);
+        float halo = pow(1.0 - d, 2.2) * 0.75;
+        float fade = sin(vLife * 3.14159);
+
+        vec3 colGold = mix(vec3(1.0, 0.52, 0.08), vec3(1.0, 0.97, 0.80), core);
+        vec3 colRed  = mix(vec3(0.95, 0.16, 0.06), vec3(1.0, 0.75, 0.25), core);
+        vec3 col = mix(colGold, colRed, step(0.68, vKind));
+
+        float a = clamp((core + halo) * fade * 0.92, 0.0, 1.0);
+        gl_FragColor = vec4(col * a, a);
+      }
+    `;
+
+    function compileShader(gl, type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.warn('Trophy shader error:', gl.getShaderInfoLog(sh));
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
     }
 
-    if (coverSlide && !prefersReduced) {
-      coverSlide.addEventListener('pointermove', (e) => {
-        if (!active) return;
-        const rect = coverSlide.getBoundingClientRect();
+    function createProgram(gl, vsSrc, fsSrc) {
+      const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const p = gl.createProgram();
+      gl.attachShader(p, vs);
+      gl.attachShader(p, fs);
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+        console.warn('Trophy program link error:', gl.getProgramInfoLog(p));
+        gl.deleteProgram(p);
+        return null;
+      }
+      return p;
+    }
+
+    function createTextureFromCanvas(gl, canvasEl) {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvasEl);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return tex;
+    }
+
+    function mountTrophyInstance(canvasId, wrapId, opts) {
+      const canvas = document.getElementById(canvasId);
+      const wrap = document.getElementById(wrapId);
+      if (!canvas) return null;
+
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
+              || canvas.getContext('experimental-webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+
+      if (!gl) {
+        // Fallback shaded 2D renderer if WebGL is disabled
+        const ctx2 = canvas.getContext('2d');
+        if (!ctx2) return null;
+        let t2 = 0, a2 = false, r2 = null;
+        function draw2D() {
+          const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          canvas.width = Math.round(rect.width); canvas.height = Math.round(rect.height);
+          const cw = canvas.width, ch = canvas.height, cx = cw * 0.5, cy = ch * 0.5;
+          ctx2.clearRect(0, 0, cw, ch);
+          const g = ctx2.createRadialGradient(cx, cy, 10, cx, cy, cw * 0.45);
+          g.addColorStop(0, 'rgba(255,210,80,0.45)'); g.addColorStop(0.5, 'rgba(236,34,40,0.22)'); g.addColorStop(1, 'transparent');
+          ctx2.fillStyle = g; ctx2.fillRect(0, 0, cw, ch);
+          const scX = Math.max(0.18, Math.abs(Math.cos(t2 * 0.7)));
+          ctx2.save(); ctx2.translate(cx, cy + Math.sin(t2 * 2) * 8); ctx2.scale(scX, 1);
+          const cg = ctx2.createLinearGradient(-90, -100, 90, 90);
+          cg.addColorStop(0, '#FFF8D0'); cg.addColorStop(0.4, '#E8B230'); cg.addColorStop(0.8, '#8E5C0A'); cg.addColorStop(1, '#F9DB76');
+          ctx2.fillStyle = cg;
+          ctx2.beginPath(); ctx2.moveTo(-85, -105); ctx2.lineTo(85, -105); ctx2.quadraticCurveTo(75, 25, 0, 35); ctx2.quadraticCurveTo(-75, 25, -85, -105); ctx2.fill();
+          ctx2.fillRect(-16, 32, 32, 48);
+          ctx2.fillStyle = '#140E06'; ctx2.fillRect(-68, 80, 136, 48);
+          if (beLogoReady) { const lw = 110, lh = lw * (beLogoImg.naturalHeight / beLogoImg.naturalWidth); ctx2.drawImage(beLogoImg, -lw/2, -55, lw, lh); }
+          ctx2.restore();
+        }
+        function lp() { if (!a2) { r2 = null; return; } t2 += 0.016; draw2D(); r2 = requestAnimationFrame(lp); }
+        return { start() { if (!a2) { a2 = true; r2 = requestAnimationFrame(lp); } }, stop() { a2 = false; if (r2) cancelAnimationFrame(r2); r2 = null; }, resize() { draw2D(); } };
+      }
+
+      const progFire = createProgram(gl, FIRE_VS, FIRE_FS);
+      const progTrophy = createProgram(gl, TROPHY_VS, TROPHY_FS);
+      const progSpark = createProgram(gl, SPARK_VS, SPARK_FS);
+      if (!progFire || !progTrophy || !progSpark) return null;
+
+      // Quad buffer for fire background
+      const quadBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1,  1, -1,  -1, 1,  1, 1]), gl.STATIC_DRAW);
+
+      // Trophy VBOs
+      const posBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, SHARED_GEO.positions, gl.STATIC_DRAW);
+
+      const normBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, SHARED_GEO.normals, gl.STATIC_DRAW);
+
+      const uvBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, SHARED_GEO.uvs, gl.STATIC_DRAW);
+
+      const matBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, matBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, SHARED_GEO.mats, gl.STATIC_DRAW);
+
+      const idxBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, SHARED_GEO.indices, gl.STATIC_DRAW);
+
+      // Orbiting 3D embers & sparks
+      const sparkCount = opts.sparkCount || 170;
+      const sparkSeeds = new Float32Array(sparkCount * 4);
+      const sparkSizes = new Float32Array(sparkCount);
+      for (let i = 0; i < sparkCount; i++) {
+        const isFlameWisp = i < 36;
+        sparkSeeds[i * 4 + 0] = Math.random() * Math.PI * 2;
+        sparkSeeds[i * 4 + 1] = isFlameWisp ? (0.48 + Math.random() * 0.34) : (0.64 + Math.random() * 0.68);
+        sparkSeeds[i * 4 + 2] = isFlameWisp ? (0.45 + Math.random() * 0.45) : (0.25 + Math.random() * 0.95);
+        sparkSeeds[i * 4 + 3] = Math.random();
+        sparkSizes[i] = isFlameWisp ? (15 + Math.random() * 14) : (3.5 + Math.random() * 7.5);
+      }
+      const sparkSeedBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, sparkSeedBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, sparkSeeds, gl.STATIC_DRAW);
+
+      const sparkSizeBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, sparkSizeBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, sparkSizes, gl.STATIC_DRAW);
+
+      let cupTex = createTextureFromCanvas(gl, buildCupLogoCanvas());
+      let baseTex = createTextureFromCanvas(gl, buildBasePlaqueCanvas());
+
+      function refreshLogoTextures() {
+        gl.deleteTexture(cupTex);
+        gl.deleteTexture(baseTex);
+        cupTex = createTextureFromCanvas(gl, buildCupLogoCanvas());
+        baseTex = createTextureFromCanvas(gl, buildBasePlaqueCanvas());
+        if (prefersReduced) drawFrame(0.016);
+      }
+      if (!beLogoReady) onLogoReadyCallbacks.push(refreshLogoTextures);
+
+      const locFire = {
+        aPos: gl.getAttribLocation(progFire, 'aPos'),
+        uTime: gl.getUniformLocation(progFire, 'uTime'),
+        uIntensity: gl.getUniformLocation(progFire, 'uIntensity')
+      };
+      const locTr = {
+        aPos: gl.getAttribLocation(progTrophy, 'aPos'),
+        aNorm: gl.getAttribLocation(progTrophy, 'aNorm'),
+        aUv: gl.getAttribLocation(progTrophy, 'aUv'),
+        aMat: gl.getAttribLocation(progTrophy, 'aMat'),
+        uProj: gl.getUniformLocation(progTrophy, 'uProj'),
+        uView: gl.getUniformLocation(progTrophy, 'uView'),
+        uModel: gl.getUniformLocation(progTrophy, 'uModel'),
+        uCamPos: gl.getUniformLocation(progTrophy, 'uCamPos'),
+        uTime: gl.getUniformLocation(progTrophy, 'uTime'),
+        uCupTex: gl.getUniformLocation(progTrophy, 'uCupTex'),
+        uBaseTex: gl.getUniformLocation(progTrophy, 'uBaseTex')
+      };
+      const locSp = {
+        aSeed: gl.getAttribLocation(progSpark, 'aSeed'),
+        aSize: gl.getAttribLocation(progSpark, 'aSize'),
+        uProj: gl.getUniformLocation(progSpark, 'uProj'),
+        uView: gl.getUniformLocation(progSpark, 'uView'),
+        uTime: gl.getUniformLocation(progSpark, 'uTime'),
+        uDpr: gl.getUniformLocation(progSpark, 'uDpr')
+      };
+
+      let w = 0, h = 0, dpr = 1;
+      let active = false, rafId = null, lastTs = 0;
+      let elapsed = 0;
+      let rotY = -0.25;
+      let spinVel = opts.baseSpin || 0.58;
+      let targetTiltX = 0.14, curTiltX = 0.14;
+      let targetTiltZ = 0.0, curTiltZ = 0.0;
+      let hoverBoost = 0, targetHoverBoost = 0;
+      let launchBoost = 0;
+      let camZoomOffset = 0;
+      let dragging = false, dragLastX = 0;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        targetRy = nx * 9.5;
-        targetRx = -ny * 7.5;
-      }, { passive: true });
-      coverSlide.addEventListener('pointerleave', () => { targetRx = 0; targetRy = 0; });
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        w = Math.max(1, Math.round(rect.width * dpr));
+        h = Math.max(1, Math.round(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+      }
+
+      if (wrap) {
+        wrap.addEventListener('pointerenter', () => { targetHoverBoost = 1; });
+        wrap.addEventListener('pointerleave', () => { targetHoverBoost = 0; targetTiltX = 0.14; targetTiltZ = 0; dragging = false; });
+        wrap.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          dragLastX = e.clientX;
+          try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        wrap.addEventListener('pointermove', (e) => {
+          const rect = wrap.getBoundingClientRect();
+          if (rect.width && rect.height) {
+            const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+            targetTiltX = 0.14 + ny * 0.20;
+            targetTiltZ = -nx * 0.08;
+          }
+          if (dragging) {
+            const dx = e.clientX - dragLastX;
+            dragLastX = e.clientX;
+            rotY += dx * 0.012;
+            spinVel = Math.max(-5.5, Math.min(5.5, dx * 0.16));
+          }
+        });
+        const stopDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          try { wrap.releasePointerCapture(e.pointerId); } catch (err) {}
+        };
+        wrap.addEventListener('pointerup', stopDrag);
+        wrap.addEventListener('pointercancel', stopDrag);
+      }
+
+      const baseCamZ = opts.camZ || 4.15;
+
+      function drawFrame(dt) {
+        if (!w || !h) resize();
+        if (!w || !h) return;
+
+        elapsed += dt;
+        const baseSpin = opts.baseSpin || 0.58;
+        if (!dragging) {
+          spinVel += (baseSpin - spinVel) * Math.min(1, dt * 2.4);
+          rotY += spinVel * dt;
+        }
+        curTiltX += (targetTiltX - curTiltX) * Math.min(1, dt * 5.0);
+        curTiltZ += (targetTiltZ - curTiltZ) * Math.min(1, dt * 5.0);
+        hoverBoost += (targetHoverBoost - hoverBoost) * Math.min(1, dt * 4.0);
+        launchBoost += (0 - launchBoost) * Math.min(1, dt * 3.0);
+        camZoomOffset += (0 - camZoomOffset) * Math.min(1, dt * 3.2);
+
+        const camZ = Math.max(2.6, baseCamZ + camZoomOffset);
+        const viewMat = mat4TranslateZ(-camZ);
+        const floatY = Math.sin(elapsed * 1.9) * 0.048 + 0.04;
+        const aspect = w / h;
+        const projMat = mat4Perspective(0.62, aspect, 0.2, 20.0);
+        const modelMat = mat4Model(rotY, curTiltX, curTiltZ, floatY);
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        // --- PASS 1: Volumetric Blazing Golden-Crimson Fire Background ---
+        gl.disable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.useProgram(progFire);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+        gl.enableVertexAttribArray(locFire.aPos);
+        gl.vertexAttribPointer(locFire.aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform1f(locFire.uTime, elapsed);
+        gl.uniform1f(locFire.uIntensity, (opts.fireIntensity || 1.0) + hoverBoost * 0.24 + launchBoost * 0.85);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(locFire.aPos);
+
+        // --- PASS 2: Solid 3D PBR 24K Gold & Baku Electronics Trophy ---
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.useProgram(progTrophy);
+        gl.uniformMatrix4fv(locTr.uProj, false, projMat);
+        gl.uniformMatrix4fv(locTr.uView, false, viewMat);
+        gl.uniformMatrix4fv(locTr.uModel, false, modelMat);
+        gl.uniform3f(locTr.uCamPos, 0, 0.15, camZ);
+        gl.uniform1f(locTr.uTime, elapsed);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, cupTex);
+        gl.uniform1i(locTr.uCupTex, 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, baseTex);
+        gl.uniform1i(locTr.uBaseTex, 1);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.enableVertexAttribArray(locTr.aPos);
+        gl.vertexAttribPointer(locTr.aPos, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.enableVertexAttribArray(locTr.aNorm);
+        gl.vertexAttribPointer(locTr.aNorm, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+        gl.enableVertexAttribArray(locTr.aUv);
+        gl.vertexAttribPointer(locTr.aUv, 2, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, matBuf);
+        gl.enableVertexAttribArray(locTr.aMat);
+        gl.vertexAttribPointer(locTr.aMat, 1, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+        gl.drawElements(gl.TRIANGLES, SHARED_GEO.indices.length, gl.UNSIGNED_SHORT, 0);
+        gl.disableVertexAttribArray(locTr.aPos);
+        gl.disableVertexAttribArray(locTr.aNorm);
+        gl.disableVertexAttribArray(locTr.aUv);
+        gl.disableVertexAttribArray(locTr.aMat);
+
+        // --- PASS 3: 3D Orbiting Blazing Sparks & Glowing Embers ---
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+        gl.blendFunc(gl.ONE, gl.ONE);
+
+        gl.useProgram(progSpark);
+        gl.uniformMatrix4fv(locSp.uProj, false, projMat);
+        gl.uniformMatrix4fv(locSp.uView, false, viewMat);
+        gl.uniform1f(locSp.uTime, elapsed);
+        gl.uniform1f(locSp.uDpr, dpr);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkSeedBuf);
+        gl.enableVertexAttribArray(locSp.aSeed);
+        gl.vertexAttribPointer(locSp.aSeed, 4, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sparkSizeBuf);
+        gl.enableVertexAttribArray(locSp.aSize);
+        gl.vertexAttribPointer(locSp.aSize, 1, gl.FLOAT, false, 0, 0);
+
+        gl.drawArrays(gl.POINTS, 0, sparkCount);
+        gl.disableVertexAttribArray(locSp.aSeed);
+        gl.disableVertexAttribArray(locSp.aSize);
+        gl.depthMask(true);
+      }
+
+      function loop(now) {
+        if (!active) { rafId = null; return; }
+        const dt = lastTs ? Math.min(0.05, (now - lastTs) / 1000) : 0.016;
+        lastTs = now;
+        if (!document.hidden) drawFrame(dt);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      return {
+        start() {
+          resize();
+          if (prefersReduced) { drawFrame(0.016); return; }
+          if (!active) {
+            active = true;
+            lastTs = 0;
+            rafId = requestAnimationFrame(loop);
+          }
+        },
+        stop() {
+          active = false;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        },
+        resize() {
+          resize();
+          if (prefersReduced) drawFrame(0.0);
+        },
+        launchBurst(dir, phase) {
+          if (prefersReduced) return;
+          const sign = (dir === 'prev') ? -1 : 1;
+          if (phase === 'out') {
+            spinVel = sign * 8.4;
+            launchBoost = 1.0;
+            camZoomOffset = -0.82;
+          } else {
+            spinVel = sign * 5.6;
+            launchBoost = 0.72;
+            camZoomOffset = 0.48;
+          }
+        }
+      };
     }
+
+    const coverInst = mountTrophyInstance('coverTrophy3DCanvas', 'coverTrophyWrap', {
+      baseSpin: 0.62,
+      camZ: 4.10,
+      sparkCount: 185,
+      fireIntensity: 1.05
+    });
+
+    const endInst = mountTrophyInstance('endTrophy3DCanvas', 'endTrophyWrap', {
+      baseSpin: 0.72,
+      camZ: 4.20,
+      sparkCount: 100,
+      fireIntensity: 0.92
+    });
 
     window.syncCoverTrophy = function() {
-      if (prefersReduced) return;
-      if (currentSlide === 0) {
-        if (!active) {
-          active = true;
-          resize();
-          if (!rafId) rafId = requestAnimationFrame(tick);
-        }
-      } else if (active) {
-        active = false;
-        targetRx = 0; targetRy = 0;
-        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-        ctx.clearRect(0, 0, w, h);
+      const isCover = (currentSlide === 0);
+      const isEnd = Boolean(slides.length && slides[currentSlide] && slides[currentSlide].id === 'endSlide');
+      if (coverInst) { if (isCover) coverInst.start(); else coverInst.stop(); }
+      if (endInst) { if (isEnd) endInst.start(); else endInst.stop(); }
+    };
+
+    window.triggerTrophyLaunchBurst = function(which, dir, phase) {
+      if (which === 'cover' && coverInst && coverInst.launchBurst) {
+        coverInst.start();
+        coverInst.launchBurst(dir, phase);
+      } else if (which === 'end' && endInst && endInst.launchBurst) {
+        endInst.start();
+        endInst.launchBurst(dir, phase);
       }
     };
 
-    window.addEventListener('resize', () => { if (active) resize(); });
-    if (!prefersReduced) {
-      active = true;
-      resize();
-      rafId = requestAnimationFrame(tick);
-    }
+    window.addEventListener('resize', () => {
+      if (coverInst && currentSlide === 0) coverInst.resize();
+      if (endInst && slides.length && slides[currentSlide] && slides[currentSlide].id === 'endSlide') endInst.resize();
+    });
+
+    if (coverInst) coverInst.start();
   })();
 
   /* ================= CONTINUOUS END-SLIDE GOLDEN FIREWORKS & CONFETTI ================= */
@@ -4235,9 +5323,23 @@
   document.addEventListener('mouseleave', () => { laserDot.classList.remove('has-pos'); lastTargetEl = null; });
   window.addEventListener('resize', () => { if (laserActive) resizeLaserCanvas(); });
 
+  /* ================= EMBEDDED OFFLINE PLAN B SLOT ================= */
+  const EMBEDDED_OFFLINE_BUNDLE = /*__OFFLINE_BUNDLE_SLOT__*/null/*__END_OFFLINE_BUNDLE_SLOT__*/;
+
   /* ================= BOOTSTRAP ================= */
   (async function initApp() {
     syncFullscreenState();
+
+    // 100% Standalone Offline Plan B Mode (zero internet, zero Firebase, zero IndexedDB needed)
+    if (EMBEDDED_OFFLINE_BUNDLE && Array.isArray(EMBEDDED_OFFLINE_BUNDLE.cards)) {
+      window.__KICKOFF_OFFLINE_LOCKED = true;
+      portalCards = normalizeCards(EMBEDDED_OFFLINE_BUNDLE.cards);
+      portalMeta = EMBEDDED_OFFLINE_BUNDLE.meta || DEFAULT_META;
+      memoryFilesCache = EMBEDDED_OFFLINE_BUNDLE.filesMap || {};
+      rebuildPresentationSlides(false);
+      triggerStaggerReveal(slides[0], 'initial');
+      return;
+    }
 
     // Load saved CMS state from IndexedDB if present (instant offline boot)
     const loaded = await syncFromIndexedDb(false);
